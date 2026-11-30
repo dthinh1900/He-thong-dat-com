@@ -168,3 +168,20 @@
 }
 .month-calendar__date--special:hover { background: #df452b; }
 .month-calendar__date--special.month-calendar__date--locked { opacity: .83; }
+.month-calendar__ticket-count {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  z-index: 2;
+  min-width: 13px;
+  padding: 1px 3px;
+  border: 1px solid #788695;
+  border-radius: 8px;
+  background: #fff;
+  color: #26384a;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}

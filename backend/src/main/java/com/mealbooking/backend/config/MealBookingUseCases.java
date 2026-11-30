@@ -49,10 +49,10 @@ class MealBookingUseCases {
 
     @Bean
     TicketOperations ticketOperations(TicketPurchaseStore purchases, TicketExchangeStore offers,
-            TicketExchangeTransactionStore transfers, MealTicketStore tickets, MealRegistrationStore registrations, MealPriceStore prices,
+            TicketExchangeTransactionStore transfers, MealTicketStore tickets, MealPriceStore prices,
             UserStore users, AuditLogStore audit, Clock clock, PlatformTransactionManager manager) {
         return transactional(TicketOperations.class, new TicketOperationsService(purchases, offers, transfers,
-            tickets, registrations, prices, users, audit, clock), manager, false, "purchases", "quotePurchase", "board", "transactions");
+            tickets, prices, users, audit, clock), manager, false, "purchases", "quotePurchase", "transactions");
     }
 
     @Bean

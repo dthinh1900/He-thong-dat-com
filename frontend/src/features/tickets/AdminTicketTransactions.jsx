@@ -57,6 +57,7 @@ const auditLabels = {
   COMPLETE_EXCHANGE: 'Mua',
   CANCEL_EXCHANGE: 'Hủy đăng bán',
 };
+const expiredAudit = row => row.action === 'CANCEL_EXCHANGE' && row.description === 'Vé đã hết hạn';
 function groupExchangeAudit(rows) {
   const groups = new Map();
   rows.forEach(row => {
@@ -98,9 +99,9 @@ function Transfers() {
           <thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Thao tác</th><th>Nội dung</th></tr></thead>
           <tbody>{auditBlocks.map((block, blockIndex) => <React.Fragment key={`audit-block-${blockIndex}`}>
             {blockIndex > 0 && <tr className="preview-audit-spacer" aria-hidden="true"><td colSpan="4" /></tr>}
-            {block.map(row => <tr key={row.id}>
+            {block.map(row => <tr key={row.id} className={expiredAudit(row) ? 'preview-audit-row--expired' : undefined}>
               <td>{row.createdAt ? `${displayDate(row.createdAt)} ${row.createdAt.slice(11, 16)}` : '—'}</td>
-              <td>{row.actorName}</td><td>{auditLabels[row.action] ?? row.action}</td><td>{row.description}</td>
+              <td>{row.actorName}</td><td>{expiredAudit(row) ? 'Hủy' : auditLabels[row.action] ?? row.action}</td><td>{row.description}</td>
             </tr>)}
           </React.Fragment>)}</tbody>
         </table>{!audit.data.length && <p className="preview-empty">Chưa có thao tác.</p>}</div>}

@@ -1,5 +1,54 @@
 # Bằng chứng kiểm thử sprint
 
+## Delta ngày bán vé và giờ chốt 30/11/2026
+
+- Given 30/11 là ngày hiện tại và còn trước 12:00 giờ Việt Nam, When nhân viên mở Chuyển nhượng vé, Then có thể chọn hôm nay để đăng bán vé sẵn có; API cũng cho phép đăng bán và nhận vé cho hôm nay.
+- Given đã đến 12:00 giờ Việt Nam, When nhân viên đăng bán hoặc nhận vé cho hôm nay, Then API từ chối yêu cầu. Đăng ký hoặc bỏ chọn vé ăn hôm nay vẫn bị khóa.
+- Given giờ địa phương là 08:00 ngày 30/11, When nhân viên đăng ký ngày 1/12, Then giờ chốt mặc định 12:00 ngày 30/11 chưa qua và đăng ký được.
+- Chưa chạy Maven, Vite, API/Browser smoke hoặc đối soát SQL cho delta này; migration V11 chưa áp dụng vào database nào.
+
+## Delta nhận vé cùng ngày đã đăng ký
+
+- Given người nhận đã có vé đăng ký tháng cho một ngày, When họ nhận vé chuyển nhượng cùng ngày, Then vé chuyển nhượng đổi chủ và ghi giao dịch mà không đổi `registration_id` gốc hoặc vi phạm `uq_registration_meal_date`; lịch tháng hiển thị ngày có vé, số lượng và tổng tiền theo chủ mới.
+- Vé chuyển nhượng tiếp tục được đối soát theo chủ sở hữu hiện tại và nguồn giao dịch gốc. Ngày có vé mua thêm/chuyển nhượng được đánh dấu trên lịch mà không biến thành lựa chọn đăng ký có thể lưu lặp.
+- Chưa chạy Maven hoặc API/SQL smoke cho delta này; chưa đánh dấu verified.
+
+## Delta trạng thái nháp hủy vé trên lịch
+
+- Given một ngày có vé đăng ký đã lưu và còn được phép thay đổi, When người dùng bấm ngày đó một lần, Then màu lịch chuyển ngay sang chưa chọn và số vé/tổng dự kiến giảm theo bản nháp.
+- Given người dùng đã bỏ chọn ngày trong bản nháp, When nhấn Hoàn tác, Then màu và lựa chọn quay về dữ liệu đã tải; When nhấn Lưu đăng ký, Then backend ghi bỏ chọn và tải lại ngày như chưa đăng ký.
+- Given ngày có vé mua thêm/chuyển nhượng, When người dùng bỏ chọn vé đăng ký cùng ngày, Then màu còn phản ánh các vé sở hữu khác nếu còn; việc bỏ chọn không xóa hoặc đổi nguồn các vé đó.
+- Chưa chạy build, browser smoke hoặc PostgreSQL đối soát cho delta này.
+
+## Delta số vé theo ngày trên lịch tháng
+
+- Given một ngày thường có vé sở hữu, When mở lịch, Then hiện tổng số ở góc dưới bên phải.
+- Given thứ Sáu chỉ có vé thường hoặc chỉ có vé đặc biệt, When mở lịch, Then hiện số vé ở góc dưới bên phải và màu tương ứng loại vé.
+- Given thứ Sáu có cả hai loại, When mở lịch, Then hiện `thường-đặc biệt`; màu theo loại nhiều vé hơn và nếu hòa dùng màu đặc biệt.
+- Given người dùng thay đổi bản nháp trên thứ Sáu, When loại hoặc trạng thái được đổi, Then số đếm và màu phản ánh bản nháp ngay trước khi lưu.
+- Chưa chạy build, browser smoke hoặc SQL đối soát cho delta này.
+- Frontend: `npm.cmd run build` PASS với Vite 6.4.6; cảnh báo chunk ExcelJS 940.19 kB. `git diff --check` PASS.
+- Maven/API/Browser smoke và SQL đối soát chưa chạy cho thay đổi response API; chưa đánh dấu verified.
+
+## Delta khung giờ và hết hạn bài Chợ vé
+
+- Given giờ Việt Nam trước 12:00 trưa ngày làm việc, When người dùng mở Chợ vé, Then form không có trường ngày và ngày hiệu lực là hôm nay; API chỉ cho đăng bán/nhận hôm nay.
+- Given giờ Việt Nam từ 12:00 trưa, When mở Chợ vé, Then ngày hiệu lực chuyển sang ngày làm việc kế tiếp; API từ chối bài ngày khác.
+- Given còn bài hôm nay OPEN/PARTIALLY_FILLED tại mốc 12:00, When scheduler chạy hoặc tải Chợ vé, Then bài còn dư thành EXPIRED, vé chưa khớp về AVAILABLE, giao dịch đã khớp giữ nguyên và có audit Hủy / “Vé đã hết hạn” với actor Hệ thống.
+- Given audit hết hạn hiển thị trong Nhật ký chợ vé Admin, Then dòng có màu nền riêng và không bị lẫn với thao tác Hủy đăng bán của người dùng.
+- `mvn test` PASS 30/30; Vite build PASS (chunk ExcelJS 940.19 kB cảnh báo lớn); `git diff --check` PASS.
+- Trên DB test riêng `meal_booking_db`, đã tạo dump `backend/target/before-flyway-repair-20261130.dump` và xác minh catalog bằng `pg_restore --list` (151 mục). `flyway repair` PASS, chỉ đồng bộ checksum V12 trong `flyway_schema_history`; truy vấn chỉ đọc sau đó xác nhận V11/V12 đều `success=true` và V12 checksum là `-2086344033`, khớp resolved local.
+- SQL chỉ đọc xác nhận `audit_logs.actor_id` đã nullable như schema yêu cầu. Không chạy lại migration SQL, không thay đổi vé/giao dịch.
+- Chưa chạy lại `mvn spring-boot:run` hoặc API/Browser smoke sau repair; chưa đánh dấu verified.
+- Sau khi sửa phần cập nhật màu nháp: `npm.cmd run build` PASS (Vite 6.4.6; cảnh báo chunk ExcelJS 940.19 kB). `git diff --check` PASS. `mvn test` BLOCKED trước khi chạy test vì Maven không tạo được local repository tại `C:\.m2\repository`, kể cả khi truyền `-Dmaven.repo.local`.
+- Browser/API smoke và SQL đối soát chưa chạy; chưa đánh dấu verified.
+
+## Reset dữ liệu test tháng 12/2026
+
+- Given DB local/test riêng `meal_booking_db` và backup custom-format đã xác minh bằng `pg_restore --list`, When xóa dữ liệu test tháng 12 trong một transaction có guard số lượng, Then xóa 35 vé, 3 đăng ký, 6 bài trao đổi, 6 giao dịch và 170 audit liên quan; không xóa giá hay nhân viên/cấu hình.
+- Sau commit, truy vấn chỉ đọc xác nhận `meal_tickets`, `meal_registrations`, `ticket_purchases`, `ticket_exchanges` và giao dịch liên quan tháng 12 đều bằng 0; vẫn còn 2 dòng giá hiệu lực tháng 12. Guard cũng xác nhận audit đích đã xóa hết.
+- Backup trước xóa: `backend/target/before-december-reset-20261130.dump`, catalog 151 mục. Dữ liệu có thể khôi phục từ backup.
+
 Workspace local: `D:\Github\He-thong-dat-com-v2`, nhánh `minh/backend-admin`, baseline HEAD `0732da3`. Giữ thay đổi local khi bắt đầu. Kết quả chưa chạy ghi NOT TESTED.
 
 | Gate | Lệnh / bằng chứng | Kết quả |
@@ -143,3 +192,8 @@ Hai cảnh báo còn lại: ExcelJS nằm trong chunk tải động trên 500 kB
 - Edge 375 px: nhân viên đăng nhập, mở lịch và liên kết hồ sơ có hash cũ. Form thông tin và đổi mật khẩu hiển thị, không có tab hoặc request đối soát, trang không tràn ngang.
 - PostgreSQL thử nghiệm 127.0.0.1:55442, DB meal_booking_ver3_20261126, có backup được kiểm tra bằng pg_restore. SQL khớp API tổng quan với 2 người hôm nay, 7 người ngày mai, 18 nhân viên và 11 phòng ban. Flyway xác thực V1–V10.
 - Maven 30/30, Vite build và git diff --check đạt. Vite vẫn báo cảnh báo kích thước chunk ExcelJS. Cây backend và migration không đổi.
+
+## Căn chỉnh form đăng bán vé
+
+- Given mở Chợ vé trên màn hình rộng, When xem form đăng bán, Then khối ngày ăn và loại vé thẳng hàng; ô số lượng và nút Đăng bán có cùng chiều cao và đáy; thông tin giờ đổi ngày nằm dưới form.
+- `npm.cmd run build` PASS với Vite 6.4.6; cảnh báo chunk ExcelJS 940.19 kB. `git diff --check` PASS.

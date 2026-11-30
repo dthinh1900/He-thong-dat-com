@@ -12,7 +12,7 @@
             <basic name="action"><column nullable="false" length="40"/><enumerated>STRING</enumerated></basic>
             <basic name="description"><column length="1500"/></basic>
             <basic name="createdAt"><column name="created_at" nullable="false" updatable="false"/></basic>
-            <many-to-one name="actor" fetch="LAZY" optional="false"><join-column name="actor_id" nullable="false"/></many-to-one>
+            <many-to-one name="actor" fetch="LAZY" optional="true"><join-column name="actor_id" nullable="true"/></many-to-one>
             <many-to-one name="ticket" fetch="LAZY"><join-column name="ticket_id"/></many-to-one>
             <many-to-one name="transaction" fetch="LAZY"><join-column name="transaction_id"/></many-to-one>
         </attributes>

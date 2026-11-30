@@ -19,6 +19,8 @@ public record MealDayResponse(
     boolean typeEditable,
     String lockReason,
     int ticketCount,
+    int normalTicketCount,
+    int specialTicketCount,
     BigDecimal ownedAmount,
     List<CancelledMealTicket> cancelledTickets
 ) { }

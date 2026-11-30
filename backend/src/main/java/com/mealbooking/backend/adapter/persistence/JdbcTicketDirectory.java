@@ -38,12 +38,13 @@ public class JdbcTicketDirectory implements TicketDirectory {
 
     public List<ExchangeAuditRow> exchangeAudit() {
         return jdbc.query("""
-            select a.id, a.action, a.actor_id, u.full_name, a.description, a.created_at, a.ticket_id, a.transaction_id
-            from audit_logs a join users u on u.id = a.actor_id
+            select a.id, a.action, a.actor_id, coalesce(u.full_name, 'Hệ thống') full_name,
+                a.description, a.created_at, a.ticket_id, a.transaction_id
+            from audit_logs a left join users u on u.id = a.actor_id
             where a.action in ('CREATE_EXCHANGE', 'COMPLETE_EXCHANGE', 'CANCEL_EXCHANGE')
             order by a.created_at desc, a.id desc
             """, (rs, index) -> new ExchangeAuditRow(rs.getLong("id"), AuditAction.valueOf(rs.getString("action")),
-                rs.getLong("actor_id"), rs.getString("full_name"), rs.getString("description"),
+                rs.getObject("actor_id", Long.class), rs.getString("full_name"), rs.getString("description"),
                 rs.getObject("created_at", LocalDateTime.class), rs.getObject("ticket_id", Long.class),
                 rs.getObject("transaction_id", Long.class)));
     }

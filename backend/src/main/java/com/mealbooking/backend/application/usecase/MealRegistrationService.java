@@ -100,10 +100,13 @@ public class MealRegistrationService implements MealRegistrations {
             if (ticket != null && ticket.getStatus() == TicketStatus.WITHDRAWN) ticket = null;
             boolean transferred = ticket != null && !userId.equals(ticket.getOwner().getId());
             boolean selected = !transferred && ticket != null && ticket.getStatus().isBillable();
+            var dayTickets = owned.getOrDefault(date, List.of());
             BigDecimal normalPrice = priceForDate(monthPrices, TicketType.NORMAL, date);
             BigDecimal specialPrice = priceForDate(monthPrices, TicketType.SPECIAL, date);
-            TicketType ticketType = ticket == null ? DEFAULT_TICKET_TYPE : ticket.getTicketType();
-            BigDecimal price = ticket != null ? ticket.getPrice() : normalPrice;
+            TicketType ticketType = ticket != null ? ticket.getTicketType()
+                : dayTickets.isEmpty() ? DEFAULT_TICKET_TYPE : dayTickets.getFirst().getTicketType();
+            BigDecimal price = ticket != null ? ticket.getPrice()
+                : dayTickets.isEmpty() ? normalPrice : dayTickets.getFirst().getPrice();
             String lockReason = transferred ? "Vé đăng ký đã chuyển nhượng."
                 : getLockReason(date, !selected && normalPrice == null, selected, settings);
             if (lockReason == null && ticket != null && ticket.getStatus() != TicketStatus.AVAILABLE
@@ -118,15 +121,17 @@ public class MealRegistrationService implements MealRegistrations {
                     && (ticket == null || ticket.getStatus() == TicketStatus.AVAILABLE
                         || ticket.getStatus() == TicketStatus.CANCELLED)
                     && policy.lockReason(date, false, settings) == null;
-            var dayTickets = owned.getOrDefault(date, List.of());
             BigDecimal ownedAmount = dayTickets.stream().map(MealTicket::getPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+            int normalTicketCount = (int) dayTickets.stream().filter(t -> t.getTicketType() == TicketType.NORMAL).count();
+            int specialTicketCount = (int) dayTickets.stream().filter(t -> t.getTicketType() == TicketType.SPECIAL).count();
             total = total.add(ownedAmount);
             selectedCount += dayTickets.size();
             days.add(new MealDayResponse(
                     date, selected, ticket == null ? null : ticket.getId(),
                     ticket == null ? null : ticket.getTicketCode(),
                     ticket == null ? null : ticket.getStatus().name(), ticketType,
-                    price, normalPrice, specialPrice, editable, typeEditable, lockReason, dayTickets.size(), ownedAmount,
+                    price, normalPrice, specialPrice, editable, typeEditable, lockReason, dayTickets.size(),
+                    normalTicketCount, specialTicketCount, ownedAmount,
                     cancelled.getOrDefault(date, List.of()).stream()
                         .sorted(Comparator.comparing(CancelledMealTicket::ticketId)).toList()));
         }

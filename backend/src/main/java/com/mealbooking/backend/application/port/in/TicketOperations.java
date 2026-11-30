@@ -29,5 +29,7 @@ public interface TicketOperations {
 
     void cancelSale(Long userId, Long id);
 
+    int expireElapsedSales();
+
     List<TransactionRow> transactions();
 }

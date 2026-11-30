@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
-import { nextWorkday } from './ticketDates';
+import { marketMealDate } from './ticketDates';
 import { cancelOffer, createSellOffer, getExchangeBoard, matchOffer } from '../../services/ticketService';
-import { todayKey, dateShift, isFriday, displayDate, displayMoney } from '../../utils/mealDates';
+import { isFriday, displayDate, displayMoney } from '../../utils/mealDates';
 import { TicketPageFrame, ticketTypeLabel, TransferTable } from './TicketDisplay';
 
 const isOpen = offer => ['OPEN', 'PARTIALLY_FILLED'].includes(offer.status) && offer.remaining > 0;
@@ -23,11 +23,25 @@ function offerPriceLabel(offer) {
 export default function ExchangePage() {
   const { notify } = useToast();
   const board = useRequestData(getExchangeBoard);
-  const [date, setDate] = useState(nextWorkday);
+  const [now, setNow] = useState(() => new Date());
   const [type, setType] = useState('NORMAL');
   const [quantity, setQuantity] = useState(1);
   const [requested, setRequested] = useState({});
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 15000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const date = marketMealDate(now);
+  const previousMarketDate = useRef(date);
+  useEffect(() => {
+    if (previousMarketDate.current === date) return;
+    previousMarketDate.current = date;
+    setType('NORMAL');
+    setQuantity(1);
+    setRequested({});
+    board.reload();
+  }, [date, board.reload]);
   const available = (board.data?.ownedTickets ?? []).filter(ticket =>
     ticket.mealDate === date && ticket.ticketType === type && ticket.status === 'AVAILABLE');
   const myListings = (board.data?.mine ?? []).filter(isOpen);
@@ -78,7 +92,7 @@ export default function ExchangePage() {
     <section className="preview-market-sell" aria-label="Đăng bán vé">
       <h3>Đăng bán vé của tôi</h3>
       <form className="preview-form" onSubmit={submit}>
-        <label>Ngày ăn<input type="date" min={dateShift(todayKey(), 1)} value={date} onChange={event => { setDate(event.target.value); setType('NORMAL'); setQuantity(1); }} required /></label>
+        <div className="preview-market-date"><span>Ngày ăn</span><strong>{displayDate(date)}</strong></div>
         <label>Loại vé<select value={type} onChange={event => { setType(event.target.value); setQuantity(1); }}>
           <option value="NORMAL">Suất thường</option>{isFriday(date) && <option value="SPECIAL">Suất đặc biệt</option>}
         </select></label>
@@ -87,6 +101,7 @@ export default function ExchangePage() {
         </label>
         <div className="preview-form__action"><button className="button button--blue" disabled={busy || !available.length}>Đăng bán</button></div>
       </form>
+      <p className="preview-market-window">{now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })} · Tự động đổi ngày lúc 12:00 trưa</p>
     </section>
     <h3>Vé đồng nghiệp đang bán</h3>
     <div className="preview-market-list">

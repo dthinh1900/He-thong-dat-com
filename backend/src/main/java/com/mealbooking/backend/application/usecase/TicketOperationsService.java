@@ -5,7 +5,6 @@ import com.mealbooking.backend.application.port.out.TicketPurchaseStore;
 import com.mealbooking.backend.application.port.out.TicketExchangeTransactionStore;
 import com.mealbooking.backend.application.port.out.TicketExchangeStore;
 import com.mealbooking.backend.application.port.out.MealTicketStore;
-import com.mealbooking.backend.application.port.out.MealRegistrationStore;
 import com.mealbooking.backend.application.port.out.MealPriceStore;
 import com.mealbooking.backend.application.port.out.AuditLogStore;
 import com.mealbooking.backend.application.port.in.TicketOperations;
@@ -24,7 +23,6 @@ public class TicketOperationsService implements TicketOperations {
     private final TicketExchangeStore offers;
     private final TicketExchangeTransactionStore transactions;
     private final MealTicketStore tickets;
-    private final MealRegistrationStore registrations;
     private final MealPriceStore prices;
     private final UserStore users;
     private final AuditLogStore audit;
@@ -33,17 +31,10 @@ public class TicketOperationsService implements TicketOperations {
     public TicketOperationsService(TicketPurchaseStore purchases, TicketExchangeStore offers,
             TicketExchangeTransactionStore transactions, MealTicketStore tickets,
             MealPriceStore prices, UserStore users, AuditLogStore audit, Clock clock) {
-        this(purchases, offers, transactions, tickets, null, prices, users, audit, clock);
-    }
-
-    public TicketOperationsService(TicketPurchaseStore purchases, TicketExchangeStore offers,
-            TicketExchangeTransactionStore transactions, MealTicketStore tickets, MealRegistrationStore registrations,
-            MealPriceStore prices, UserStore users, AuditLogStore audit, Clock clock) {
         this.purchases = purchases;
         this.offers = offers;
         this.transactions = transactions;
         this.tickets = tickets;
-        this.registrations = registrations;
         this.prices = prices;
         this.users = users;
         this.audit = audit;
@@ -143,14 +134,16 @@ public class TicketOperationsService implements TicketOperations {
 
     @Override
     public ExchangeBoard board(Long userId) {
-        var today = LocalDate.now(clock);
-        var market = groupSales(offers.findByExchangeTypeAndMealDateGreaterThanEqualOrderById(ExchangeType.SELL, today))
-            .stream().filter(row -> row.remaining() > 0 && !row.userId().equals(userId)).toList();
-        var mine = groupSales(offers.findByRequesterIdAndExchangeTypeOrderById(userId, ExchangeType.SELL));
+        expireElapsedSales();
+        var marketDate = marketMealDate(LocalDateTime.now(clock));
+        var market = groupSales(offers.findByExchangeTypeAndMealDateGreaterThanEqualOrderById(ExchangeType.SELL, marketDate))
+            .stream().filter(row -> row.mealDate().equals(marketDate) && row.remaining() > 0 && !row.userId().equals(userId)).toList();
+        var mine = groupSales(offers.findByRequesterIdAndExchangeTypeOrderById(userId, ExchangeType.SELL)).stream()
+            .filter(row -> row.mealDate().equals(marketDate)).toList();
         var history = transactions.findBySellerIdOrBuyerIdOrderByCompletedAtDesc(userId, userId).stream()
             .map(TicketOperationsService::transactionRow).toList();
         var owned = tickets.findByOwnerIdAndMealDateGreaterThanEqualAndStatusOrderByMealDateAscIdAsc(
-            userId, today, TicketStatus.AVAILABLE).stream()
+            userId, marketDate, TicketStatus.AVAILABLE).stream()
             .filter(t -> t.getMealDate().getDayOfWeek().getValue() < 6)
             .map(t -> new OwnedTicket(t.getId(), t.getMealDate(), t.getTicketType(), t.getPrice(), t.getStatus()))
             .toList();
@@ -163,6 +156,7 @@ public class TicketOperationsService implements TicketOperations {
             throw BusinessException.badRequest("Chợ vé chỉ cho phép đăng bán vé đang sở hữu.");
         }
         validateMeal(input.mealDate(), input.ticketType());
+        validateExchangeDate(input.mealDate());
         var seller = users.findForUpdate(userId)
             .filter(u -> Boolean.TRUE.equals(u.getActive()))
             .orElseThrow(() -> BusinessException.forbidden("Tài khoản đã ngừng hoạt động."));
@@ -204,6 +198,7 @@ public class TicketOperationsService implements TicketOperations {
             throw BusinessException.forbidden("Không thể nhận vé do chính bạn đăng bán.");
         }
         validateMeal(first.getMealDate(), first.getTicketType());
+        validateExchangeDate(first.getMealDate());
         var remaining = openSales(sales);
         if (quantity < 1 || quantity > remaining.size() || !Boolean.TRUE.equals(seller.getActive())) {
             throw BusinessException.conflict("Bài bán không còn đủ vé. Hãy tải lại danh sách.");
@@ -214,7 +209,6 @@ public class TicketOperationsService implements TicketOperations {
             var ticket = lockedListedTicket(sale, seller.getId());
             ticket.setOwner(buyer);
             ticket.setStatus(TicketStatus.AVAILABLE);
-            assignBuyerRegistration(ticket, buyer);
             sale.setQuantityCompleted(1);
             sale.setStatus(ExchangeStatus.COMPLETED);
             var now = LocalDateTime.now(clock);
@@ -236,28 +230,16 @@ public class TicketOperationsService implements TicketOperations {
         return matched;
     }
 
-    private void assignBuyerRegistration(MealTicket ticket, User buyer) {
-        if (registrations == null) return; // Compatibility for isolated service tests using the legacy constructor.
-        int month = ticket.getMealDate().getMonthValue();
-        int year = ticket.getMealDate().getYear();
-        var registration = registrations.findByUserIdAndMonthAndYear(buyer.getId(), month, year)
-            .orElseGet(() -> {
-                var created = new MealRegistration();
-                created.setRegistrationCode("DK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-                created.setUser(buyer);
-                created.setMonth(month);
-                created.setYear(year);
-                return registrations.save(created);
-            });
-        ticket.setRegistration(registration);
-    }
-
     @Override
     public void cancelSale(Long userId, Long id) {
         var sales = lockedSales(id);
         var first = sales.getFirst();
         if (!first.getRequester().getId().equals(userId)) {
             throw BusinessException.forbidden("Chỉ người đăng bán mới có thể hủy bài.");
+        }
+        if (!first.getMealDate().equals(marketMealDate(LocalDateTime.now(clock)))) {
+            expireElapsedSales();
+            throw BusinessException.conflict("Bài bán đã hết hạn hoặc chưa đến khung giờ. Hãy tải lại chợ vé.");
         }
         var remaining = openSales(sales);
         if (remaining.isEmpty()) {
@@ -271,6 +253,38 @@ public class TicketOperationsService implements TicketOperations {
         log(first.getRequester(), AuditAction.CANCEL_EXCHANGE, remaining.getFirst().getTicket(), null,
             remaining.size() + " vé · ngày " + formatMealDate(first.getMealDate())
                 + " · Người bán: " + first.getRequester().getFullName());
+    }
+
+    @Override
+    public int expireElapsedSales() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDate marketDate = marketMealDate(now);
+        var candidates = offers.findByExchangeTypeAndMealDateBeforeAndStatusInOrderById(ExchangeType.SELL,
+            marketDate, List.of(ExchangeStatus.OPEN, ExchangeStatus.PARTIALLY_FILLED));
+        Set<String> processedGroups = new HashSet<>();
+        int expired = 0;
+        for (var candidate : candidates) {
+            if (!processedGroups.add(saleCode(candidate))) continue;
+            var sales = lockedSales(candidate.getId());
+            for (var sale : openSales(sales)) {
+                if (!sale.getMealDate().isBefore(marketDate)) continue;
+                var ticket = tickets.findForUpdate(sale.getTicket().getId()).orElse(null);
+                if (ticket != null && ticket.getStatus() == TicketStatus.LISTED_FOR_EXCHANGE) {
+                    ticket.setStatus(TicketStatus.AVAILABLE);
+                    tickets.save(ticket);
+                }
+                sale.setStatus(ExchangeStatus.EXPIRED);
+                offers.save(sale);
+                var event = new AuditLog();
+                event.setAction(AuditAction.CANCEL_EXCHANGE);
+                event.setTicket(ticket == null ? sale.getTicket() : ticket);
+                event.setDescription("Vé đã hết hạn");
+                event.setCreatedAt(now);
+                audit.save(event);
+                expired++;
+            }
+        }
+        return expired;
     }
 
     @Override
@@ -331,6 +345,21 @@ public class TicketOperationsService implements TicketOperations {
         if (type == TicketType.SPECIAL && date.getDayOfWeek() != DayOfWeek.FRIDAY) {
             throw BusinessException.badRequest("Suất đặc biệt chỉ có vào thứ Sáu.");
         }
+    }
+
+    private void validateExchangeDate(LocalDate date) {
+        LocalDate marketDate = marketMealDate(LocalDateTime.now(clock));
+        if (!date.equals(marketDate)) {
+            throw BusinessException.badRequest("Chợ vé hiện chỉ cho phép đăng bán hoặc nhận vé ngày "
+                + formatMealDate(marketDate) + ".");
+        }
+    }
+
+    private static LocalDate marketMealDate(LocalDateTime now) {
+        LocalDate date = now.toLocalDate();
+        if (!now.toLocalTime().isBefore(LocalTime.NOON)) date = date.plusDays(1);
+        while (date.getDayOfWeek().getValue() >= 6) date = date.plusDays(1);
+        return date;
     }
 
     private User activeUser(Long id) {
