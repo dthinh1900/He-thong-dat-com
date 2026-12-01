@@ -7,9 +7,9 @@ import com.mealbooking.backend.application.port.out.MealPriceStore;
 import com.mealbooking.backend.application.port.out.AuditLogStore;
 import com.mealbooking.backend.application.port.in.MealRegistrations;
 import com.mealbooking.backend.application.model.SaveMonthRegistration;
-import com.mealbooking.backend.application.model.MealDayResponse;
-import com.mealbooking.backend.application.model.CancelledMealTicket;
-import com.mealbooking.backend.application.model.MonthRegistrationResponse;
+import com.mealbooking.backend.dto.response.MealDayResponse;
+import com.mealbooking.backend.dto.response.CancelledMealTicket;
+import com.mealbooking.backend.dto.response.MonthRegistrationResponse;
 import com.mealbooking.backend.domain.model.AuditLog;
 import com.mealbooking.backend.domain.model.MealPrice;
 import com.mealbooking.backend.domain.model.MealRegistration;
@@ -101,8 +101,10 @@ public class MealRegistrationService implements MealRegistrations {
             boolean transferred = ticket != null && !userId.equals(ticket.getOwner().getId());
             boolean selected = !transferred && ticket != null && ticket.getStatus().isBillable();
             var dayTickets = owned.getOrDefault(date, List.of());
-            BigDecimal normalPrice = priceForDate(monthPrices, TicketType.NORMAL, date);
-            BigDecimal specialPrice = priceForDate(monthPrices, TicketType.SPECIAL, date);
+            MealPrice normalRate = priceForDate(monthPrices, TicketType.NORMAL, date);
+            MealPrice specialRate = priceForDate(monthPrices, TicketType.SPECIAL, date);
+            BigDecimal normalPrice = normalRate == null ? null : normalRate.getPrice();
+            BigDecimal specialPrice = specialRate == null ? null : specialRate.getPrice();
             TicketType ticketType = ticket != null ? ticket.getTicketType()
                 : dayTickets.isEmpty() ? DEFAULT_TICKET_TYPE : dayTickets.getFirst().getTicketType();
             BigDecimal price = ticket != null ? ticket.getPrice()
@@ -130,7 +132,10 @@ public class MealRegistrationService implements MealRegistrations {
                     date, selected, ticket == null ? null : ticket.getId(),
                     ticket == null ? null : ticket.getTicketCode(),
                     ticket == null ? null : ticket.getStatus().name(), ticketType,
-                    price, normalPrice, specialPrice, editable, typeEditable, lockReason, dayTickets.size(),
+                    price, normalPrice, specialPrice,
+                    normalRate == null ? null : normalRate.getEffectiveFrom(),
+                    specialRate == null ? null : specialRate.getEffectiveFrom(),
+                    editable, typeEditable, lockReason, dayTickets.size(),
                     normalTicketCount, specialTicketCount, ownedAmount,
                     cancelled.getOrDefault(date, List.of()).stream()
                         .sorted(Comparator.comparing(CancelledMealTicket::ticketId)).toList()));
@@ -150,11 +155,11 @@ public class MealRegistrationService implements MealRegistrations {
             ticket.getCancelledAt(), source, ticket.getCancellationReason());
     }
 
-    private static BigDecimal priceForDate(List<MealPrice> schedule, TicketType type, LocalDate date) {
+    private static MealPrice priceForDate(List<MealPrice> schedule, TicketType type, LocalDate date) {
         for (MealPrice price : schedule) {
             if (price.getTicketType() == type && !price.getEffectiveFrom().isAfter(date)
                     && (price.getEffectiveTo() == null || !price.getEffectiveTo().isBefore(date))) {
-                return price.getPrice();
+                return price;
             }
         }
         return null;
@@ -162,6 +167,8 @@ public class MealRegistrationService implements MealRegistrations {
 
     @Override
     public MonthRegistrationResponse saveMonth(Long userId, SaveMonthRegistration request) {
+        // Lock the schedule before tickets so a concurrent price change also sees newly issued tickets.
+        priceRepository.lockForTicketPricing();
         return saveMonth(userId, request, userId);
     }
 
@@ -332,6 +339,7 @@ public class MealRegistrationService implements MealRegistrations {
 
     @Override
     public void setDayByAdmin(Long userId, LocalDate date, boolean registered, Long actorId, String cancellationReason, Boolean withdrawal) {
+        priceRepository.lockForTicketPricing();
         validateMonth(date.getMonthValue(), date.getYear());
         userRepository.findForUpdate(userId).orElseThrow(() -> BusinessException.notFound("Không tìm thấy nhân viên."));
         var registration = registrationRepository.findByUserIdAndMonthAndYear(userId,date.getMonthValue(),date.getYear());
@@ -355,7 +363,7 @@ public class MealRegistrationService implements MealRegistrations {
     }
 
     private String getLockReason(LocalDate date, boolean noPrice, boolean cancellation,
-            com.mealbooking.backend.application.model.AdminResponses.Settings settings) {
+            com.mealbooking.backend.dto.response.AdminResponses.Settings settings) {
         String lock = policy.lockReason(date,cancellation,settings);
         return lock != null ? lock : noPrice ? "Chưa có bảng giá vé thường áp dụng cho ngày này." : null;
     }

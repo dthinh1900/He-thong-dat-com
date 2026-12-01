@@ -1,7 +1,7 @@
 package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.dto.request.LoginRequest;
-import com.mealbooking.backend.application.model.LoginResponse;
+import com.mealbooking.backend.dto.response.LoginResponse;
 import com.mealbooking.backend.application.port.in.SignIn;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

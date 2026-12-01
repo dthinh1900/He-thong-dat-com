@@ -2,7 +2,7 @@ package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.domain.error.BusinessException;
 import com.mealbooking.backend.dto.request.MonthRegistrationRequest;
-import com.mealbooking.backend.application.model.MonthRegistrationResponse;
+import com.mealbooking.backend.dto.response.MonthRegistrationResponse;
 import com.mealbooking.backend.security.UserPrincipal;
 import com.mealbooking.backend.application.port.in.MealRegistrations;
 import jakarta.validation.Valid;

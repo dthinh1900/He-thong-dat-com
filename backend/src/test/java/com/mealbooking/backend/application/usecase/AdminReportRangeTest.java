@@ -1,7 +1,7 @@
 package com.mealbooking.backend.application.usecase;
 
 import com.mealbooking.backend.adapter.export.ReportWorkbook;
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import com.mealbooking.backend.domain.error.BusinessException;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { dateShift, todayKey } from '../src/utils/mealDates.js';
 
 // Launch a headless Chromium/Edge with a dedicated profile/devtools port first.
 const mode = 'api';
@@ -274,12 +275,18 @@ async function verifyPricesAndFriday() {
   const special = `${table} tbody tr:nth-child(2)`;
   await until(`document.querySelector('${normal} td:nth-child(2) strong')?.innerText.includes('25.000')
     && document.querySelector('${special} td:nth-child(2) strong')?.innerText.includes('40.000')`, 'standard prices are effective');
+  const earliestDate = dateShift(todayKey(), 1);
   for (const [label, row, price] of [['vé thường', normal, 26000], ['vé thường', normal, 25000], ['vé đặc biệt', special, 40000]]) {
+    const dateInput = `document.querySelector('${row} input[type=date]')`;
+    await until(`${dateInput}?.min === ${JSON.stringify(earliestDate)} && !${dateInput}.readOnly
+      && ${dateInput}.value === ${JSON.stringify(earliestDate)}
+      && !document.querySelector('${row} button').disabled`, 'tomorrow is the earliest start date');
     await fill(`input[aria-label="Giá mới ${label}"]`, price);
     await clickText(`${row} button`, 'Lưu giá');
-    await until(`document.querySelector('${row} td:nth-child(2) strong')?.innerText.includes(${JSON.stringify(price.toLocaleString('vi-VN'))})
-      && !document.querySelector('${row} button').disabled`, 'admin price save and reload');
+    await until(`document.querySelector('${row} td:nth-child(2) small:last-child')?.innerText.includes(${JSON.stringify(price.toLocaleString('vi-VN'))})
+      && !document.querySelector('${row} button').disabled`, 'the future price is saved and reloaded');
   }
+  assert.match(await evaluate(`document.querySelector('${normal} td:nth-child(2) strong').innerText`), /25\.000/);
   if (process.env.MEAL_SMOKE_MENU_FILE) {
     await send('DOM.enable');
     const { root } = await send('DOM.getDocument');

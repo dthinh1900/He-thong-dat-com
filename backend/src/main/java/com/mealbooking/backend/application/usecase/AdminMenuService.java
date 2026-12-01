@@ -4,7 +4,7 @@ import com.mealbooking.backend.application.port.in.WeeklyMenus;
 import com.mealbooking.backend.application.port.out.MenuImageInspector;
 import com.mealbooking.backend.application.port.out.MenuImages;
 import com.mealbooking.backend.domain.error.BusinessException;
-import com.mealbooking.backend.application.model.AdminResponses.MenuRow;
+import com.mealbooking.backend.dto.response.AdminResponses.MenuRow;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;

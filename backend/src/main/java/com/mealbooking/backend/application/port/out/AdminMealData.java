@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.port.out;
 
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +17,8 @@ public interface AdminMealData {
     List<RegistrationState> registrationStates(LocalDate date, Long departmentId);
 
     void lockPricesForWrite();
+
+    void updateBillableTicketPrices(Long priceId);
 
     record RegistrationState(long userId, String employeeCode, String fullName, long departmentId,
         boolean active, Long ticketId, String status, long ownerId) {}

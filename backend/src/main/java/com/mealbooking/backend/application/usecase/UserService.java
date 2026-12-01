@@ -4,7 +4,7 @@ import com.mealbooking.backend.application.port.out.PasswordHasher;
 import com.mealbooking.backend.application.port.out.UserStore;
 import com.mealbooking.backend.application.port.in.AccountProfiles;
 import com.mealbooking.backend.application.model.UpdateProfile;
-import com.mealbooking.backend.application.model.UserResponse;
+import com.mealbooking.backend.dto.response.UserResponse;
 import com.mealbooking.backend.domain.model.User;
 import com.mealbooking.backend.domain.error.BusinessException;
 

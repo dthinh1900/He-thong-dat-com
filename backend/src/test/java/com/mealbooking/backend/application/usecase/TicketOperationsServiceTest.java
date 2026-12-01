@@ -58,26 +58,32 @@ class TicketOperationsServiceTest {
     }
 
     @Test
-    void approvalUsesRequestedSnapshotAndCannotIssueTwice() {
+    void approvalUsesEffectiveRateAndKeepsTheQuotedTotal() {
         var request = new TicketPurchase();
         var requester = user(1L);
         var admin = user(2L);
-        var price = new MealPrice();
-        price.setPrice(new BigDecimal("35000"));
+        var quotedPrice = new MealPrice();
+        quotedPrice.setPrice(new BigDecimal("25000"));
+        var effectivePrice = new MealPrice();
+        effectivePrice.setPrice(new BigDecimal("50000"));
         request.setId(4L);
         request.setRequester(requester);
         request.setMealDate(date);
         request.setTicketType(TicketType.NORMAL);
         request.setQuantity(2);
-        request.setQuotedPrice(price);
+        request.setQuotedPrice(quotedPrice);
         request.setTotalAmount(new BigDecimal("50000"));
         request.setStatus(PurchaseStatus.PENDING);
         when(purchases.findForUpdate(4L)).thenReturn(Optional.of(request));
         when(users.getReferenceById(2L)).thenReturn(admin);
+        when(prices.findApplicablePrice(TicketType.NORMAL, date)).thenReturn(Optional.of(effectivePrice));
         service.decidePurchase(2L, 4L, PurchaseStatus.APPROVED);
         assertThat(request.getStatus()).isEqualTo(PurchaseStatus.APPROVED);
+        assertThat(request.getQuotedPrice()).isSameAs(quotedPrice);
+        assertThat(request.getTotalAmount()).isEqualByComparingTo("50000");
         verify(tickets, times(2)).save(argThat(t -> t.getPurchaseRequest() == request
-            && t.getOwner() == requester && t.getPrice().compareTo(new BigDecimal("25000")) == 0));
+            && t.getOwner() == requester && t.getMealPrice() == effectivePrice
+            && t.getPrice().compareTo(new BigDecimal("50000")) == 0));
         assertThatThrownBy(() -> service.decidePurchase(2L, 4L, PurchaseStatus.APPROVED))
             .isInstanceOf(BusinessException.class);
         verifyNoMoreInteractions(tickets);

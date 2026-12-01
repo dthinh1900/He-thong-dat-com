@@ -1,4 +1,4 @@
-package com.mealbooking.backend.application.model;
+package com.mealbooking.backend.dto.response;
 
 import com.mealbooking.backend.domain.enums.Role;
 import java.time.LocalDateTime;

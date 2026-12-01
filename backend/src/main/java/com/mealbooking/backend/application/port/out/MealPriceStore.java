@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MealPriceStore {
+    void lockForTicketPricing();
+
     List<MealPrice> findByTicketTypeOrderByEffectiveFromDesc(TicketType type);
 
     List<MealPrice> findOverlappingSchedule(LocalDate firstDate, LocalDate lastDate);

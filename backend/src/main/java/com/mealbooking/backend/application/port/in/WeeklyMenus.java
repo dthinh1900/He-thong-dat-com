@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.port.in;
 
-import com.mealbooking.backend.application.model.AdminResponses.MenuRow;
+import com.mealbooking.backend.dto.response.AdminResponses.MenuRow;
 import java.time.LocalDate;
 
 public interface WeeklyMenus {

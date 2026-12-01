@@ -1,4 +1,4 @@
-package com.mealbooking.backend.application.model;
+package com.mealbooking.backend.dto.response;
 
 import com.mealbooking.backend.domain.enums.CancellationSource;
 import com.mealbooking.backend.domain.enums.TicketType;

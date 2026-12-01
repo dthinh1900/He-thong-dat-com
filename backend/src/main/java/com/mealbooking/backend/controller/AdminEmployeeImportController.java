@@ -1,7 +1,7 @@
 package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.dto.request.EmployeeImportRequest;
-import com.mealbooking.backend.application.model.AdminResponses.EmployeeRow;
+import com.mealbooking.backend.dto.response.AdminResponses.EmployeeRow;
 import com.mealbooking.backend.security.UserPrincipal;
 import com.mealbooking.backend.application.port.in.EmployeeAdministration;
 import jakarta.validation.Valid;

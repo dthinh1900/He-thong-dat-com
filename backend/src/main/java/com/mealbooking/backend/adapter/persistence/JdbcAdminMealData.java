@@ -1,7 +1,7 @@
 package com.mealbooking.backend.adapter.persistence;
 
 import com.mealbooking.backend.application.port.out.AdminMealData;
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -69,4 +69,31 @@ public class JdbcAdminMealData implements AdminMealData {
     }
 
     public void lockPricesForWrite() { jdbc.execute("lock table meal_prices in share row exclusive mode"); }
+
+    @Override
+    public void updateBillableTicketPrices(Long priceId) {
+        jdbc.update("""
+            with eligible as (
+                select t.id as ticket_id, rate.id as price_id, rate.price, t.price as previous_price
+                from meal_tickets t
+                join meal_prices rate on rate.id = ? and rate.ticket_type = t.ticket_type
+                where t.status in ('AVAILABLE', 'LISTED_FOR_EXCHANGE', 'USED')
+                  and t.meal_date >= rate.effective_from
+                  and (rate.effective_to is null or t.meal_date <= rate.effective_to)
+                  and (t.price, t.meal_price_id) is distinct from (rate.price, rate.id)
+                order by t.id
+                for no key update of t
+            ), preserved_transfers as (
+                -- Old transactions without an amount displayed the ticket's previous price.
+                update ticket_exchange_transactions transfer
+                set amount = eligible.previous_price
+                from eligible
+                where transfer.ticket_id = eligible.ticket_id and transfer.amount is null
+            )
+            update meal_tickets t
+            set price = eligible.price, meal_price_id = eligible.price_id
+            from eligible
+            where t.id = eligible.ticket_id
+            """, priceId);
+    }
 }

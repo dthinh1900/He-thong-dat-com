@@ -1,6 +1,6 @@
 package com.mealbooking.backend.adapter.export;
 
-import com.mealbooking.backend.application.model.AdminResponses.Report;
+import com.mealbooking.backend.dto.response.AdminResponses.Report;
 import java.io.*;
 import java.util.*;
 import org.apache.poi.ss.usermodel.*;

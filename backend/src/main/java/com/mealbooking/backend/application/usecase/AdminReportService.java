@@ -2,8 +2,8 @@ package com.mealbooking.backend.application.usecase;
 
 import com.mealbooking.backend.application.port.out.MealReportReader;
 import com.mealbooking.backend.application.port.in.MealReports;
-import com.mealbooking.backend.application.model.AdminResponses.Report;
-import com.mealbooking.backend.application.model.AdminReportDetail;
+import com.mealbooking.backend.dto.response.AdminResponses.Report;
+import com.mealbooking.backend.dto.response.AdminReportDetail;
 import com.mealbooking.backend.domain.error.BusinessException;
 import java.time.*;
 import java.time.temporal.ChronoUnit;

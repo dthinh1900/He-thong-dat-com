@@ -7,7 +7,7 @@ import com.mealbooking.backend.application.port.out.DepartmentStore;
 import com.mealbooking.backend.application.port.in.EmployeeAdministration;
 import com.mealbooking.backend.application.model.AdminCommands.*;
 import com.mealbooking.backend.application.model.AdminCommands.ImportRow;
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import com.mealbooking.backend.domain.model.*;
 import com.mealbooking.backend.domain.enums.Role;
 import com.mealbooking.backend.domain.error.BusinessException;

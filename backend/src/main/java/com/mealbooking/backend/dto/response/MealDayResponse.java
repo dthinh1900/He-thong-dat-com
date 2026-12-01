@@ -1,4 +1,4 @@
-package com.mealbooking.backend.application.model;
+package com.mealbooking.backend.dto.response;
 
 import com.mealbooking.backend.domain.enums.TicketType;
 import java.math.BigDecimal;
@@ -15,6 +15,8 @@ public record MealDayResponse(
     BigDecimal price,
     BigDecimal normalPrice,
     BigDecimal specialPrice,
+    LocalDate normalPriceEffectiveFrom,
+    LocalDate specialPriceEffectiveFrom,
     boolean editable,
     boolean typeEditable,
     String lockReason,

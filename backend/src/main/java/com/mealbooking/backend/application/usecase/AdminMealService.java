@@ -6,7 +6,7 @@ import com.mealbooking.backend.application.port.out.MealPriceStore;
 import com.mealbooking.backend.application.port.in.MealRegistrations;
 import com.mealbooking.backend.application.port.in.AdminMeals;
 import com.mealbooking.backend.application.model.AdminCommands.PriceInput;
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import com.mealbooking.backend.domain.model.*;
 import com.mealbooking.backend.domain.enums.*;
 import com.mealbooking.backend.domain.error.BusinessException;
@@ -82,10 +82,10 @@ public class AdminMealService implements AdminMeals {
     @Override
     public PriceRow addPrice(PriceInput input,Long actorId) {
         LocalDate start = input.effectiveFrom();
-        if (start.isBefore(LocalDate.now(clock))) {
-            throw BusinessException.badRequest("Chọn ngày áp dụng từ hôm nay trở đi.");
-        }
         data.lockPricesForWrite();
+        if (start == null || start.isBefore(LocalDate.now(clock).plusDays(1))) {
+            throw BusinessException.badRequest("Ngày áp dụng giá phải từ ngày mai trở đi.");
+        }
         List<MealPrice> schedule=prices.findByTicketTypeOrderByEffectiveFromDesc(input.ticketType());
         LocalDate nextStart = null;
         LocalDate end = null;
@@ -96,7 +96,7 @@ public class AdminMealService implements AdminMeals {
             }
             if (entry.getEffectiveFrom().equals(start)) {
                 entry.setPrice(input.price());
-                return priceRow(prices.saveAndFlush(entry));
+                return savePriceAndUpdateTickets(entry);
             }
             if (entry.getEffectiveTo() == null || !entry.getEffectiveTo().isBefore(start)) {
                 end = entry.getEffectiveTo();
@@ -109,7 +109,13 @@ public class AdminMealService implements AdminMeals {
         p.setEffectiveFrom(start);
         p.setEffectiveTo(end != null ? end : nextStart == null ? null : nextStart.minusDays(1));
         p.setCreatedBy(users.getReferenceById(actorId));
-        return priceRow(prices.saveAndFlush(p));
+        return savePriceAndUpdateTickets(p);
+    }
+
+    private PriceRow savePriceAndUpdateTickets(MealPrice price) {
+        var saved = prices.saveAndFlush(price);
+        data.updateBillableTicketPrices(saved.getId());
+        return priceRow(saved);
     }
     private static PriceRow priceRow(MealPrice p) {
         return new PriceRow(p.getId(),p.getTicketType(),p.getPrice(),p.getEffectiveFrom(),p.getEffectiveTo());

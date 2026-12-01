@@ -1,10 +1,10 @@
 package com.mealbooking.backend.application.port.in;
 
 import com.mealbooking.backend.application.model.AdminCommands.PriceInput;
-import com.mealbooking.backend.application.model.AdminResponses.KitchenCounts;
-import com.mealbooking.backend.application.model.AdminResponses.Overview;
-import com.mealbooking.backend.application.model.AdminResponses.PriceRow;
-import com.mealbooking.backend.application.model.AdminResponses.RegistrationRow;
+import com.mealbooking.backend.dto.response.AdminResponses.KitchenCounts;
+import com.mealbooking.backend.dto.response.AdminResponses.Overview;
+import com.mealbooking.backend.dto.response.AdminResponses.PriceRow;
+import com.mealbooking.backend.dto.response.AdminResponses.RegistrationRow;
 import java.time.LocalDate;
 import java.util.List;
 

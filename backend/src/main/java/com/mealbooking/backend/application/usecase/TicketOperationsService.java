@@ -9,12 +9,11 @@ import com.mealbooking.backend.application.port.out.MealPriceStore;
 import com.mealbooking.backend.application.port.out.AuditLogStore;
 import com.mealbooking.backend.application.port.in.TicketOperations;
 import com.mealbooking.backend.application.model.TicketCommands.*;
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.domain.model.*;
 import com.mealbooking.backend.domain.enums.*;
 import com.mealbooking.backend.domain.error.BusinessException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.*;
 import java.util.*;
 
@@ -57,6 +56,7 @@ public class TicketOperationsService implements TicketOperations {
     @Override
     public PurchaseRow requestPurchase(Long userId, PurchaseInput input) {
         validateMeal(input.mealDate(), input.ticketType());
+        prices.lockForTicketPricing();
         var requester = activeUser(userId);
         var price = applicablePrice(input.mealDate(), input.ticketType());
         if (input.expectedUnitPrice() != null && input.expectedUnitPrice().compareTo(price.getPrice()) != 0) {
@@ -105,18 +105,15 @@ public class TicketOperationsService implements TicketOperations {
     }
 
     private void issuePurchaseTickets(TicketPurchase request) {
-        var price = request.getQuotedPrice();
-        if (price == null) {
-            price = applicablePrice(request.getMealDate(), request.getTicketType());
+        prices.lockForTicketPricing();
+        var price = applicablePrice(request.getMealDate(), request.getTicketType());
+        if (request.getQuotedPrice() == null) {
             request.setQuotedPrice(price);
         }
         int quantity = request.getQuantity();
-        var total = request.getTotalAmount();
-        if (total == null) {
-            total = price.getPrice().multiply(BigDecimal.valueOf(quantity));
-            request.setTotalAmount(total);
+        if (request.getTotalAmount() == null) {
+            request.setTotalAmount(request.getQuotedPrice().getPrice().multiply(BigDecimal.valueOf(quantity)));
         }
-        var unit = total.divide(BigDecimal.valueOf(quantity), 2, RoundingMode.DOWN);
         for (int i = 0; i < quantity; i++) {
             var ticket = new MealTicket();
             ticket.setTicketCode(code("VE"));
@@ -125,7 +122,7 @@ public class TicketOperationsService implements TicketOperations {
             ticket.setMealDate(request.getMealDate());
             ticket.setTicketType(request.getTicketType());
             ticket.setMealPrice(price);
-            ticket.setPrice(i == quantity - 1 ? total.subtract(unit.multiply(BigDecimal.valueOf(i))) : unit);
+            ticket.setPrice(price.getPrice());
             ticket.setStatus(TicketStatus.AVAILABLE);
             ticket.setCreatedAt(LocalDateTime.now(clock));
             tickets.save(ticket);
@@ -191,6 +188,7 @@ public class TicketOperationsService implements TicketOperations {
 
     @Override
     public List<TransactionRow> matchSale(Long buyerId, Long id, int quantity) {
+        prices.lockForTicketPricing();
         var sales = lockedSales(id);
         var first = sales.getFirst();
         var seller = first.getRequester();
@@ -232,6 +230,7 @@ public class TicketOperationsService implements TicketOperations {
 
     @Override
     public void cancelSale(Long userId, Long id) {
+        prices.lockForTicketPricing();
         var sales = lockedSales(id);
         var first = sales.getFirst();
         if (!first.getRequester().getId().equals(userId)) {
@@ -261,6 +260,8 @@ public class TicketOperationsService implements TicketOperations {
         LocalDate marketDate = marketMealDate(now);
         var candidates = offers.findByExchangeTypeAndMealDateBeforeAndStatusInOrderById(ExchangeType.SELL,
             marketDate, List.of(ExchangeStatus.OPEN, ExchangeStatus.PARTIALLY_FILLED));
+        if (candidates.isEmpty()) return 0;
+        prices.lockForTicketPricing();
         Set<String> processedGroups = new HashSet<>();
         int expired = 0;
         for (var candidate : candidates) {

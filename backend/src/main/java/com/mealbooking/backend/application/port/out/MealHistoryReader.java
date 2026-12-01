@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.port.out;
 
-import com.mealbooking.backend.application.model.TicketResponses.MealHistorySource;
+import com.mealbooking.backend.dto.response.TicketResponses.MealHistorySource;
 import com.mealbooking.backend.domain.enums.TicketStatus;
 import com.mealbooking.backend.domain.enums.TicketType;
 import java.math.BigDecimal;

@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.usecase;
 
-import com.mealbooking.backend.application.model.AdminResponses.Settings;
+import com.mealbooking.backend.dto.response.AdminResponses.Settings;
 import java.time.*;
 import org.junit.jupiter.api.Test;
 import com.mealbooking.backend.application.port.out.RegistrationSettingsStore;

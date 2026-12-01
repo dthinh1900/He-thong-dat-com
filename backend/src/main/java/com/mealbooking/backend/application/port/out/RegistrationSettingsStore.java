@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.port.out;
 
-import com.mealbooking.backend.application.model.AdminResponses.Settings;
+import com.mealbooking.backend.dto.response.AdminResponses.Settings;
 
 public interface RegistrationSettingsStore {
     Settings read();

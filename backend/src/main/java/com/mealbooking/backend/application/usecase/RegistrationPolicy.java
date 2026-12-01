@@ -2,7 +2,7 @@ package com.mealbooking.backend.application.usecase;
 
 import com.mealbooking.backend.application.port.in.RegistrationSettings;
 import com.mealbooking.backend.application.port.out.RegistrationSettingsStore;
-import com.mealbooking.backend.application.model.AdminResponses.Settings;
+import com.mealbooking.backend.dto.response.AdminResponses.Settings;
 import com.mealbooking.backend.domain.model.MealTicket;
 import com.mealbooking.backend.domain.registration.RegistrationRules;
 import java.time.*;

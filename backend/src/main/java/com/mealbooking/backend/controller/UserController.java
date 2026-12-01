@@ -2,8 +2,8 @@
 package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.dto.request.UpdateProfileRequest;
-import com.mealbooking.backend.application.model.TicketResponses.PersonalMealHistory;
-import com.mealbooking.backend.application.model.UserResponse;
+import com.mealbooking.backend.dto.response.TicketResponses.PersonalMealHistory;
+import com.mealbooking.backend.dto.response.UserResponse;
 import com.mealbooking.backend.security.UserPrincipal;
 import com.mealbooking.backend.application.port.in.AccountProfiles;
 import com.mealbooking.backend.application.port.in.ReadPersonalMealHistory;

@@ -1,4 +1,4 @@
-package com.mealbooking.backend.application.model;
+package com.mealbooking.backend.dto.response;
 
 import java.math.BigDecimal;
 import java.time.LocalTime;

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import CompactNavigation from '../components/CompactNavigation';
 import MonthCalendar from '../components/MonthCalendar';
 import RegistrationLegend from '../components/RegistrationLegend';
 import RegistrationSummary from '../components/RegistrationSummary';
@@ -27,12 +26,11 @@ export default function RegistrationPage() {
   const currentTab = params.get('tab') === 'department' ? 'department' : 'registration';
   const { selectedDays, selectedSet, selectedTypes, dayMap, toggleDate, chooseType,
     toggleAllWorkdays, allWorkdaysSelected, editableCount, totalAmount, totalTickets,
-    priceLabel, cutoffTime, cancelDeadline, hasChanges, loading, saving, loadError, save, discardChanges } = useRegistration(monthKey, now);
+    priceSchedule, cutoffTime, cancelDeadline, hasChanges, loading, saving, loadError, save, discardChanges } = useRegistration(monthKey, now);
 
   const cancelledDays = Object.values(dayMap).filter(day => day.cancelledTickets?.length);
 
   function inform(result) { notify(result.message, result.type || (result.ok ? 'success' : 'error')); }
-  function changeTab(tab) { const next = new URLSearchParams(params); if (tab === 'registration') next.delete('tab'); else next.set('tab', tab); setParams(next, {replace: true}); }
   function setMenuOpen(open, date) {
     const next = new URLSearchParams(params);
     if (open) next.set('menu', '1');
@@ -61,19 +59,10 @@ export default function RegistrationPage() {
   }
 
   return <div className="registration-page registration-page--workspace">
-    <CompactNavigation label="Chức năng đăng ký" className="registration-navigation workspace-navigation"
-      currentLabel={currentTab === 'department' ? 'Tra cứu phòng' : 'Đăng ký cơm'} itemsClassName="registration-mobile-tabs workspace-tabs">
-      {close => [
-        ['registration', 'Đăng ký cơm'], ['department', 'Tra cứu phòng'],
-      ].map(([tab, label]) => (
-        <button key={tab} type="button" aria-pressed={currentTab === tab}
-          className={currentTab === tab ? 'is-active' : ''} onClick={() => { changeTab(tab); close(); }}>{label}</button>
-      ))}
-    </CompactNavigation>
     <div className="registration-workspace">
       <div className={`registration-department-area${currentTab === 'department' ? ' is-visible' : ''}`}><DepartmentLookupPanel revision={rosterRevision} /></div>
       <div className={`registration-main-area${currentTab === 'registration' ? ' is-visible' : ''}`}>
-        <h1 className="registration-page__title">Hệ thống đăng ký cơm trưa cho nhân viên</h1>
+        <div className="registration-page__heading"><span className="workspace-eyebrow">BỮA TRƯA CỦA BẠN</span><h1 className="registration-page__title">Hệ thống đăng ký cơm trưa cho nhân viên</h1><p>Chọn ngày ăn, kiểm tra số vé và lưu đăng ký của bạn.</p></div>
         <section className="registration-panel" aria-labelledby="registration-date">
           <div className="registration-panel__intro">
             <h2 id="registration-date">Ngày {formatVietnameseDate(now)}</h2>
@@ -86,14 +75,14 @@ export default function RegistrationPage() {
           {loadError && <p className="form-message form-message--error" role="alert">{loadError}</p>}
           {loading && <p className="registration-panel__loading">Đang tải lịch đăng ký...</p>}
           <div className="registration-panel__body">
-            <MonthCalendar monthKey={monthKey} selectedSet={selectedSet} selectedTypes={selectedTypes} dayMap={dayMap} now={now} saving={saving} onToggleDate={chooseDay} onViewCancelled={date => setCancelledView({ date })} onPrevMonth={() => setMonthKey(key => shiftMonth(key, -1))} onNextMonth={() => setMonthKey(key => shiftMonth(key, 1))} />
+            <div className="registration-calendar-column">
+              <MonthCalendar monthKey={monthKey} selectedSet={selectedSet} selectedTypes={selectedTypes} dayMap={dayMap} now={now} saving={saving} onToggleDate={chooseDay} onViewCancelled={date => setCancelledView({ date })} onPrevMonth={() => setMonthKey(key => shiftMonth(key, -1))} onNextMonth={() => setMonthKey(key => shiftMonth(key, 1))} />
+            </div>
             <div className="registration-side-column">
-              <RegistrationSummary selectedCount={selectedDays.length} totalTickets={totalTickets} totalAmount={totalAmount} priceLabel={priceLabel} onSelectAll={selectAllDays} allSelected={allWorkdaysSelected} editableCount={saving ? 0 : editableCount} draft={hasChanges} onMenuClick={() => setMenuOpen(true)} />
+              <FridaySpecialPanel activeDate={activeFridayDate} onSelectDate={setActiveFridayDate} now={now} cutoffTime={cutoffTime} saving={saving} selectedSet={selectedSet} selectedTypes={selectedTypes} dayMap={dayMap} onChoose={chooseFriday} onViewMenu={date => setMenuOpen(true, date)} />
             </div>
           </div>
-          <div className="registration-friday-note">
-            {cutoffTime && activeFridayDate && <FridaySpecialPanel activeDate={activeFridayDate} now={now} cutoffTime={cutoffTime} saving={saving} selectedSet={selectedSet} selectedTypes={selectedTypes} dayMap={dayMap} onChoose={chooseFriday} onViewMenu={date => setMenuOpen(true, date)} />}
-          </div>
+          <RegistrationSummary className="registration-summary--bottom" selectedCount={selectedDays.length} totalTickets={totalTickets} totalAmount={totalAmount} priceSchedule={priceSchedule} priceStatus={loading ? 'loading' : loadError ? 'error' : 'empty'} onSelectAll={selectAllDays} allSelected={allWorkdaysSelected} editableCount={saving ? 0 : editableCount} draft={hasChanges} onMenuClick={() => setMenuOpen(true)} />
           <div className="registration-panel__footer">{hasChanges && <div className="registration-panel__unsaved"><span role="status">Có thay đổi chưa lưu</span><button className="preview-link" type="button" onClick={discardChanges} disabled={saving}>Hoàn tác</button></div>}<button className="button button--save" type="button" disabled={loading || saving || Boolean(loadError) || !hasChanges} onClick={saveRegistration}>{saving ? 'Đang lưu...' : 'Lưu đăng ký'}</button></div>
         </section>
       </div>

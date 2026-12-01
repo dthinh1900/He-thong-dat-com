@@ -1,6 +1,6 @@
 package com.mealbooking.backend.application.port.out;
 
-import com.mealbooking.backend.application.model.AdminResponses.DepartmentRow;
+import com.mealbooking.backend.dto.response.AdminResponses.DepartmentRow;
 import java.util.List;
 
 public interface PeopleDirectory {

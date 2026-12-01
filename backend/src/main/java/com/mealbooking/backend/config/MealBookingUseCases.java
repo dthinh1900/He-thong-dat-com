@@ -44,7 +44,7 @@ class MealBookingUseCases {
     MealRegistrations mealRegistrations(MealRegistrationStore registrations, MealTicketStore tickets, MealPriceStore prices,
             AuditLogStore audit, UserStore users, Clock clock, RegistrationPolicy policy, PlatformTransactionManager manager) {
         return transactional(MealRegistrations.class, new MealRegistrationService(registrations, tickets, prices,
-            audit, users, clock, policy), manager, false, "getMonth");
+            audit, users, clock, policy), manager, true, "getMonth");
     }
 
     @Bean

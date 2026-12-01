@@ -1,0 +1,392 @@
+/* Shared visual language for every FE route. Keep product colors from the registration calendar. */
+:root {
+  color-scheme: light;
+  font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  --navy: #123b60;
+  --blue: #145e98;
+  --cyan: #14628b;
+  --orange: #ffb91f;
+  --orange-dark: #d88c08;
+  --cream: #fffaf0;
+  --border: #dbe4ec;
+  --table-heading: #f1f5f9;
+  --table-border: #e4ebf1;
+  --text-muted: #62768b;
+  --radius-panel: 16px;
+  --shadow-panel: 0 7px 24px #173b5b0d;
+  color: #20384e;
+  background: #f3f6fa;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #f3f6fa; color: #20384e; font-family: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button, input, select, textarea { font-family: inherit; }
+input:not([type='checkbox']):not([type='radio']), select, textarea {
+  border-color: #d5e0e9;
+  border-radius: 9px;
+  color: #20384e;
+}
+input:not([type='checkbox']):not([type='radio']):focus-visible,
+select:focus-visible, textarea:focus-visible {
+  border-color: #6ca8d1;
+  outline: 3px solid #b9def4;
+  outline-offset: 1px;
+}
+input::placeholder, textarea::placeholder { color: #8999a9; }
+a { text-underline-offset: 3px; }
+button, .button, .admin-button, .preview-outlined { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+.button, .admin-button, .preview-outlined { border-radius: 9px; font-weight: 650; }
+.button--blue, .admin-button--primary { background: #145e98; color: #fff; }
+.button--cyan, .admin-button--light, .preview-outlined { background: #eaf3fa; border-color: #d5e5f1; color: #145e98; }
+.button--save { background: #ffb91f; color: #173b5d; }
+.button--save:hover:not(:disabled) { background: #f1aa12; }
+.button:focus-visible, .admin-button:focus-visible, .preview-outlined:focus-visible { outline: 3px solid #b9def4; outline-offset: 2px; }
+.form-message { border-radius: 10px; }
+.form-message--error { border: 1px solid #f2d4d1; background: #fff3f1; color: #9f342d; }
+.form-message--success { border: 1px solid #cce8d4; background: #eef8f0; color: #276b3e; }
+
+/* Global header and employee workspace */
+.site-header { background: #fff; box-shadow: 0 1px 0 #dce5ed; }
+.site-header__brand img { max-width: 100%; height: auto; }
+.account-menu__trigger { color: #25435e; }
+.account-menu__trigger:hover, .account-menu__trigger:focus-visible { color: #145e98; }
+.account-menu__avatar { background: #eaf3fa; color: #123b60; }
+.account-menu__dropdown { border-color: #dfe7ee; border-radius: 12px; background: #fff; box-shadow: 0 14px 36px #173b5b1c; }
+.account-menu__dropdown a:hover, .account-menu__dropdown button:hover { background: #f2f7fb; color: #123b60; }
+.site-header__admin { border-radius: 10px; }
+.user-shell { background: #f3f6fa; color: #20384e; }
+.user-sidebar { background: #143b60; box-shadow: 4px 0 22px #102f5010; }
+.user-nav__item { border-radius: 10px; }
+.user-nav__item > span { color: #c7d9e9; }
+.user-nav__item:hover { background: #ffffff20; }
+.user-content { width: 100%; }
+.registration-page__heading p { max-width: 720px; line-height: 1.6; }
+.registration-panel, .registration-lookup-card { border-color: #dfe7ed; box-shadow: var(--shadow-panel); }
+.registration-panel__footer { border-color: #e4ebf1; }
+.registration-legend__dot--registered { background: #ffb91f; }
+.registration-legend__dot--special { background: #ef5538; }
+
+/* Login, account and employee service pages */
+.login-page { border-color: #dbe5ed; border-radius: 22px; box-shadow: 0 18px 48px #173b5b14; }
+.login-page__identity { background: linear-gradient(145deg, #143b60, #20567e); color: #fff; }
+.login-page__identity h1 { color: #fff; }
+.login-card { background: #fff; }
+.login-card__intro h2 { color: #123b60; }
+.login-card__field input { border-color: #d5e0e9; border-radius: 9px; }
+.login-card__remember input { accent-color: #145e98; }
+.profile-page, .preview-page { color: #20384e; }
+.profile-panel, .preview-panel {
+  overflow: hidden;
+  border: 1px solid #dfe7ed;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-panel);
+}
+.profile-panel > .panel-heading, .preview-panel__header {
+  border-bottom: 1px solid #e4ebf1;
+  background: #fff;
+  color: #123b60;
+}
+.profile-panel > .panel-heading { padding: 21px 24px; font-size: 20px; }
+.preview-panel__header { padding: 20px 24px; }
+.preview-panel__header h1 { margin: 0; color: #123b60; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.preview-panel__header p { color: #687d91; line-height: 1.55; }
+.preview-panel__body { padding: 22px 24px 26px; }
+.preview-panel h3, .profile-panel h2, .profile-panel h3 { color: #123b60; }
+.profile-form { gap: 16px 20px; }
+.profile-form__field label { color: #405a72; }
+.profile-form__field input[readonly] { background: #f2f6f9; color: #60758a; }
+.preview-page__title { color: #123b60; }
+.preview-note { border-color: #f0dfb4; border-radius: 10px; background: #fff8e6; color: #765619; }
+.preview-form label, .preview-filters label { color: #405a72; font-weight: 600; }
+.preview-form input, .preview-form select, .preview-form textarea,
+.preview-filters input, .preview-filters select { border-color: #d5e0e9; border-radius: 9px; }
+.preview-form input:focus-visible, .preview-form select:focus-visible, .preview-form textarea:focus-visible,
+.preview-filters input:focus-visible, .preview-filters select:focus-visible { outline: 3px solid #b9def4; outline-offset: 1px; }
+.preview-market-sell { border-color: #e7dfc6; border-radius: 14px; background: #fffaf0; }
+.friday-special-panel { border-color: #f0dfb4; border-radius: 14px; background: #fffaf0; box-shadow: var(--shadow-panel); }
+.preview-market-card, .preview-department-detail, .preview-department-button { border-color: #dfe7ee; border-radius: 12px; }
+.preview-market-card { box-shadow: 0 3px 12px #173b5b08; }
+.preview-department-button:hover, .preview-department-button.is-active { border-color: #75a9cb; background: #f0f7fc; }
+.preview-status { border-radius: 999px; font-weight: 650; }
+.preview-status--approved, .preview-status--matched, .preview-status--completed { background: #e8f5ec; color: #247046; }
+.preview-status--pending, .preview-status--open { background: #fff4d7; color: #805400; }
+.preview-status--cancelled, .preview-status--rejected, .preview-status--expired { background: #fdebe8; color: #a23c31; }
+.preview-empty, .preview-table-wrap { border-radius: 10px; }
+.preview-table-wrap, .admin-table-wrap, .rv4-table-viewport { border: 1px solid #e1e8ef; background: #fff; }
+.preview-table th, .admin-table th, .rv4-table th { background: #f1f5f9; color: #123b60; }
+.preview-table td, .admin-table td, .rv4-table td { color: #354c62; }
+.preview-table tbody tr:hover, .admin-table tbody tr:hover, .rv4-table tbody tr:hover { background: #f8fbfd; }
+.preview-link, .admin-text-button { color: #145e98; }
+
+/* Admin shell, dashboard cards, tables and dialogs */
+.admin-shell { background: #f3f6fa; }
+.admin-sidebar { background: #143b60; }
+.admin-sidebar__mark { border-radius: 11px; background: #ffb91f; color: #123b60; }
+.admin-nav__item { min-height: 44px; border-radius: 10px; }
+.admin-nav__item:hover { background: #ffffff1c; }
+.admin-nav__item.is-active { background: #ffffff20; box-shadow: inset 3px 0 #ffb91f; }
+.admin-topbar { border-bottom: 1px solid #e3eaf0; background: #fff; }
+.admin-topbar__eyebrow { color: #a36d08; }
+.admin-topbar h1 { color: #123b60; }
+.admin-topbar__badge { border: 1px solid #f1dfb7; border-radius: 999px; background: #fff7e2; color: #805b0e; }
+.admin-content { width: 100%; max-width: 1600px; margin-inline: auto; }
+.admin-welcome h2, .admin-section-heading h2, .admin-section-heading h3 { color: #123b60; }
+.admin-welcome p { color: #687d91; }
+.admin-highlight, .admin-stat-card, .admin-table-card, .admin-price-card, .admin-settings-card, .admin-menu-card {
+  border: 1px solid #dfe7ed;
+  border-radius: 15px;
+  box-shadow: var(--shadow-panel);
+}
+.admin-highlight--today { border-color: #d3e4f1; background: #eaf3fa; color: #123b60; }
+.admin-highlight--tomorrow { border-color: #f0dfb4; background: #fff6dc; color: #704900; }
+.admin-highlight > span, .admin-highlight > small, .admin-highlight > i { opacity: 1; }
+.admin-stat-card { background: #fff; }
+.admin-stat-card__icon { border-radius: 10px; background: #eaf3fa; color: #145e98; }
+.admin-table-card { background: #fff; }
+.admin-table-wrap { border-radius: 11px; }
+.admin-table { border-collapse: separate; border-spacing: 0; }
+.admin-table th, .admin-table td { padding: 11px 12px; }
+.admin-pill { border-radius: 999px; font-weight: 650; }
+.admin-empty, .admin-loading-note, .admin-note { border-radius: 11px; }
+.admin-note { border-color: #f0dfb4; background: #fff8e6; color: #765619; }
+.admin-form-grid input, .admin-form-grid select, .admin-field input, .admin-inline-field input,
+.admin-filter-row select, .admin-search-row input, .admin-price-input {
+  min-height: 40px;
+  border-color: #d5e0e9;
+  border-radius: 9px;
+}
+.admin-modal, .admin-drawer, .admin-employee-modal, .preview-modal, .app-dialog {
+  border-radius: 16px;
+  box-shadow: 0 18px 48px #102f5030;
+}
+.admin-modal, .admin-employee-modal, .preview-modal { border: 1px solid #dfe7ed; }
+.admin-modal__heading { padding-bottom: 13px; border-bottom: 1px solid #e4ebf1; }
+.preview-modal__header { border-bottom: 1px solid #e4ebf1; background: #fff; color: #123b60; }
+.preview-modal__header h2 { margin: 0; font-size: 18px; }
+.admin-drawer { border-radius: 16px 0 0 16px; }
+.admin-modal__heading h3, .admin-drawer > h2 { color: #123b60; }
+.admin-modal__actions .admin-button, .admin-drawer__actions .admin-button { min-height: 40px; }
+
+/* Reports keep their charts and filters while sharing the same card language. */
+.rv4-root { color: #20384e; }
+.rv4-toolbar, .rv4-card, .rv4-kpi, .preview-overview-chart, .preview-report-toolbar, .preview-report-card {
+  border-color: #dfe7ed;
+  border-radius: 15px;
+  box-shadow: var(--shadow-panel);
+}
+.rv4-kpi { background: #fff; }
+.rv4-kpi--blue { border-top-color: #145e98; }
+.rv4-kpi--gold { border-top-color: #ffb91f; }
+.rv4-kpi > span { color: #62788e; }
+.rv4-kpi strong, .rv4-heading h2, .rv4-card-heading h3 { color: #123b60; }
+.rv4-period { border-color: #f0dfb4; background: #fff7e2; color: #805b0e; }
+.rv4-filters input, .rv4-filters select { border-color: #d5e0e9; border-radius: 9px; }
+.rv4-pagination button, .rv4-clear { border-color: #d5e0e9; border-radius: 9px; }
+.rv4-drawer { border-radius: 16px 0 0 16px; }
+.app-toast { border-color: #dfe7ed; border-radius: 12px; box-shadow: 0 12px 34px #173b5b1c; }
+.app-toast--success { border-left-color: #2a8a58; }
+.app-toast--success .app-toast__icon { background: #2a8a58; }
+.app-toast--error { border-left-color: #c94b42; }
+.app-toast--error .app-toast__icon { background: #c94b42; }
+.app-toast--info { border-left-color: #145e98; }
+.app-toast--info .app-toast__icon { background: #145e98; }
+
+@media (max-width: 760px) {
+  .preview-panel__header { padding: 17px 18px; }
+  .preview-panel__body { padding: 18px; }
+  .profile-form { gap: 13px; }
+  .admin-topbar { flex-basis: 76px; }
+  .admin-content { padding-top: 18px; }
+}
+
+@media (max-width: 560px) {
+  .preview-panel__header { padding: 15px; }
+  .preview-panel__body { padding: 15px; }
+  .profile-panel > .panel-heading { padding: 18px; }
+  .preview-market-sell { padding: 15px; }
+  .admin-modal-backdrop, .admin-employee-modal-backdrop, .preview-modal-backdrop { padding: 12px; }
+  .admin-modal, .preview-modal { border-radius: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Fluid registration canvas: resize the card and calendar grid together. */
+.user-shell .registration-page.registration-page--workspace {
+  width: min(100%, 1180px);
+  max-width: none;
+  margin: clamp(18px, 2.2vw, 30px) auto 38px;
+}
+.user-shell .registration-main-area,
+.user-shell .registration-panel { min-width: 0; width: 100%; }
+.user-shell .registration-panel { padding: clamp(16px, 2vw, 28px); }
+.user-shell .registration-panel__body {
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, .9fr);
+  gap: clamp(14px, 1.8vw, 22px);
+}
+.user-shell .registration-calendar-column {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  container-name: registration-calendar;
+  container-type: inline-size;
+}
+.user-shell .registration-calendar-column > .month-calendar { flex: 1 1 auto; }
+.user-shell .month-calendar {
+  width: 100%;
+  max-width: none;
+  min-height: clamp(330px, 32vw, 430px);
+}
+.user-shell .month-calendar__body { padding: clamp(14px, 1.8vw, 24px); }
+.user-shell .month-calendar__weekdays,
+.user-shell .month-calendar__days { gap: clamp(6px, .8vw, 10px) clamp(2px, .35vw, 5px); }
+.user-shell .month-calendar__days button.month-calendar__date {
+  width: min(100%, clamp(32px, 11cqi, 64px));
+  max-width: 64px;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(13px, 2.8cqi, 17px);
+}
+
+@media (max-width: 900px) {
+  .user-shell .registration-panel__body { grid-template-columns: minmax(0, 1fr); }
+  .user-shell .month-calendar,
+  .user-shell .registration-side-column,
+  .user-shell .registration-side-column > .friday-special-panel {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+  .user-shell .month-calendar { min-height: clamp(310px, 42vw, 380px); }
+}
+
+@media (max-width: 650px) {
+  .user-shell .registration-page.registration-page--workspace { margin: 14px auto 30px; }
+  .user-shell .registration-panel { padding: clamp(11px, 3vw, 16px); }
+  .user-shell .month-calendar {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .user-shell .month-calendar__hero {
+    width: 100%;
+    min-height: 0;
+    height: clamp(92px, 26vw, 116px);
+  }
+  .user-shell .month-calendar__big-day { font-size: clamp(50px, 15vw, 72px); letter-spacing: -4px; }
+  .user-shell .month-calendar__big-day--double { font-size: clamp(42px, 12.5vw, 60px); letter-spacing: -3px; }
+  .user-shell .month-calendar__month-label { bottom: 6px; font-size: clamp(10px, 2.8vw, 12px); }
+  .user-shell .month-calendar__body {
+    width: 100%;
+    min-height: 0;
+    padding: clamp(12px, 3.5vw, 18px) clamp(6px, 2.5vw, 12px);
+  }
+  .user-shell .month-calendar__weekdays,
+  .user-shell .month-calendar__days { gap: clamp(5px, 1.8vw, 9px) clamp(2px, .8vw, 5px); }
+  .user-shell .month-calendar__weekdays span { font-size: clamp(10px, 2.9vw, 12px); }
+  .user-shell .month-calendar__days button.month-calendar__date {
+    width: min(100%, clamp(30px, 8vw, 40px));
+    max-width: 40px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 355px) {
+  .user-shell .month-calendar__days button.month-calendar__date {
+    width: min(100%, 30px);
+    max-width: 30px;
+  }
+}
+
+@container registration-calendar (max-width: 560px) {
+  .user-shell .month-calendar {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    height: auto;
+  }
+  .user-shell .month-calendar__hero {
+    width: 100%;
+    min-height: 0;
+    height: clamp(68px, 14cqi, 82px);
+  }
+  .user-shell .month-calendar__hero-content {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 1.5cqi, 9px);
+    width: 100%;
+    height: 100%;
+    padding-inline: clamp(8px, 3cqi, 18px);
+  }
+  .user-shell .month-calendar__navigation {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: auto;
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: clamp(2px, .7cqi, 5px);
+  }
+  .user-shell .month-calendar__navigation button {
+    width: clamp(20px, 4.5cqi, 26px);
+    height: 36px;
+    flex: 0 0 auto;
+    font-size: 28px;
+  }
+  .user-shell .month-calendar__big-day {
+    padding-right: 0;
+    font-size: clamp(42px, 10cqi, 54px);
+    letter-spacing: -3px;
+  }
+  .user-shell .month-calendar__big-day--double {
+    font-size: clamp(36px, 8.5cqi, 46px);
+    letter-spacing: -2px;
+  }
+  .user-shell .month-calendar__month-label {
+    position: static;
+    inset: auto;
+    margin: 0 0 0 clamp(4px, 1.5cqi, 9px);
+    text-align: left;
+    font-size: clamp(10px, 2.3cqi, 12px);
+    line-height: 1.2;
+  }
+  .user-shell .month-calendar__body {
+    width: 100%;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: clamp(10px, 2cqi, 14px) clamp(6px, 1.8cqi, 12px);
+  }
+  .user-shell .month-calendar__weekdays,
+  .user-shell .month-calendar__days {
+    grid-template-columns: repeat(7, minmax(0, clamp(32px, 11cqi, 64px)));
+    justify-content: center;
+    justify-items: center;
+    column-gap: clamp(2px, .8cqi, 6px);
+  }
+  .user-shell .month-calendar__weekdays { margin-bottom: clamp(5px, 1cqi, 7px); }
+  .user-shell .month-calendar__weekdays span { font-size: clamp(10px, 2.3cqi, 14px); }
+  .user-shell .month-calendar__days { row-gap: clamp(3px, .8cqi, 5px); }
+  .user-shell .month-calendar__days button.month-calendar__date {
+    width: min(100%, clamp(32px, 11cqi, 64px));
+    max-width: 64px;
+    height: auto;
+    aspect-ratio: 1;
+    font-size: clamp(13px, 2.8cqi, 17px);
+  }
+}
+
+/* Let employee pages use the available workspace width; registration keeps its own balanced cap. */
+.user-content { max-width: none; }
+.user-shell .preview-page,
+.user-shell .profile-page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}

@@ -1,7 +1,7 @@
 package com.mealbooking.backend.adapter.persistence;
 
 import com.mealbooking.backend.application.port.out.RegistrationSettingsStore;
-import com.mealbooking.backend.application.model.AdminResponses.Settings;
+import com.mealbooking.backend.dto.response.AdminResponses.Settings;
 import java.time.LocalTime;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;

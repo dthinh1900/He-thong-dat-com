@@ -11,6 +11,29 @@ const fare = (day,type) => {
  if(day?.selected && (day.ticketType||'NORMAL')===type) return Number(day.price??0);
  return Number(type==='SPECIAL' ? (day?.specialPrice??0) : (day?.normalPrice??0));
 };
+const priceTypes = [
+ {type:'NORMAL',label:'Suất thường',priceField:'normalPrice',effectiveField:'normalPriceEffectiveFrom'},
+ {type:'SPECIAL',label:'Suất đặc biệt',priceField:'specialPrice',effectiveField:'specialPriceEffectiveFrom'},
+];
+function getPriceSchedule(dayMap){
+ const days=Object.values(dayMap).sort((a,b)=>a.mealDate.localeCompare(b.mealDate));
+ const rates=new Map();
+ for(const item of priceTypes){
+  let previousPrice=null,previousEffectiveFrom=null;
+  for(const day of days){
+   const rawPrice=day[item.priceField];
+   if(rawPrice==null){previousPrice=null;previousEffectiveFrom=null;continue;}
+   const price=Number(rawPrice);
+   const effectiveFrom=day[item.effectiveField]||(price!==previousPrice?day.mealDate:previousEffectiveFrom);
+   if(!effectiveFrom)continue;
+   const key=`${item.type}:${effectiveFrom}`;
+   if(!rates.has(key))rates.set(key,{ticketType:item.type,label:item.label,price,effectiveFrom});
+   previousPrice=price;previousEffectiveFrom=effectiveFrom;
+  }
+ }
+ return [...rates.values()].sort((a,b)=>a.effectiveFrom.localeCompare(b.effectiveFrom)||
+  priceTypes.findIndex(item=>item.type===a.ticketType)-priceTypes.findIndex(item=>item.type===b.ticketType));
+}
 
 export function useRegistration(monthKey, now){
  const [selectedDays,setSelectedDays]=useState([]);
@@ -46,11 +69,11 @@ export function useRegistration(monthKey, now){
     lockReason: day.lockReason || (lock && day.selected ? lock + ' Liên hệ quản trị viên để hủy vé.' : lock) }];
   }));
  }, [savedDayMap, deadlines, now]);
+ const priceSchedule=useMemo(()=>getPriceSchedule(dayMap),[dayMap]);
  const selectedSet=useMemo(()=>new Set(selectedDays),[selectedDays]);
  const editableDays=useMemo(()=>Object.values(dayMap).filter(d=>d.editable).map(d=>d.mealDate),[dayMap]);
  const allWorkdaysSelected=editableDays.length>0&&editableDays.every(d=>selectedSet.has(d));
  const totalAmount=useMemo(()=>selectedDays.reduce((a,d)=>a+fare(dayMap[d],selectedTypes[d]||dayMap[d]?.ticketType||'NORMAL'),0)+extraAmount,[selectedDays,dayMap,selectedTypes,extraAmount]);
- const priceLabel='Theo đơn giá từng ngày / loại suất';
  function toggleDate(date){const info=dayMap[date];if(!info)return {ok:false,message:'Dữ liệu ngày chưa được tải.'};if(!info.editable)return {ok:false,message:info.lockReason||'Ngày này đã khóa.'};
   const was=selectedSet.has(date);setSelectedDays(previous=>was?previous.filter(d=>d!==date):[...previous,date].sort());
   if(!was)setSelectedTypes(previous=>({...previous,[date]:'NORMAL'}));
@@ -82,5 +105,5 @@ export function useRegistration(monthKey, now){
   setSaving(true);try{const result=await saveMonthRegistrations(monthIndex+1,year,selectedDays,selectedTypes);if(currentMonth.current===monthKey)accept(result);return {ok:true,message:'Đã lưu đăng ký suất ăn.'}}catch(e){return {ok:false,message:e.message||'Lưu thất bại.'}}finally{setSaving(false)}
  }
  return {selectedDays,selectedTypes,selectedSet,dayMap,toggleDate,chooseType,toggleAllWorkdays,allWorkdaysSelected,editableCount:editableDays.length,
-  discardChanges,totalAmount,totalTickets:selectedDays.length+extraTickets,priceLabel,cutoffTime: deadlines?.cutoffTime,cancelDeadline: deadlines?.cancelDeadline,hasChanges:signature(selectedDays,selectedTypes)!==savedSignature,loading,saving,loadError,save};
+  discardChanges,totalAmount,totalTickets:selectedDays.length+extraTickets,priceSchedule,cutoffTime: deadlines?.cutoffTime,cancelDeadline: deadlines?.cancelDeadline,hasChanges:signature(selectedDays,selectedTypes)!==savedSignature,loading,saving,loadError,save};
 }

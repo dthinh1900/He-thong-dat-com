@@ -1,7 +1,7 @@
 package com.mealbooking.backend.adapter.persistence;
 
 import com.mealbooking.backend.application.port.out.TicketDirectory;
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.domain.enums.AuditAction;
 import com.mealbooking.backend.domain.enums.TicketType;
 import java.time.LocalDate;

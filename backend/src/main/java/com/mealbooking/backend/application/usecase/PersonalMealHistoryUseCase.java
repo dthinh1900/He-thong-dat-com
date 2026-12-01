@@ -4,8 +4,8 @@ import com.mealbooking.backend.application.port.in.ReadPersonalMealHistory;
 import com.mealbooking.backend.application.port.out.MealHistoryReader;
 import com.mealbooking.backend.domain.enums.TicketStatus;
 import com.mealbooking.backend.domain.error.BusinessException;
-import com.mealbooking.backend.application.model.TicketResponses.MealHistoryEntry;
-import com.mealbooking.backend.application.model.TicketResponses.PersonalMealHistory;
+import com.mealbooking.backend.dto.response.TicketResponses.MealHistoryEntry;
+import com.mealbooking.backend.dto.response.TicketResponses.PersonalMealHistory;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 

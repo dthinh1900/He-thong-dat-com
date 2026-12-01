@@ -12,6 +12,7 @@ export default function LoginPage() {
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -33,11 +34,14 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-page__identity">
+        <span className="login-page__tag">VIETNAM POST · NỘI BỘ</span>
         <MealIcon />
         <h1>Hệ Thống Đặt Cơm</h1>
+        <p>Đăng ký bữa trưa thuận tiện, quản lý vé ăn dễ dàng.</p>
+        <div className="login-page__benefits"><span>✓ Đăng ký theo tháng</span><span>✓ Xem thực đơn hàng tuần</span><span>✓ Theo dõi chi phí suất ăn</span></div>
       </div>
       <section className="login-card" aria-labelledby="login-title">
-        <h2 className="panel-heading" id="login-title">Đăng nhập</h2>
+        <div className="login-card__intro"><h2 id="login-title">Đăng nhập</h2><p>Sử dụng tài khoản nội bộ của bạn để tiếp tục.</p></div>
         <form className="login-card__form" onSubmit={handleSubmit}>
           <div className="login-card__field">
             <label htmlFor="username">Tên đăng nhập</label>
@@ -45,7 +49,7 @@ export default function LoginPage() {
           </div>
           <div className="login-card__field">
             <label htmlFor="password">Mật khẩu</label>
-            <input id="password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+            <div className="login-card__password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Ẩn" : "Hiện"}</button></div>
           </div>
           <label className="login-card__remember">
             <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />

@@ -41,3 +41,23 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | UI-06 | Có vé tự hủy, Admin hủy và vé còn hiệu lực cùng ngày → mở lịch, dấu × hoặc nút Vé đã hủy → thấy nguồn, thời điểm, lý do nếu có và giá cũ, tổng chỉ tính vé hợp lệ. Đăng ký lại được khi còn hạn. Đối chiếu kiểu chữ trên các màn chính desktop và mobile. | VERIFIED local |
 | UI-07 | Admin đổi và lưu hai giờ chốt → mở lại lịch → hiện hai mốc từ PostgreSQL và ngày mai dùng đúng hạn theo thao tác. Mở hai biểu đồ → chỉ thấy cột thứ Hai đến thứ Sáu, tổng và bộ lọc còn đúng. Menu tài khoản → một lối vào Thông tin cá nhân, mở Đối soát bằng tab hoặc liên kết cũ. | VERIFIED local |
 | UI-08 | Chọn hoặc bỏ chọn → tải lại trước khi lưu → DB và màu đã đăng ký giữ như cũ. Lưu bỏ chọn trước hạn → ngày trở về chưa đăng ký, không có dấu ×. Tại hạn → lưu bỏ chọn bị chặn. Khi Admin hủy vé đã khóa → xuất hiện dấu ×, lý do và thời điểm. | VERIFIED local |
+| UI-09 | Nhân viên mở lịch đăng ký trên desktop và điện thoại → chú thích rõ trạng thái, lịch chia dải ngày và lưới tháng với ô tròn; chọn ngày → dải ngày và dấu xác nhận theo bản nháp, lưu vẫn theo luồng hiện tại. | BLOCKED: browser host unavailable |
+| UI-10 | Người dùng đăng nhập → chức năng user hiện trong thanh bên trái; avatar mở đúng hai mục; chỉ ADMIN thấy nút Quản trị cạnh avatar. | BLOCKED: browser host unavailable |
+| UI-11 | Sidebar không lặp menu thực đơn; màn đăng ký desktop đặt Suất thứ Sáu bên phải lịch và Tổng kết tháng bên dưới; điện thoại xếp lần lượt lịch, Suất thứ Sáu, Tổng kết tháng. | BLOCKED: browser host unavailable |
+| UI-12 | Desktop căn bằng chiều cao lịch và panel thứ Sáu; Tổng kết tháng nhóm ngày ăn, vé, đơn giá và tiền theo thứ tự rõ; responsive giữ thứ bậc. | BLOCKED: browser host unavailable |
+| UI-13 | Tổng kết tháng có hàng tiêu đề/nút thao tác cân đối, thẻ số liệu cùng nhịp, tổng tiền không ngắt dòng; điện thoại xếp lại dễ đọc. | BLOCKED: browser host unavailable |
+| UI-14 | Nút Lưu đăng ký căn giữa cả khi có trạng thái bản nháp; nút cạnh avatar chỉ ADMIN nhìn thấy, đổi thành Về màn hình user tại route quản trị và dẫn đến Đăng ký cơm. | BLOCKED: browser host unavailable |
+| UI-15 | Đồng bộ thiết kế chung trên đăng nhập, user, tickets, hồ sơ, Admin và báo cáo; form/table/card/nav responsive; giữ nguyên API và luồng. | BLOCKED: browser host unavailable |
+| UI-16 | Lịch đăng ký hiển thị số tháng lớn; nhãn dưới dùng tháng tiếng Anh viết hoa và năm, giữ đánh dấu ngày chọn trên lưới. | BLOCKED: browser host unavailable |
+| UI-17 | Khung lịch và màn đăng ký co giãn trên laptop/điện thoại; calendar board thay đổi kích thước tổng thể, lưới ô ngày vuông và không tràn. | BLOCKED: browser host unavailable |
+| UI-18 | Khi cột lịch hẹp, dải vàng chuyển thành hàng ngang phía trên lưới và toàn bộ lưới tận dụng bề rộng bảng. | BLOCKED: browser host unavailable |
+| UI-19 | Bảy cột thứ/ngày có khoảng cách ngang gọn, giữ cùng trục và căn giữa trong phần nền lịch. | BLOCKED: browser host unavailable |
+| UI-20 | Ô ngày, cỡ chữ và dải ngày tỷ lệ theo chiều rộng bảng; bảng vừa nội dung, không còn khoảng trống trên lưới. | BLOCKED: browser host unavailable |
+| UI-21 | Các màn hình user ngoài Đăng ký cơm dùng rộng vùng nội dung sau sidebar trên desktop, có lề responsive và không tràn trên điện thoại. | BLOCKED: browser host unavailable |
+| UI-22 | Tổng kết tháng liệt kê từng đơn giá theo loại suất và ngày hiệu lực; đổi giá giữa tháng tạo dòng mới, không đổi cách tính tổng tiền theo vé. | BLOCKED: browser host unavailable |
+| PRICE-04 | Hai vé thường còn khả dụng ngày 01/12 và 02/12 đang ghi 25.000đ, giá hiệu lực từ 30/11 là 30.000đ → chạy V13 và tải lịch → SQL, API và giao diện cho thấy tổng 60.000đ, giữ giá các vé ngoài phạm vi và vé có lịch sử cần bảo toàn. | VERIFIED local |
+| PRICE-05 | Có vé đăng ký tháng trước lúc Admin đổi giá → lưu thêm hoặc sửa mốc giá → cập nhật đúng loại và kỳ, vé đăng ký sau dùng cùng mức, lịch và báo cáo khớp SQL. | VERIFIED local |
+| PRICE-06 | Có vé đăng ký, vé mua thêm đã duyệt, yêu cầu chờ duyệt và vé nhận chuyển nhượng → lưu giá 50.000đ từ 01/12 → các vé hợp lệ trong kỳ và vé phát hành sau tính 50.000đ, lịch và báo cáo khớp SQL. | VERIFIED local |
+| PRICE-07 | Admin mở form ngày 01/12 → lưu giá ngày 02/12 → API chỉ nhận ngày 02/12, giữ giá vé hôm nay và mốc sau, cập nhật tổng các vé trong kỳ từ ngày mai. | VERIFIED local |
+| PRICE-08 | Hôm nay là 01/12 → mở form hoặc gửi yêu cầu lưu giá → chặn 01/12 và 02/12, nhận 03/12 và các ngày muộn hơn, cập nhật tổng vé theo đúng kỳ giá đã lưu. | VERIFIED local |
+| PRICE-09 | Hôm nay là 01/12 → mở form hoặc gửi yêu cầu lưu giá → chặn 01/12 trở về trước, nhận 02/12 và các mốc muộn hơn, cập nhật tổng vé theo đúng kỳ giá đã lưu. | VERIFIED local |

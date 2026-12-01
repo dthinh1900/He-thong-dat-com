@@ -4,9 +4,8 @@ import '../../styles/feature-panels.css';
 
 export function TicketPageFrame({ title, subtitle, children }) {
   return <div className="preview-page">
-    <h1 className="preview-page__title">{title}</h1>
-    <section className="preview-panel">
-      <header className="preview-panel__header"><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</header>
+    <section className="preview-panel" aria-label={title}>
+      <header className="preview-panel__header"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</header>
       <div className="preview-panel__body">{children}</div>
     </section>
   </div>;

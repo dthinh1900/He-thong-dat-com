@@ -1,7 +1,7 @@
 package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.dto.request.TicketRequests.*;
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.domain.enums.TicketType;
 import com.mealbooking.backend.security.UserPrincipal;
 import com.mealbooking.backend.application.port.in.TicketOperations;

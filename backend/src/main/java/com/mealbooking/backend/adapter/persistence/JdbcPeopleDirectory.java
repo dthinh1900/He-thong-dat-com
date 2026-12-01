@@ -1,7 +1,7 @@
 package com.mealbooking.backend.adapter.persistence;
 
 import com.mealbooking.backend.application.port.out.PeopleDirectory;
-import com.mealbooking.backend.application.model.AdminResponses.DepartmentRow;
+import com.mealbooking.backend.dto.response.AdminResponses.DepartmentRow;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;

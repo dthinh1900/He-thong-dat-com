@@ -5,7 +5,7 @@ import com.mealbooking.backend.application.port.in.TicketQueries;
 import com.mealbooking.backend.application.port.in.MealRegistrations;
 import com.mealbooking.backend.dto.request.AdminRequests.CancellationInput;
 import com.mealbooking.backend.dto.request.TicketRequests.PurchaseDecision;
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.security.UserPrincipal;
 import jakarta.validation.Valid;
 import java.util.List;

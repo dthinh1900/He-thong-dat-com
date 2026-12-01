@@ -4,7 +4,7 @@ import com.mealbooking.backend.application.port.in.AccountProfiles;
 import com.mealbooking.backend.application.port.in.SignIn;
 import com.mealbooking.backend.application.port.out.AccountAuthenticator;
 import com.mealbooking.backend.application.port.out.SessionTokenIssuer;
-import com.mealbooking.backend.application.model.LoginResponse;
+import com.mealbooking.backend.dto.response.LoginResponse;
 
 public final class SignInUseCase implements SignIn {
     private final AccountAuthenticator authenticator;

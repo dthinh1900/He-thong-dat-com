@@ -1,7 +1,7 @@
 package com.mealbooking.backend.adapter.persistence;
 
 import com.mealbooking.backend.application.port.out.MealHistoryReader;
-import com.mealbooking.backend.application.model.TicketResponses.MealHistorySource;
+import com.mealbooking.backend.dto.response.TicketResponses.MealHistorySource;
 import com.mealbooking.backend.domain.enums.TicketStatus;
 import com.mealbooking.backend.domain.enums.TicketType;
 import java.time.LocalDate;

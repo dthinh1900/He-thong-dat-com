@@ -1,6 +1,6 @@
 package com.mealbooking.backend.controller;
 
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.application.port.in.TicketQueries;
 import java.time.LocalDate;
 import java.util.List;

@@ -4,7 +4,7 @@ import com.mealbooking.backend.application.port.out.TicketDirectory;
 import com.mealbooking.backend.application.port.out.UserStore;
 import com.mealbooking.backend.application.port.out.MealTicketStore;
 import com.mealbooking.backend.application.port.in.TicketQueries;
-import com.mealbooking.backend.application.model.TicketResponses.*;
+import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.domain.enums.*;
 import com.mealbooking.backend.domain.error.BusinessException;
 import java.math.BigDecimal;

@@ -197,3 +197,187 @@ Hai cảnh báo còn lại: ExcelJS nằm trong chunk tải động trên 500 kB
 
 - Given mở Chợ vé trên màn hình rộng, When xem form đăng bán, Then khối ngày ăn và loại vé thẳng hàng; ô số lượng và nút Đăng bán có cùng chiều cao và đáy; thông tin giờ đổi ngày nằm dưới form.
 - `npm.cmd run build` PASS với Vite 6.4.6; cảnh báo chunk ExcelJS 940.19 kB. `git diff --check` PASS.
+
+## Di chuyển response sang dto.response (2026-11-30)
+
+- Đã chuyển các response model AdminReportDetail, AdminResponses, CancelledMealTicket, LoginResponse, MealDayResponse, MonthRegistrationResponse, TicketResponses và UserResponse sang package com.mealbooking.backend.dto.response, đồng thời cập nhật package/import trong backend Java.
+- Đã thêm Given/When/Then vào spec.md: các endpoint giữ nguyên hợp đồng JSON sau khi chuyển package.
+- Xác minh tĩnh: g không còn import các response này từ pplication.model (PASS). Maven compile chưa xác minh được: Maven không tạo được local repository tại C:\.m2\repository, kể cả khi truyền -Dmaven.repo.local=.local/m2.
+
+- Follow-up: phát hiện PowerShell thêm UTF-8 BOM vào source trong lượt cập nhật import. Đã loại BOM khỏi Java source; biên dịch trực tiếp các response model cùng domain enum bằng javac (PASS). Maven compile vẫn bị chặn trước bước biên dịch vì local repository được cấu hình thành C:\\.m2\\repository, thư mục không truy cập được trong môi trường này.
+
+- Cập nhật tiếp các import trong src/test/java còn trỏ package cũ: ReportWorkbookTest, RegistrationPolicyTest, MealRegistrationLedgerTest, CoreUseCasesTest, AdminReportRangeTest. Tìm kiếm toàn ackend/src xác nhận không còn import response từ pplication.model; git diff --check PASS. Maven test chưa chạy được do lỗi local repository đã ghi ở trên.
+
+
+## Làm mới frontend bằng Ant Design (2026-11-30)
+
+- Cài ntd và @ant-design/icons, cấu hình theme/locale tiếng Việt dùng chung; cập nhật thanh đầu trang, đăng nhập, lịch chọn ngày, bảng tóm tắt và panel suất thứ Sáu, đồng thời áp hệ thống màu/khoảng cách responsive cho hồ sơ, Admin và các trang nghiệp vụ.
+- Lịch vẫn hiển thị dạng lưới tháng. Nút từng ngày giữ nguyên onToggleDate/onViewCancelled, trạng thái bản nháp, khóa ngày, số vé, và hành động lưu đăng ký; không đổi API.
+pm run build: PASS. Cảnh báo chunk JavaScript chính khoảng 827 kB và chunk ExcelJS khoảng 940 kB.
+- Rà soát trực quan qua browser chưa thực hiện được vì browser access host trong phiên không khả dụng; chưa xác minh layout bằng ảnh chụp.
+
+
+## Điều chỉnh lịch theo giao diện gốc (2026-11-30)
+
+- Theo phản hồi người dùng, giữ lại bố cục lịch cũ với dải ngày lớn bên trái và lưới tháng bên phải, giới hạn khung đăng ký theo chiều rộng cũ.
+- Khôi phục phân biệt màu: ngày có vé thường dùng vàng cam (#ffb91f); suất đặc biệt thứ Sáu dùng đỏ cam (#ef5538), giữ nhãn số vé và màu chú thích tương ứng. CSS màu được đặt ưu tiên để rule Ant Design không ghi đè.
+pm run build: PASS; cảnh báo chunk chính ~827 kB và ExcelJS ~940 kB. Browser host vẫn không khả dụng để chụp/đối chiếu trực quan.
+
+
+## Lịch đăng ký theo mẫu dải ngày (2026-12-01)
+
+- Cập nhật `spec.md` với Given/When/Then cho dải ngày bên trái, lưới tháng bên phải, chú thích trạng thái, màu và bố cục điện thoại; thêm `UI-09` vào `tasks.md`.
+- `MonthCalendar` hiển thị ngày đang xem và dấu chọn theo bản nháp ở dải màu vàng; lưới dùng ngày tròn, màu vàng cho đăng ký, đỏ cam cho suất đặc biệt, trắng cho chưa đăng ký. Callback chọn ngày, xem vé hủy và điều hướng tháng vẫn dùng luồng hiện có.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 117 modules. Cảnh báo kích thước chunk còn lại: chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test`: PASS, 30/30 test. Maven dùng repository trong `backend/.m2/repository` vì đường dẫn mặc định `C:\.m2\repository` không truy cập được trong môi trường này.
+- Chưa hoàn tất rà soát trực quan desktop/mobile: browser access host báo không khả dụng; cửa sổ local đang ở trang đăng nhập nên không thực hiện đăng nhập. Không lưu hay sửa dữ liệu DB. `UI-09` giữ trạng thái BLOCKED, chưa đánh dấu verified.
+- API/SQL smoke không chạy vì chưa xác minh DB thử nghiệm riêng cùng backup cho lượt này. `git diff --check` cũng không chạy được do thư mục workspace hiện không có `.git`.
+## Điều hướng user theo shell Admin (2026-12-01)
+
+- Cập nhật `spec.md` và thêm `UI-10` trong `tasks.md`: khu vực user có sidebar chức năng; nút Quản trị chỉ dành cho role ADMIN; menu avatar chỉ gồm Thông tin cá nhân và Đăng xuất.
+- Thêm `UserWorkspaceLayout` cho các route được bảo vệ, với Đăng ký cơm, Thực đơn tuần, Mua thêm vé, Chợ vé và Tra cứu phòng ban. Sidebar chuyển thành menu gọn trên điện thoại. Route thực đơn/phòng ban tiếp tục mở đúng popup/tab hiện có.
+- `AppHeader` bỏ thanh link ngang. Nút Quản trị đặt cạnh avatar và kiểm tra `user.role === 'ADMIN'`; menu avatar còn đúng hai mục yêu cầu. Chặn Admin ở route/API giữ nguyên.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 119 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test`: exit 0; 30/30 test. Không sửa backend.
+- Chưa xác minh trực quan desktop/mobile vì browser access host không khả dụng. `UI-10` giữ BLOCKED, chưa đánh dấu verified. Không đăng nhập hoặc ghi dữ liệu DB; API/SQL smoke không chạy do chưa xác minh DB thử nghiệm riêng cùng backup. `git diff --check` không chạy được vì workspace không có `.git`.
+## Bố cục lịch, Suất thứ Sáu và Tổng kết tháng (2026-12-01)
+
+- Bổ sung Given/When/Then vào `spec.md`; thêm `UI-11` vào `tasks.md`.
+- Bỏ Thực đơn tuần khỏi sidebar. Nút xem thực đơn trong Tổng kết tháng và liên kết ảnh trong panel thứ Sáu vẫn mở popup menu hiện có.
+- Đưa panel Suất thứ Sáu vào cột bên phải lịch và giữ panel hiển thị cố định; mặc định dùng thứ Sáu còn hạn sớm nhất, đổi theo ngày thứ Sáu được bấm/chọn, hiện hướng dẫn khi không có ngày phù hợp. Chuyển Tổng kết tháng xuống dưới hàng lịch/panel; trên màn hình hẹp xếp lịch, panel thứ Sáu, tổng kết theo chiều dọc.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 119 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test`: exit 0, 30/30 test; không đổi backend.
+- Rà soát browser desktop/mobile chưa làm được vì browser access host không khả dụng; `UI-11` giữ BLOCKED, chưa đánh dấu verified. Không truy cập hoặc ghi DB; API/SQL smoke chưa chạy vì chưa xác minh DB thử nghiệm riêng có backup. `git diff --check` không khả dụng vì workspace không có `.git`.
+
+## Căn chiều cao lịch và bố cục Tổng kết tháng (2026-12-01)
+
+- Given lịch đăng ký và panel Suất thứ Sáu hiển thị cạnh nhau trên desktop → When nội dung hai khối có chiều cao tự nhiên khác nhau → Then lịch bỏ chiều cao cố định cũ và cả hai khối giãn theo cùng chiều cao hàng. Panel thứ Sáu dùng bố cục flex để phần ghi chú nằm cuối panel.
+- Tổng kết tháng hiển thị theo thứ tự Tổng ngày ăn, Tổng vé hợp lệ (khi khác số ngày), Đơn giá áp dụng, rồi Tiền dự kiến/Tổng tiền. Các mục thành thẻ riêng; tổng tiền có nền nhấn. Trên màn hình nhỏ, thẻ tự xếp lại thành một cột khi cần.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 119 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Browser host vẫn không khả dụng nên chưa đối chiếu ảnh desktop/mobile; `UI-12` giữ BLOCKED, chưa đánh dấu verified. API/SQL smoke không chạy vì chưa xác minh PostgreSQL thử nghiệm riêng và backup; không truy cập DB. `git diff --check` không khả dụng vì workspace không có `.git`.
+
+## Cân lại Tổng kết tháng (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-13` trong `tasks.md` trước khi sửa giao diện.
+- Tách Tổng kết tháng thành hàng tiêu đề/nút thao tác và dải chỉ số cân đối. Ba chỉ số dùng ba cột; khi có số vé hợp lệ riêng thì chia bốn cột trên desktop hoặc 2×2 trên màn hình vừa. Nút đặt cạnh nhau; trên điện thoại phần đầu xếp dọc và số tiền giữ một dòng.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 119 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Browser host không khả dụng nên chưa xem ảnh desktop/mobile; `UI-13` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke vì chưa xác minh PostgreSQL thử nghiệm riêng và backup; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Nút lưu và điều hướng giữa User/Admin (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-14` trong `tasks.md` trước khi sửa giao diện.
+- Căn giữa nút Lưu đăng ký trong footer; ghi chú bản nháp nằm ở hàng riêng và không đẩy nút khỏi tâm. Header chỉ hiện nút điều hướng bổ sung cho ADMIN: ngoài `/admin` là “Quản trị” → `/admin`; tại `/admin` là “Về màn hình user” → `/dang-ky`.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 119 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Chưa kiểm tra tương tác trực tiếp vì browser host không khả dụng; `UI-14` giữ BLOCKED, chưa đánh dấu verified. API/SQL smoke không chạy do chưa xác minh DB PostgreSQL thử nghiệm riêng và backup; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Đồng bộ giao diện toàn FE theo màn Đăng ký cơm (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-15` trong `tasks.md` trước khi sửa giao diện.
+- Thêm `ui-system.css` làm lớp trình bày cuối cùng: thống nhất màu navy/vàng cam, nền trung tính, kiểu chữ, bo góc, bóng thẻ, điều khiển form, trạng thái focus/hover và dialog trên các màn Đăng nhập, Đăng ký, Hồ sơ, Mua thêm, Chợ vé, Tra cứu, Admin và Báo cáo. Giữ quy tắc responsive hiện có; không đổi route, API, quyền hay luồng dữ liệu.
+- Chuẩn hóa tiêu đề TicketPageFrame thành một heading cấp trang thay cho lặp lại tên trang hai lần. Các bảng tiếp tục cuộn ngang trong khung trên màn hẹp.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Browser host không khả dụng nên chưa đối chiếu ảnh các màn desktop/mobile; `UI-15` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke vì chưa xác minh PostgreSQL thử nghiệm riêng và backup; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Hiển thị tháng trong dải lịch đăng ký (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-16` trong `tasks.md` trước khi sửa component.
+- Số lớn trong dải lịch chuyển sang số tháng (`1`–`12`); nhãn dưới lấy tên tháng tiếng Anh viết hoa từ `MONTH_LABELS` và năm theo dạng `DECEMBER - 2027`. Ngày đang chọn vẫn được đánh dấu trên lưới và dấu trạng thái giữ nguyên.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Chưa kiểm tra ảnh trực tiếp vì browser host không khả dụng; `UI-16` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Co giãn màn Đăng ký theo kích thước thiết bị (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-17` trong `tasks.md` trước khi sửa CSS.
+- Màn Đăng ký dùng hết bề rộng nội dung trên laptop; lịch và panel thứ Sáu chia cột theo tỷ lệ. Dưới 900 px, các khối xếp dọc và lịch/panel dùng hết bề rộng khả dụng. Trên điện thoại, dải tháng nằm phía trên lưới, các ô ngày giữ tỷ lệ vuông và co theo chiều rộng bảng để không tràn.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Chưa kiểm tra viewport trực tiếp vì browser host không khả dụng; `UI-17` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Đưa dải tháng lên trên lưới ở cột lịch hẹp (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-18` trong `tasks.md` trước khi sửa giao diện.
+- Bọc lịch bằng container theo chiều rộng cột thực tế. Khi cột dưới 560 px, dùng container query để chuyển dải tháng thành hàng ngang phía trên lưới; số tháng, mũi tên và tên tháng/năm thẳng hàng. Vùng lưới tận dụng toàn bộ chiều rộng, ô ngày giữ hình tròn và kích thước vừa phải.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Browser host không khả dụng nên chưa xác minh trực quan tại viewport có cột lịch hẹp; `UI-18` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Thu gọn khoảng cách các cột ngày (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-19` trong `tasks.md` trước khi sửa CSS.
+- Trong chế độ dải tháng ở phía trên, bảy cột ngày/thứ dùng track gần kích thước ô tròn, khoảng cách ngang nhỏ và căn giữa. Tên thứ tiếp tục nằm thẳng trục với ngày tương ứng; lưới không kéo giãn theo toàn bộ nền.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Chưa kiểm tra trực quan vì browser host không khả dụng; `UI-19` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Tỷ lệ ô ngày theo kích thước bảng lịch (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-20` trong `tasks.md` trước khi sửa CSS.
+- Trong chế độ lịch gọn, đường kính ô, cỡ số và track bảy ngày tăng/giảm theo chiều rộng container bằng container query units. Các ô lớn hơn dùng gần hết chiều ngang, nội dung lưới căn lên đầu vùng nền và chiều cao bảng đi theo số hàng/ngày.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test` (repository local tại `backend/.m2/repository`): PASS, exit 0; 30/30 test. Không sửa backend.
+- Chưa đối chiếu ảnh trực quan vì browser host không khả dụng; `UI-20` giữ BLOCKED, chưa đánh dấu verified. Không chạy API/SQL smoke; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Mở rộng nội dung các màn hình user (2026-12-01)
+
+- Thêm Given/When/Then vào `spec.md` và `UI-21` vào `tasks.md` trước khi sửa CSS.
+- Gỡ giới hạn `max-width: 1440px` của vùng nội dung user; các trang ticket (`preview-page`) và hồ sơ (`profile-page`) dùng toàn bộ chiều rộng khả dụng sau sidebar. Trang Đăng ký cơm vẫn giữ giới hạn riêng để cân bằng lịch với panel Suất thứ Sáu; padding hiện có giữ lề an toàn theo breakpoint.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test`: PASS, 30/30 test. Maven dùng local repository `backend/.m2/repository` với settings tạm; dependency được xác minh sau khi cho phép network ngoài sandbox. Không sửa backend.
+- Chưa đối chiếu trực quan vì browser host không khả dụng; `UI-21` giữ BLOCKED, chưa đánh dấu verified. API/SQL smoke không chạy vì đây là thay đổi CSS và chưa xác minh PostgreSQL test riêng có backup; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Hiển thị bảng giá áp dụng theo ngày hiệu lực (2026-12-01)
+
+- Cập nhật Given/When/Then trong `spec.md` và thêm `UI-22` vào `tasks.md` trước khi sửa code.
+- API lịch tháng bổ sung ngày `effectiveFrom` của giá thường và giá đặc biệt bên cạnh số tiền đã có. Phần Tổng kết tháng gom các ngày cùng loại giá thành một dòng cho mỗi mốc hiệu lực, hiển thị số tiền mỗi vé và ngày hiệu lực; giá đổi giữa tháng tạo dòng mới. Cách tính tổng vẫn dùng snapshot giá trên vé.
+- `npm.cmd run build`: PASS với Vite 6.4.6, 120 modules. Cảnh báo chunk ExcelJS 940.19 kB vượt ngưỡng 500 kB.
+- `mvn.cmd test`: PASS, 30/30 test; kiểm tra thêm mốc hiệu lực trước tháng, đổi giá trong tháng và giá đặc biệt hết hiệu lực.
+- Chưa xác minh giao diện trực tiếp vì browser host không khả dụng; `UI-22` giữ BLOCKED, chưa đánh dấu verified. API/SQL smoke chưa chạy do chưa xác minh PostgreSQL test riêng có backup; không truy cập DB. Workspace không có `.git` nên không chạy được `git diff --check`.
+
+## Hai suất thường ngày 01–02/12/2026
+
+- Given DB thử nghiệm có hai vé đăng ký tháng còn khả dụng ghi 25.000đ mỗi vé, với mức 30.000đ hiệu lực từ 30/11/2026 → When Flyway áp dụng V13 và người dùng mở lại lịch → Then SQL, API JWT và Edge đều cho tổng 60.000đ. Trước V13, cả ba đều cho 50.000đ dù API và bảng giá của lịch hiện 30.000đ/vé. Chọn thêm một ngày giá 30.000đ trong bản nháp nâng tổng sau V13 lên 90.000đ.
+- PostgreSQL 18.6 chạy trên cụm thử nghiệm riêng tại `127.0.0.1:55423/meal_price_20261201_smoke`. Đã xác minh bản sao lưu `before-v13.dump` bằng `pg_restore --list` trước V13. Flyway xác thực V1–V12 và áp dụng V13 thành công. SQL đối soát cả giá và mã bảng giá của hai vé. Chín vé đối chứng giữ giá 25.000đ, gồm vé mua thêm, chuyển nhượng, đã chuyển lại cho chủ gốc, đang bán, đã sử dụng, đã hủy, đã bỏ chọn, ngày trước mốc và ngày sang kỳ giá khác. Số tiền yêu cầu mua thêm và giao dịch chuyển nhượng giữ nguyên.
+- Maven test đạt 30/30. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát các dòng thay đổi. Workspace thiếu `.git`, nên không chạy được `git diff --check` trên cây làm việc. V13 mới được áp dụng trên DB kiểm thử.
+
+## Cập nhật giá vé đã đăng ký khi Admin lưu giá (2026-12-01)
+
+- Given nhân viên đã đăng ký sáu vé thường và có mốc giá khác từ 08/12 → When Admin lưu mức 32.000đ từ 04/12 qua giao diện Edge → Then tổng trên lịch mở lại tăng từ 178.000đ lên 182.000đ. API xác nhận hai vé ngày 04/12 và 07/12 đổi giá, vé trước mốc vẫn 30.000đ và vé 08/12 vẫn 28.000đ.
+- Sửa lại mốc 04/12 thành 33.000đ cập nhật cùng dòng giá và tổng vé thường thành 184.000đ. Vé thường đăng ký sau dùng 33.000đ. Sửa giá đặc biệt thành 42.000đ cập nhật vé đặc biệt đã đăng ký. SQL xác nhận cả số tiền và liên kết tới dòng giá, cùng mức đã ghi của vé mua thêm, đã chuyển nhượng, đang bán, đã sử dụng, đã hủy và bỏ chọn.
+- Kiểm thử hai yêu cầu đồng thời quan sát được luồng đăng ký giữ khóa đọc lịch giá, trong khi yêu cầu sửa giá đang chờ. Vé mới ban đầu được ghi 28.000đ và được đồng bộ thành 31.000đ sau khi giao dịch lưu giá hoàn tất. Khi ràng buộc kiểm thử chặn cập nhật vé, API trả lỗi và cả giá đã lưu lẫn giá các vé giữ nguyên. Tổng báo cáo tháng sau đối soát là 539.000đ trên cả API và SQL.
+- PostgreSQL 18.6 riêng tại `127.0.0.1:55423/meal_price_20261201_smoke`. Đã xác minh catalog của bản sao lưu `before-admin-repricing.dump` trước khi thử lưu giá. Maven test 30/30, Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát các đoạn thay đổi trực tiếp do workspace thiếu `.git`. Thay đổi mới được chạy trên môi trường thử nghiệm.
+
+## Áp dụng giá mới cho cả vé đã mua và vé phát hành sau (2026-12-01)
+
+- Given nhân viên đang sở hữu hai vé mua thêm đã duyệt và một vé nhận chuyển nhượng giá 30.000đ/vé → When Admin lưu 50.000đ từ 01/12 qua Edge → Then vẫn ba vé đó, tổng trên lịch mở lại tăng từ 90.000đ lên 150.000đ. Lịch của người đăng ký tháng cũng cập nhật. Mốc giá đã đặt từ 04/12 tiếp tục tính 33.000đ.
+- API JWT xác nhận yêu cầu hai vé gửi trước giờ đổi giá vẫn ghi tổng lúc gửi 60.000đ, hai vé phát hành khi duyệt ghi 100.000đ. Vé mua thêm và vé đăng ký sau đều ghi 50.000đ/vé. Gửi yêu cầu với báo giá cũ trả 409. Bài đang bán hiển thị giá mới, giao dịch mới ghi 50.000đ và giao dịch cũ vẫn hiển thị 30.000đ.
+- SQL xác nhận 13 vé hợp lệ trong kỳ đều ghi 50.000đ và liên kết đúng dòng giá, gồm vé đã sử dụng trong kỳ. Vé ngày 30/11 và vé hủy giữ 25.000đ. Báo cáo tháng và SQL cùng ghi 1.055.000đ. DB PostgreSQL 18.6 riêng tại `127.0.0.1:55423/meal_price_20261201_smoke`; đã xác minh catalog của `before-50000-save.dump` trước thao tác lưu giá.
+- Maven test 30/30, gồm ca duyệt theo giá hiệu lực và giữ tổng lúc gửi. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát các đoạn sửa trực tiếp do workspace thiếu `.git`. Chạy xác minh trên môi trường thử nghiệm.
+
+## Chỉ lưu giá với mốc ngày hôm sau (2026-12-01)
+
+- Given hôm nay là 01/12 theo giờ Việt Nam → When mở form Admin trên Edge → Then cả hai ô ngày áp dụng đều chỉ đọc và hiển thị 02/12. Lưu 55.000đ từ 02/12 thành công, giá hiện tại vẫn 50.000đ và tổng sáu vé của tài khoản thử nghiệm đổi từ 247.000đ lên 257.000đ.
+- API JWT trả 400 với các mốc 30/11, 01/12, 03/12 và 04/12, bảng giá giữ nguyên sau các yêu cầu bị từ chối. Sửa lại mốc 02/12 thành 56.000đ thành công, giữ mốc 04/12 đã đặt là 33.000đ. SQL xác nhận ba vé thường 01/12 giữ 50.000đ, mười vé thường ngày 02–03/12 cập nhật thành 56.000đ, báo cáo tháng và SQL cùng ra 1.115.000đ.
+- PostgreSQL 18.6 riêng tại `127.0.0.1:55423/meal_price_20261201_smoke`; đã xác minh bản sao lưu `before-tomorrow-price.dump` trước khi lưu. Maven test 32/32, gồm hai kiểm thử biên giao ngày theo giờ Việt Nam. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát các đoạn sửa trực tiếp do thiếu `.git`. Chạy xác minh trên môi trường thử nghiệm.
+
+## Chọn mốc giá sau ngày mai (2026-12-01)
+
+- Given hôm nay là 01/12 theo giờ Việt Nam → When mở form Admin trên Edge → Then ngày sớm nhất và giá trị mặc định là 03/12 cho cả hai loại vé. Form chặn 02/12. Chọn 07/12 và lưu 34.000đ thành công, tổng lịch của tài khoản mẫu đổi từ 259.000đ lên 260.000đ.
+- API JWT trả 400 cho 30/11, 01/12 và 02/12. Bảng giá sau các yêu cầu bị từ chối khớp dữ liệu trước đó. API nhận mốc 03/12 với giá 60.000đ và mốc 07/12 với giá 34.000đ. SQL xác nhận vé 01/12 và 02/12 lần lượt giữ 50.000đ và 56.000đ, vé ngày 03/12 và 07/12 đổi theo kỳ. Tổng báo cáo tháng và SQL cùng ra 1.154.000đ.
+- PostgreSQL 18.6 riêng tại `127.0.0.1:55423/meal_price_20261201_smoke`; đã xác minh bản sao lưu `before-price-after-tomorrow.dump` trước khi lưu giá. Maven test 32/32, gồm kiểm thử ngày giới hạn dịch qua nửa đêm và nhận các mốc muộn hơn. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát các đoạn sửa trực tiếp do thiếu `.git`. Bản sửa mới chạy trên môi trường thử nghiệm.
+
+## Chọn mốc giá từ ngày mai trở đi (2026-12-01)
+
+- Given hôm nay là 01/12 theo giờ Việt Nam → When mở form Admin trên Edge → Then hai ô ngày áp dụng mặc định 02/12 và có thể chọn muộn hơn. Form chặn 01/12. Lưu 57.000đ từ 02/12 và 35.000đ từ 07/12 thành công. Tổng trên lịch mẫu tăng từ 264.000đ lên 266.000đ.
+- API JWT trả 400 cho 30/11 và 01/12, bảng giá giữ nguyên sau hai yêu cầu đó. Sửa mốc 02/12 thành 58.000đ thành công. SQL xác nhận vé 01/12 giữ 50.000đ, vé 02/12 tính 58.000đ và vé 03/12 giữ mức 60.000đ đã lên lịch. Tổng báo cáo tháng khớp SQL ở 1.169.000đ.
+- Đã xác minh bản sao lưu `before-tomorrow-inclusive.dump` từ PostgreSQL 18.6 thử nghiệm riêng trước khi lưu giá. Maven test đạt 32/32, Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát trực tiếp các đoạn sửa vì workspace thiếu `.git`. Bản sửa mới chạy trên môi trường thử nghiệm.
+
+## Kiểm tra bản ver2 trước khi đẩy (2026-12-01)
+
+- Checkout riêng từ `dthinh1900/He-thong-dat-com` tại `d889c9d`. Bản mã nguồn gồm thay đổi giao diện và đơn giá đã kiểm thử. Kiểm tra diff trên checkout Git đạt, giữ V1–V12 và thêm V13.
+- Maven test 32/32. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Flyway xác thực V1–V13 trên PostgreSQL thử nghiệm riêng đã sao lưu.
+- API JWT từ chối mốc 01/12. Edge lưu giá 59.000đ từ 02/12 và tổng lịch mẫu đổi từ 267.000đ lên 268.000đ. SQL xác nhận năm vé ngày 02/12 đổi giá, mốc 01/12 và 03/12 giữ giá đã đặt, tổng tháng khớp API ở 1.174.000đ.

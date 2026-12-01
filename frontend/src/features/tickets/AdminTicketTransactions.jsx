@@ -34,10 +34,10 @@ function PurchaseReview() {
   return <section className="admin-table-card preview-admin-section">
     <h3>Yêu cầu mua thêm vé</h3>
     <div className="preview-admin-section__body">
-      <p className="preview-note">Vé được phát hành và tính tiền sau khi duyệt.</p>
+      <p className="preview-note">Khi duyệt, vé được tính theo đơn giá đang áp dụng cho ngày ăn.</p>
       <RequestFeedback request={queue} />
       {queue.data && <div className="preview-table-wrap"><table className="preview-table">
-        <thead><tr><th>Nhân viên</th><th>Ngày ăn</th><th>Loại vé</th><th>SL</th><th>Thành tiền</th><th>Lý do</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <thead><tr><th>Nhân viên</th><th>Ngày ăn</th><th>Loại vé</th><th>SL</th><th>Thành tiền lúc gửi</th><th>Lý do</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
         <tbody>{queue.data.map(item => <tr key={item.id}>
           <td>{item.userName}</td><td>{displayDate(item.mealDate)}</td><td>{ticketTypeLabel(item.ticketType)}</td>
           <td>{item.quantity}</td><td>{item.totalAmount == null ? '—' : displayMoney(item.totalAmount)}</td>

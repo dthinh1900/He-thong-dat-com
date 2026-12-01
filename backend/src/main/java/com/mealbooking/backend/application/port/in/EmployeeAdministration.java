@@ -3,8 +3,8 @@ package com.mealbooking.backend.application.port.in;
 import com.mealbooking.backend.application.model.AdminCommands.DepartmentInput;
 import com.mealbooking.backend.application.model.AdminCommands.EmployeeInput;
 import com.mealbooking.backend.application.model.AdminCommands.ImportRow;
-import com.mealbooking.backend.application.model.AdminResponses.DepartmentRow;
-import com.mealbooking.backend.application.model.AdminResponses.EmployeeRow;
+import com.mealbooking.backend.dto.response.AdminResponses.DepartmentRow;
+import com.mealbooking.backend.dto.response.AdminResponses.EmployeeRow;
 import java.util.List;
 
 public interface EmployeeAdministration {

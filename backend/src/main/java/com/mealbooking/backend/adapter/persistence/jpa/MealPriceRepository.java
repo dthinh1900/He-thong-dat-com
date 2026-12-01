@@ -7,10 +7,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface MealPriceRepository extends JpaRepository<MealPrice, Long>, MealPriceStore {
+    @Modifying
+    @Query(value = "lock table meal_prices in share mode", nativeQuery = true)
+    void lockForTicketPricing();
+
     List<MealPrice> findByTicketTypeOrderByEffectiveFromDesc(TicketType type);
 
     @Query("""

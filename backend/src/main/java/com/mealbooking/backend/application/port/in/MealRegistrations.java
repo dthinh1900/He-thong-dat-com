@@ -1,7 +1,7 @@
 package com.mealbooking.backend.application.port.in;
 
 import com.mealbooking.backend.application.model.SaveMonthRegistration;
-import com.mealbooking.backend.application.model.MonthRegistrationResponse;
+import com.mealbooking.backend.dto.response.MonthRegistrationResponse;
 import java.time.LocalDate;
 
 public interface MealRegistrations {

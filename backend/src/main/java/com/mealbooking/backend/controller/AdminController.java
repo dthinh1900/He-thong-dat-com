@@ -6,7 +6,7 @@ import com.mealbooking.backend.application.port.in.WeeklyMenus;
 import com.mealbooking.backend.application.port.in.EmployeeAdministration;
 import com.mealbooking.backend.application.port.in.AdminMeals;
 import com.mealbooking.backend.dto.request.AdminRequests.*;
-import com.mealbooking.backend.application.model.AdminResponses.*;
+import com.mealbooking.backend.dto.response.AdminResponses.*;
 import com.mealbooking.backend.dto.response.MessageResponse;
 import com.mealbooking.backend.security.UserPrincipal;
 import com.mealbooking.backend.adapter.export.ReportWorkbook;

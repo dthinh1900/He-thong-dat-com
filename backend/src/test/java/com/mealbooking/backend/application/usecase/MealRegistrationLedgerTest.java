@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.mealbooking.backend.application.model.SaveMonthRegistration;
-import com.mealbooking.backend.application.model.AdminResponses.Settings;
+import com.mealbooking.backend.dto.response.AdminResponses.Settings;
 import com.mealbooking.backend.domain.model.*;
 import com.mealbooking.backend.domain.enums.*;
 import com.mealbooking.backend.domain.error.BusinessException;
@@ -62,9 +62,13 @@ class MealRegistrationLedgerTest {
 
         var days = service.getMonth(1L, 1, 2027).days();
         assertThat(days.get(14).normalPrice()).isEqualByComparingTo("25000");
+        assertThat(days.get(14).normalPriceEffectiveFrom()).isEqualTo(first.minusMonths(1));
         assertThat(days.get(15).normalPrice()).isEqualByComparingTo("30000");
+        assertThat(days.get(15).normalPriceEffectiveFrom()).isEqualTo(first.plusDays(15));
         assertThat(days.get(7).specialPrice()).isEqualByComparingTo("44500");
+        assertThat(days.get(7).specialPriceEffectiveFrom()).isEqualTo(first.plusDays(7));
         assertThat(days.get(8).specialPrice()).isNull();
+        assertThat(days.get(8).specialPriceEffectiveFrom()).isNull();
         verify(prices).findOverlappingSchedule(first, first.withDayOfMonth(31));
         verifyNoMoreInteractions(prices);
     }

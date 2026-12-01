@@ -1,6 +1,6 @@
 package com.mealbooking.backend.controller;
 
-import com.mealbooking.backend.application.model.AdminReportDetail;
+import com.mealbooking.backend.dto.response.AdminReportDetail;
 import com.mealbooking.backend.application.port.in.MealReports;
 import com.mealbooking.backend.adapter.export.ReportWorkbook;
 import java.io.IOException;
