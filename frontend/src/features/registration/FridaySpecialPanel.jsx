@@ -1,3 +1,4 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import { useState } from 'react';
 import { dateShift, displayDate, displayMoney, specialFridayWindow } from '../../utils/mealDates';
 
@@ -24,7 +25,7 @@ export default function FridaySpecialPanel({ activeDate, onSelectDate, now, sele
       <small>Chọn trước {cutoff} thứ Năm, {displayDate(dateShift(friday, -1))}</small>
     </div></div>
     <div className="friday-special-panel__cost"><span>Suất thường <b>{normalPrice == null ? '—' : displayMoney(normalPrice)}</b></span><span>Suất đặc biệt <strong>{specialPrice == null ? '—' : displayMoney(specialPrice)}</strong></span></div>
-    {enabled && <div className="friday-special-panel__buttons"><button type="button" className={special ? 'preview-outlined' : 'button button--cyan'} disabled={saving || normalPrice == null} onClick={() => onChoose(friday, 'NORMAL')}>{selected && !special ? '✓ Suất thường' : 'Chọn suất thường'}</button><button type="button" className={`button button--special${special ? ' is-selected' : ''}`} disabled={saving || specialPrice == null} onClick={() => onChoose(friday, 'SPECIAL')}>{special ? '✓ Đã chọn đặc biệt' : 'Chọn suất đặc biệt'}</button></div>}
+    {enabled && <div className="friday-special-panel__buttons"><ButtonBase type="button" className={special ? 'preview-outlined' : 'button button--cyan'} disabled={saving || normalPrice == null} onClick={() => onChoose(friday, 'NORMAL')}>{selected && !special ? '✓ Suất thường' : 'Chọn suất thường'}</ButtonBase><ButtonBase type="button" className={`button button--special${special ? ' is-selected' : ''}`} disabled={saving || specialPrice == null} onClick={() => onChoose(friday, 'SPECIAL')}>{special ? '✓ Đã chọn đặc biệt' : 'Chọn suất đặc biệt'}</ButtonBase></div>}
     {enabled && specialPrice == null && <p>Chưa có giá áp dụng cho suất đặc biệt.</p>}
     {!enabled && <p>Ngày này không thể đổi loại suất.</p>}
     <button type="button" className="friday-special-panel__menu" onClick={() => onViewMenu(friday)}>Xem ảnh thực đơn tuần ↗</button>

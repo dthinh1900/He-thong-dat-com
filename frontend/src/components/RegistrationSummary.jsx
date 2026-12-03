@@ -1,3 +1,4 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import { formatMoney } from '../utils/format';
 function formatEffectiveDate(date) {
   if (!date) return 'Chưa xác định';
@@ -16,10 +17,10 @@ export default function RegistrationSummary({ selectedCount, totalTickets, total
           <p className="registration-summary__caption">Thông tin suất ăn của bạn</p>
         </div>
         <div className="registration-summary__actions">
-          <button type="button" className="button button--cyan" onClick={onSelectAll} disabled={!editableCount}>
+          <ButtonBase type="button" className="button button--cyan" onClick={onSelectAll} disabled={!editableCount}>
             {allSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-          </button>
-          <button type="button" className="button button--cyan" onClick={onMenuClick}>Xem thực đơn &gt;&gt;</button>
+          </ButtonBase>
+          <ButtonBase type="button" className="button button--cyan" onClick={onMenuClick}>Xem thực đơn &gt;&gt;</ButtonBase>
         </div>
       </div>
       <dl className={`registration-summary__details${hasTicketCount ? ' has-ticket-count' : ''}`}>

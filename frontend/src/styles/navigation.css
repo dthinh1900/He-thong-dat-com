@@ -35,7 +35,7 @@
   .workspace-tabs button { font-size: 12px; }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .compact-navigation__trigger {
     display: inline-flex;
     align-items: center;
@@ -83,41 +83,9 @@
   }
   .workspace-navigation { margin-bottom: 14px; }
   .workspace-navigation .workspace-tabs { margin: 0; }
+}
 
-  .admin-shell .admin-sidebar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    overflow: visible;
-    gap: 10px;
-  }
-  .admin-shell .admin-sidebar .admin-sidebar__brand {
-    display: flex;
-    border: 0;
-    padding: 0;
-  }
-  .admin-shell .admin-sidebar .admin-sidebar__label,
-  .admin-shell .admin-sidebar .admin-sidebar__bottom { display: none; }
-  .admin-navigation {
-    position: static;
-    justify-self: end;
-  }
-  .admin-navigation .compact-navigation__trigger {
-    color: #fff;
-    border-color: #ffffff48;
-    background: #ffffff17;
-  }
-  .admin-navigation .compact-navigation__trigger span { display: none; }
-  .admin-navigation .compact-navigation__items {
-    left: auto;
-    right: 12px;
-    width: min(280px, calc(100vw - 24px));
-    min-width: 0;
-    background: #102f50;
-    border-color: #415f7a;
-  }
-  .admin-ticket-navigation { margin-bottom: 12px; }
-
+@media (max-width: 650px) {
   .site-header .account-menu__trigger {
     min-width: 44px;
     min-height: 44px;

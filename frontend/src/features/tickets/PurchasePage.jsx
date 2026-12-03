@@ -1,21 +1,25 @@
+import ButtonBase from '@mui/material/ButtonBase';
+import Table from '@mui/material/Table';
 import { useCallback, useEffect, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
+import { useCurrentTime } from '../../hooks/useCurrentTime';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
 import { nextWorkday } from './ticketDates';
 import { getPurchaseQuote, listPurchases, requestPurchase } from '../../services/ticketService';
-import { todayKey, isFriday, isWorkday, displayDate, displayMoney } from '../../utils/mealDates';
+import { todayKey, dateShift, isFriday, isWorkday, displayDate, displayMoney } from '../../utils/mealDates';
 import { Status, TicketPageFrame, ticketTypeLabel } from './TicketDisplay';
 
 export default function PurchasePage() {
   const { notify } = useToast();
-  const history = useRequestData(listPurchases);
+  const today = todayKey(useCurrentTime());
+  const history = useRequestData(listPurchases, today);
   const [date, setDate] = useState(nextWorkday);
   const [type, setType] = useState('NORMAL');
   const [quantity, setQuantity] = useState(1);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const validDate = Boolean(date && date >= todayKey() && isWorkday(date));
+  const validDate = Boolean(date && date > today && isWorkday(date));
   const loadPrice = useCallback(() => getPurchaseQuote(date, type), [date, type]);
   const quote = useRequestData(validDate ? loadPrice : null);
   const { reload: reloadQuote } = quote;
@@ -29,8 +33,8 @@ export default function PurchasePage() {
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
-    if (!isWorkday(date) || date < todayKey()) {
-      notify('Vui lòng chọn ngày làm việc từ hôm nay trở đi.', 'error');
+    if (!isWorkday(date) || date <= todayKey()) {
+      notify('Vui lòng chọn ngày làm việc sau hôm nay.', 'error');
       return;
     }
     if (unitPrice == null || !reason.trim()) {
@@ -52,10 +56,10 @@ export default function PurchasePage() {
   }
 
   return <TicketPageFrame title="Mua thêm vé" subtitle="Dành cho nhu cầu phát sinh, tiếp khách hoặc quên đăng ký trước giờ khóa sổ.">
-    <p className="preview-note">Vé và chi phí được cộng vào lịch sau khi Admin duyệt yêu cầu.</p>
+    <p className="preview-note">Yêu cầu còn chờ sẽ tự động bị từ chối lúc 00:00 ngày ăn. Vé và chi phí được cộng vào lịch sau khi duyệt.</p>
     <RequestFeedback request={quote} loadingText="Đang tải giá vé..." />
     <form className="preview-form" onSubmit={submit} aria-busy={busy}>
-      <label>Ngày ăn<input type="date" min={todayKey()} value={date} onChange={event => { setDate(event.target.value); setType('NORMAL'); }} required /></label>
+      <label>Ngày ăn<input type="date" min={dateShift(today, 1)} value={date} onChange={event => { setDate(event.target.value); setType('NORMAL'); }} required /></label>
       <label>Loại suất<select value={type} onChange={event => setType(event.target.value)}>
         <option value="NORMAL">Suất thường</option>
         {isFriday(date) && <option value="SPECIAL">Suất đặc biệt</option>}
@@ -67,18 +71,18 @@ export default function PurchasePage() {
           Đơn giá hiện hành <strong>{displayMoney(unitPrice)} / vé</strong>
           {Number.isInteger(quantity) && quantity >= 1 && quantity <= 30 && <span>Tổng dự kiến <strong>{displayMoney(unitPrice * quantity)}</strong></span>}
         </p>}
-        <button className="button button--blue" disabled={busy || unitPrice == null || !validDate}>{busy ? 'Đang gửi...' : 'Gửi yêu cầu'}</button>
+        <ButtonBase type="submit" className="button button--blue" disabled={busy || unitPrice == null || !validDate}>{busy ? 'Đang gửi...' : 'Gửi yêu cầu'}</ButtonBase>
       </div>
     </form>
     <h3>Lịch sử yêu cầu</h3>
     <RequestFeedback request={history} />
-    {history.data && <div className="preview-table-wrap"><table className="preview-table">
+    {history.data && <div className="preview-table-wrap"><Table className="preview-table">
       <thead><tr><th>Ngày</th><th>Loại</th><th>Số vé</th><th>Thành tiền lúc gửi</th><th>Lý do</th><th>Trạng thái</th></tr></thead>
       <tbody>{history.data.map(item => <tr key={item.id}>
         <td>{displayDate(item.mealDate)}</td><td>{ticketTypeLabel(item.ticketType)}</td><td>{item.quantity}</td>
         <td>{item.totalAmount == null ? '—' : displayMoney(item.totalAmount)}</td><td>{item.reason}</td>
         <td><Status value={item.status} /></td>
       </tr>)}</tbody>
-    </table>{!history.data.length && <p className="preview-empty">Chưa có yêu cầu.</p>}</div>}
+    </Table>{!history.data.length && <p className="preview-empty">Chưa có yêu cầu.</p>}</div>}
   </TicketPageFrame>;
 }

@@ -1,38 +1,37 @@
 import { downloadWorkbook, loadExcel } from '../../utils/workbook';
 
-export async function writeRegistrationWorkbook({ registrationRows, departments, onlyRegistered, departmentFilter, registrationDate }) {
+export async function writeRegistrationWorkbook({ roster, showTypes }) {
   const ExcelJS = await loadExcel();
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Hệ thống đặt cơm';
   workbook.created = new Date();
-  const sheet = workbook.addWorksheet('Dang ky va giao dich', {
+  const sheet = workbook.addWorksheet('Danh sach dat com', {
     views: [{ state: 'frozen', ySplit: 1 }],
-    autoFilter: 'A1:G1',
   });
+  const monthly = roster.date !== roster.endDate;
   sheet.columns = [
     { header: 'STT', key: 'index', width: 8 },
-    { header: 'Ngày đăng ký', key: 'date', width: 16 },
+    { header: monthly ? 'Tháng' : 'Ngày ăn', key: 'date', width: 16 },
     { header: 'Phòng ban', key: 'department', width: 26 },
-    { header: 'Mã nhân viên', key: 'code', width: 18 },
-    { header: 'Tên nhân viên', key: 'name', width: 30 },
-    { header: 'Trạng thái vé ăn', key: 'status', width: 20 },
-    { header: 'Ghi chú', key: 'note', width: 36 },
+    { header: 'Họ và tên', key: 'name', width: 30 },
+    { header: 'Số suất', key: 'quantity', width: 12 },
+    ...(showTypes ? [
+      { header: 'Suất thường', key: 'normal', width: 15 },
+      { header: 'Suất đặc biệt', key: 'special', width: 15 },
+    ] : []),
+    { header: 'Tiền ăn (đ)', key: 'amount', width: 18, style: { numFmt: '#,##0' } },
   ];
-  const departmentNames = new Map(departments.map((item) => [String(item.id), item.name]));
-  const rows = registrationRows.filter((row) => {
-    if (onlyRegistered && !row.registered) return false;
-    if (departmentFilter !== 'all' && String(row.departmentId) !== String(departmentFilter)) return false;
-    return true;
-  }).sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? ''), 'vi'));
-  rows.forEach((row, index) => sheet.addRow({
-    index: index + 1,
-    date: registrationDate,
-    department: departmentNames.get(String(row.departmentId)) || `Phòng ban #${row.departmentId}`,
-    code: row.code || '',
-    name: row.name || '',
-    status: row.registered ? 'Đã đăng ký' : 'Chưa đăng ký',
-    note: row.status || row.lockReason || '',
-  }));
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.columnCount } };
+  const rows = roster.rows.filter(row => row.quantity > 0);
+  const [year, month, day] = roster.date.split('-');
+  rows.forEach((row, index) => {
+    const cells = {
+      index: index + 1, date: (monthly ? '' : day + '/') + month + '/' + year,
+      department: row.departmentName, name: row.name, quantity: row.quantity, amount: Number(row.totalAmount),
+    };
+    if (showTypes) Object.assign(cells, { normal: row.normalCount, special: row.specialCount });
+    sheet.addRow(cells);
+  });
   const header = sheet.getRow(1);
   header.height = 24;
   header.eachCell((cell) => {
@@ -49,7 +48,7 @@ export async function writeRegistrationWorkbook({ registrationRows, departments,
       });
     }
   });
-  const filename = `dang-ky-va-giao-dich-${registrationDate}.xlsx`;
+  const filename = `danh-sach-dat-com-${monthly ? roster.date.slice(0, 7) : roster.date}.xlsx`;
   await downloadWorkbook(workbook, filename);
   return rows.length;
 }

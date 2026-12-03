@@ -83,6 +83,7 @@ public class AdminController {
         return meals.addPrice(input.toCommand(),actor.user().getId());
     }
     @GetMapping("/menus") public MenuRow menu(@RequestParam(required=false) LocalDate weekStart){return menus.get(weekStart);}
+    @GetMapping("/menus/history") public List<MenuRow> menuHistory(){return menus.history();}
     @PutMapping(value="/menus",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     public MenuRow upload(@RequestParam(required=false) LocalDate weekStart,@RequestParam MultipartFile file,
             @AuthenticationPrincipal UserPrincipal actor) {

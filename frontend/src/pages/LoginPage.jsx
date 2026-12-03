@@ -1,3 +1,6 @@
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
+import OutlinedInput from '@mui/material/OutlinedInput';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MealIcon from '../components/MealIcon';
@@ -32,34 +35,49 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-page__identity">
-        <span className="login-page__tag">VIETNAM POST · NỘI BỘ</span>
-        <MealIcon />
-        <h1>Hệ Thống Đặt Cơm</h1>
-        <p>Đăng ký bữa trưa thuận tiện, quản lý vé ăn dễ dàng.</p>
-        <div className="login-page__benefits"><span>✓ Đăng ký theo tháng</span><span>✓ Xem thực đơn hàng tuần</span><span>✓ Theo dõi chi phí suất ăn</span></div>
+    <div className="login-shell">
+      <div className="login-page">
+        <div className="login-page__identity">
+          <div className="login-page__intro">
+            <div className="login-page__brand">
+              <h1>Hệ Thống Đặt Cơm</h1>
+              <MealIcon />
+            </div>
+            <p>Đăng ký bữa trưa thuận&nbsp;tiện, quản lý vé ăn dễ dàng.</p>
+          </div>
+          <ul className="login-page__benefits">
+            <li><span aria-hidden="true">✓</span>Đăng ký theo tháng</li>
+            <li><span aria-hidden="true">✓</span>Xem thực đơn hàng tuần</li>
+            <li><span aria-hidden="true">✓</span>Mua thêm vé ăn</li>
+          </ul>
+        </div>
+        <section className="login-card" aria-labelledby="login-title">
+          <div className="login-card__intro"><h2 id="login-title">Đăng nhập</h2><p>Sử dụng tài khoản nội bộ của bạn để tiếp tục.</p></div>
+          <form className="login-card__form" onSubmit={handleSubmit}>
+            <div className="login-card__field">
+              <label htmlFor="username">Tên đăng nhập</label>
+              <OutlinedInput id="username" name="username" autoComplete="username" autoFocus
+                value={username} onChange={(event) => setUsername(event.target.value)} required fullWidth />
+            </div>
+            <div className="login-card__field">
+              <label htmlFor="password">Mật khẩu</label>
+              <OutlinedInput id="password" name="password" type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required fullWidth
+                endAdornment={<InputAdornment position="end">
+                  <Button type="button" size="small" aria-pressed={showPassword}
+                    aria-label="Hiện mật khẩu" onClick={() => setShowPassword(value => !value)}>
+                    {showPassword ? 'Ẩn' : 'Hiện'}
+                  </Button>
+                </InputAdornment>} />
+            </div>
+            <label className="login-card__remember">
+              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
+            <Button type="submit" variant="contained" fullWidth disabled={submitting}>{submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}</Button>
+          </form>
+        </section>
       </div>
-      <section className="login-card" aria-labelledby="login-title">
-        <div className="login-card__intro"><h2 id="login-title">Đăng nhập</h2><p>Sử dụng tài khoản nội bộ của bạn để tiếp tục.</p></div>
-        <form className="login-card__form" onSubmit={handleSubmit}>
-          <div className="login-card__field">
-            <label htmlFor="username">Tên đăng nhập</label>
-            <input id="username" name="username" type="text" autoComplete="username" autoFocus value={username} onChange={(event) => setUsername(event.target.value)} required />
-          </div>
-          <div className="login-card__field">
-            <label htmlFor="password">Mật khẩu</label>
-            <div className="login-card__password"><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" onClick={() => setShowPassword(value => !value)} aria-pressed={showPassword}>{showPassword ? "Ẩn" : "Hiện"}</button></div>
-          </div>
-          <label className="login-card__remember">
-            <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-            <span>Ghi nhớ đăng nhập</span>
-          </label>
-          <div className="login-card__submit">
-            <button type="submit" className="button button--blue" disabled={submitting}>{submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}</button>
-          </div>
-        </form>
-      </section>
     </div>
   );
 }

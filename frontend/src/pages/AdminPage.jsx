@@ -1,101 +1,54 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useToast } from '../hooks/useToast';
-import CompactNavigation from '../components/CompactNavigation';
-import { getAdminOverview } from '../services/adminService';
-import AdminOverviewSection from '../features/admin/AdminOverviewSection';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import WorkspaceLayout from '../components/WorkspaceLayout';
+import { ROUTES } from '../constants/app';
 import AdminPeopleSection from '../features/admin/AdminPeopleSection';
 import AdminMenuSection from '../features/admin/AdminMenuSection';
-import AdminRegistrationsSection from '../features/admin/AdminRegistrationsSection';
+import AdminMealPrices from '../features/admin/AdminMealPrices';
+import AdminRegistrationsSection, { AdminRegistrationSettings } from '../features/admin/AdminRegistrationsSection';
+import AdminTicketTransactions from '../features/tickets/AdminTicketTransactions';
 import ReportDashboard from '../features/reports/ReportDashboard';
 import '../styles/admin.css';
+import '../styles/meal-overview.css';
 
+function adminLocation(section, month) {
+  const params = new URLSearchParams();
+  if (section !== 'overview') params.set('section', section);
+  if (month) params.set('month', month);
+  return { pathname: ROUTES.ADMIN, search: params.toString() };
+}
 
 const navItems = [
-  ['overview', 'Tổng quan', '▦'],
-  ['people', 'Nhân viên & phòng ban', '♙'],
-  ['menu', 'Thực đơn & giá vé', '▤'],
-  ['registrations', 'Đăng ký & giao dịch', '☷'],
-  ['reports', 'Báo cáo & thống kê', '▥'],
-];
+  ['overview', 'Tổng quan đặt cơm', '▦'],
+  ['employees', 'Nhân viên', '♙'],
+  ['departments', 'Phòng ban', '▤'],
+  ['menu', 'Thực đơn', '▧'],
+  ['prices', 'Giá vé', '₫'],
+  ['purchases', 'Duyệt mua thêm', '＋'],
+  ['transfers', 'Lịch sử trao đổi', '⇄'],
+  ['rules', 'Quy định', '⚙'],
+  ['reports', 'Đối soát chi tiết', '☷'],
+].map(([id, label, icon]) => ({ id, label, icon, to: adminLocation(id) }));
 
 export default function AdminPage() {
-  const { notify } = useToast();
-  const [activeSection, setActiveSection] = useState('overview');
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  const [overview, setOverview] = useState(null);
-  const [overviewRefresh, setOverviewRefresh] = useState(0);
-  const [reportDay, setReportDay] = useState('');
-
-  const [departments, setDepartments] = useState([]);
-  const [ticketTab, setTicketTab] = useState('roster');
-  const [navigationRevision, setNavigationRevision] = useState(0);
-
-  const loadOverview = useCallback(async () => {
-    setLoading(true);
-    try {
-      setOverview(await getAdminOverview());
-    } catch (error) {
-      notify(error.message || 'Không tải được số liệu tổng quan.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [notify]);
-
-  useEffect(() => {
-    if (activeSection === 'overview') loadOverview();
-  }, [activeSection, loadOverview]);
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { id: activeSection, label: title } = navItems.find(item => item.id === params.get('section')) ?? navItems[0];
+  const people = activeSection === 'employees' || activeSection === 'departments';
 
   return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar__brand">
-          <span className="admin-sidebar__mark">VP</span>
-          <span><b>QUẢN TRỊ</b><small>HỆ THỐNG ĐẶT CƠM</small></span>
-        </div>
-        <div className="admin-sidebar__label">MENU QUẢN TRỊ</div>
-        <CompactNavigation label="Menu quản trị" className="admin-navigation" itemsClassName="admin-nav"
-          currentLabel={navItems.find(([id]) => id === activeSection)?.[1]}>
-          {close => navItems.map(([id, label, icon]) => (
-            <button key={id} type="button" aria-current={activeSection === id ? 'page' : undefined}
-              className={`admin-nav__item${activeSection === id ? ' is-active' : ''}`} onClick={() => {
-              setActiveSection(id);
-              setReportDay('');
-              setNavigationRevision(current => current + 1);
-              close();
-            }}>
-              <span aria-hidden="true">{icon}</span>{label}
-            </button>
-          ))}
-        </CompactNavigation>
-        <div className="admin-sidebar__bottom">Dữ liệu từ hệ thống</div>
-      </aside>
-
-      <section className="admin-main">
-        <header className="admin-topbar">
-          <div><span className="admin-topbar__eyebrow">HỆ THỐNG ĐẶT CƠM</span><h1>{navItems.find(([id]) => id === activeSection)?.[1]}</h1></div>
-          <span className="admin-topbar__badge">ADMIN</span>
-        </header>
-
+    <WorkspaceLayout area="admin" items={navItems} activeId={activeSection}>
+      <section className="admin-main" data-section={activeSection}>
+        <header className="admin-topbar"><h1>{title}</h1></header>
         <div className="admin-content">
-          {loading && <div className="admin-loading-note">Đang tải dữ liệu...</div>}
-
-          {activeSection === 'overview' && <AdminOverviewSection overview={overview} loading={loading}
-            refreshKey={overviewRefresh} onRefresh={() => { loadOverview(); setOverviewRefresh(n => n + 1); }}
-            onSelectReportDay={date => { setReportDay(date); setActiveSection('reports'); }} />}
-          <AdminPeopleSection active={activeSection === 'people'} navigationRevision={navigationRevision}
-            departments={departments} setDepartments={setDepartments} loading={loading} setLoading={setLoading}
-            saving={saving} setSaving={setSaving} />
-          <AdminMenuSection active={activeSection === 'menu'} loading={loading} setLoading={setLoading}
-            saving={saving} setSaving={setSaving} />
-          <AdminRegistrationsSection active={activeSection === 'registrations'} ticketTab={ticketTab} setTicketTab={setTicketTab}
-            departments={departments} setDepartments={setDepartments} loading={loading} setLoading={setLoading}
-            saving={saving} setSaving={setSaving} onRegistrationChanged={loadOverview} />
-
-          {activeSection === 'reports' && <ReportDashboard initialDay={reportDay} />}
+          {activeSection === 'overview' && <AdminRegistrationsSection onOpenReport={month => navigate(adminLocation('reports', month))} />}
+          {people && <AdminPeopleSection key={activeSection} section={activeSection} />}
+          {activeSection === 'menu' && <AdminMenuSection />}
+          {activeSection === 'prices' && <AdminMealPrices />}
+          {['purchases', 'transfers'].includes(activeSection) && <AdminTicketTransactions tab={activeSection} />}
+          {activeSection === 'rules' && <AdminRegistrationSettings />}
+          {activeSection === 'reports' && <ReportDashboard initialMonth={params.get('month')} />}
         </div>
       </section>
-    </div>
+    </WorkspaceLayout>
   );
 }

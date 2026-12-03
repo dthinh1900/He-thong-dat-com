@@ -6,7 +6,7 @@ import { isFriday, todayKey } from '../utils/mealDates';
 const WEEKDAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, dayMap, now, saving,
-  onToggleDate, onViewCancelled, onPrevMonth, onNextMonth }) {
+  onToggleDate, onPrevMonth, onNextMonth }) {
   const { year, monthIndex } = parseMonthKey(monthKey);
   const displayedMonth = monthIndex + 1;
   const today = todayKey(now);
@@ -25,10 +25,9 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
   const hasOtherTickets = (focusedInfo?.ticketCount ?? 0) > (focusedInfo?.selected ? 1 : 0);
   const focusedIsSelected = selectedSet.has(displayedDate) || hasOtherTickets;
 
-  function handleDateClick(date, cancelled) {
+  function handleDateClick(date) {
     setFocusedDate(date);
-    if (cancelled) onViewCancelled(date);
-    else onToggleDate(date);
+    onToggleDate(date);
   }
 
   return (
@@ -75,7 +74,6 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
               else normalCount += 1;
             }
             const draftTicketCount = normalCount + specialCount;
-            const cancelled = Boolean(info?.cancelledTickets?.length);
             const hasDraftOwnedTickets = draftTicketCount > 0;
             const active = hasDraftOwnedTickets;
             const friday = isFriday(date);
@@ -84,27 +82,26 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
               ? `${normalCount}-${specialCount}` : String(draftTicketCount);
             const changed = saved !== selected || (selected && selectedTypes[date] !== info?.ticketType);
             const lockReason = info?.editable ? null : (info?.lockReason || 'Đang tải trạng thái ngày.');
-            const locked = !cancelled && Boolean(lockReason);
+            const locked = Boolean(lockReason);
             const status = selected ? (special ? 'đã chọn suất đặc biệt' : 'đã chọn')
               : saved ? (special ? 'đã đăng ký suất đặc biệt' : 'đã đăng ký')
                 : hasDraftOwnedTickets ? `đang sở hữu ${draftTicketCount} vé${friday ? `, ${normalCount} thường và ${specialCount} đặc biệt` : ''}` : 'chưa đăng ký';
             const draft = changed ? (selected ? '. Chọn suất (chưa lưu)' : '. Bỏ chọn (chưa lưu)') : '';
             const classes = ['month-calendar__date',
-              active ? 'month-calendar__date--selected' : cancelled && 'month-calendar__date--cancelled',
+              active && 'month-calendar__date--selected',
               locked && 'month-calendar__date--locked', special && 'month-calendar__date--special',
               changed && 'month-calendar__date--draft', date === today && 'month-calendar__date--today'].filter(Boolean).join(' ');
 
             return <button type="button" key={date} className={classes}
-              aria-current={date === today ? "date" : undefined} aria-pressed={cancelled ? undefined : selected} aria-haspopup={cancelled ? 'dialog' : undefined}
+              aria-current={date === today ? 'date' : undefined} aria-pressed={selected}
               disabled={saving || locked}
               aria-label={'Ngày ' + cell.day + '/' + (monthIndex + 1) + '/' + year + ': ' + status
-                + (cancelled ? '. Có vé Admin đã hủy' : '') + draft
+                + draft
                 + (lockReason ? '. ' + lockReason : '')}
-              title={cancelled ? 'Xem vé đã hủy' : lockReason || 'Chọn / bỏ chọn ngày ăn'}
-              onClick={() => handleDateClick(date, cancelled)}>
+              title={lockReason || 'Chọn / bỏ chọn ngày ăn'}
+              onClick={() => handleDateClick(date)}>
               {cell.day}
               {hasDraftOwnedTickets && <span className="month-calendar__ticket-count" aria-hidden="true">{countLabel}</span>}
-              {cancelled && <span className="month-calendar__cancellation-mark" aria-hidden="true">×</span>}
             </button>;
           })}
         </div>

@@ -9,6 +9,24 @@
   box-shadow: 0 2px 5px #00000050; padding: 16px 27px 16px 28px;
 }
 .registration-panel__intro h2 { font-size: var(--text-heading); font-weight: var(--weight-heading); margin: 0 0 9px 10px; color: var(--navy);}
+.registration-panel__date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.registration-panel__intro .registration-panel__date-row h2 { margin-block: 0; }
+.registration-panel__date-row .preview-outlined { min-height: 36px; }
+.room-roster__date { display: flex; align-items: center; gap: 10px; }
+.room-roster__date input { padding: 7px 9px; border: 1px solid #cfd7e2; border-radius: 6px; }
+.room-roster .registration-lookup-table { min-width: 0; }
+.room-roster .registration-lookup-table :is(th, td) { padding: 9px; }
+.room-roster .registration-lookup-table td:first-child { width: auto; color: var(--navy); overflow-wrap: anywhere; }
+.room-roster .registration-lookup-table td:nth-child(2) { min-width: 90px; }
+.room-roster .registration-lookup-table :is(th, td):last-child { width: 64px; text-align: right; }
+.room-roster__booked { color: #1e6547; font-weight: 650; }
 .registration-panel__intro p { margin: 0 0 16px 10px; color: red; font-size: 14px; font-style: italic; }
 .registration-legend { margin-left: 10px; margin-bottom: 29px; display: flex; flex-direction: column; gap: 7px; }
 .registration-legend__item { display: flex; align-items: center; gap: 9px; font-size: var(--text-small); }

@@ -11,17 +11,17 @@ const aliases = {
   password: ['mật khẩu', 'mat khau', 'password'],
 };
 const normalized = value => String(value ?? '').trim().toLowerCase();
-const requiredFields = ['code', 'name', 'username', 'departmentName'];
+const requiredFields = ['name', 'username', 'departmentName'];
 const fieldLengths = { code: 50, name: 160, username: 80, email: 160, phone: 30 };
 
 export async function exportEmployeeTemplate(departmentName) {
   const excel = await loadExcel();
   const workbook = new excel.Workbook();
   const sheet = workbook.addWorksheet('Nhan vien');
-  sheet.addRow(['Mã nhân viên', 'Họ tên', 'Tài khoản', 'Phòng ban', 'Email', 'Số điện thoại', 'Vai trò', 'Mật khẩu']);
-  sheet.addRow(['NV-MAU', 'Nguyễn Văn Mẫu', 'nv-mau', departmentName ?? '', '', '', 'USER', '']);
+  sheet.addRow(['Họ tên', 'Tài khoản', 'Phòng ban', 'Số điện thoại', 'Vai trò', 'Mật khẩu']);
+  sheet.addRow(['Nguyễn Văn Mẫu', 'nv-mau', departmentName ?? '', '', 'USER', '']);
   sheet.getRow(1).font = { bold: true };
-  sheet.columns = [20, 30, 20, 30, 30, 20, 15, 22].map(width => ({ width }));
+  sheet.columns = [30, 20, 30, 20, 15, 22].map(width => ({ width }));
   sheet.views = [{ state: 'frozen', ySplit: 1 }];
   await downloadWorkbook(workbook, 'mau-import-nhan-vien.xlsx');
 }
@@ -40,7 +40,7 @@ export async function parseEmployeeFile(file, { departments, employees }) {
     if (field && !columns[field]) columns[field] = index;
   });
   if (requiredFields.some(field => !columns[field]) || !columns.password) {
-    throw new Error('Excel thiếu cột Mã nhân viên, Họ tên, Tài khoản, Phòng ban hoặc Mật khẩu.');
+    throw new Error('Excel thiếu cột Họ tên, Tài khoản, Phòng ban hoặc Mật khẩu.');
   }
   const codeSet = new Set(employees.map(employee => normalized(employee.code)));
   const userSet = new Set(employees.map(employee => normalized(employee.username)));
@@ -57,7 +57,7 @@ export async function parseEmployeeFile(file, { departments, employees }) {
     const errors = [];
     if (requiredFields.some(field => !cells[field]?.trim())) errors.push('Thiếu thông tin bắt buộc');
     if (!department?.active) errors.push('Phòng ban chưa hoạt động hoặc không tìm thấy');
-    if (codeSet.has(normalized(employee.code))) errors.push('Trùng mã nhân viên');
+    if (employee.code && codeSet.has(normalized(employee.code))) errors.push('Trùng mã nhân viên');
     if (userSet.has(normalized(employee.username))) errors.push('Trùng tài khoản');
     if (!['USER', 'ADMIN'].includes(role)) errors.push('Vai trò không hợp lệ');
     if (password.length < 8 || !password.trim() || new TextEncoder().encode(password).length > 72) {

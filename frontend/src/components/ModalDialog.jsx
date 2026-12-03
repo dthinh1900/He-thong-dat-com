@@ -1,25 +1,19 @@
-import { useEffect, useId, useRef } from 'react';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import { useId } from 'react';
 
 export default function ModalDialog({ title, onClose, busy = false, children }) {
-  const dialog = useRef(null);
   const heading = useId();
-  useEffect(() => {
-    if (dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, []);
-
-  function close() {
-    dialog.current?.close();
-    onClose();
-  }
 
   return (
-    <dialog ref={dialog} className="app-dialog" aria-labelledby={heading}
-      onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
+    <Dialog open maxWidth={false} aria-labelledby={heading} disableEscapeKeyDown={busy}
+      onClose={(_, reason) => { if (reason === 'escapeKeyDown') onClose(); }}
+      slotProps={{ paper: { className: 'app-dialog' }, backdrop: { className: 'app-dialog-backdrop' } }}>
       <header className="app-dialog__header">
         <h2 id={heading}>{title}</h2>
-        <button type="button" aria-label="Đóng" onClick={close} disabled={busy}>×</button>
+        <IconButton aria-label="Đóng" onClick={onClose} disabled={busy}>×</IconButton>
       </header>
-      <div className="app-dialog__body">{children(close)}</div>
-    </dialog>
+      <div className="app-dialog__body">{children(onClose)}</div>
+    </Dialog>
   );
 }

@@ -59,6 +59,7 @@ class TicketOperationsServiceTest {
 
     @Test
     void approvalUsesEffectiveRateAndKeepsTheQuotedTotal() {
+        var mealDate = date.plusDays(1);
         var request = new TicketPurchase();
         var requester = user(1L);
         var admin = user(2L);
@@ -68,7 +69,7 @@ class TicketOperationsServiceTest {
         effectivePrice.setPrice(new BigDecimal("50000"));
         request.setId(4L);
         request.setRequester(requester);
-        request.setMealDate(date);
+        request.setMealDate(mealDate);
         request.setTicketType(TicketType.NORMAL);
         request.setQuantity(2);
         request.setQuotedPrice(quotedPrice);
@@ -76,7 +77,7 @@ class TicketOperationsServiceTest {
         request.setStatus(PurchaseStatus.PENDING);
         when(purchases.findForUpdate(4L)).thenReturn(Optional.of(request));
         when(users.getReferenceById(2L)).thenReturn(admin);
-        when(prices.findApplicablePrice(TicketType.NORMAL, date)).thenReturn(Optional.of(effectivePrice));
+        when(prices.findApplicablePrice(TicketType.NORMAL, mealDate)).thenReturn(Optional.of(effectivePrice));
         service.decidePurchase(2L, 4L, PurchaseStatus.APPROVED);
         assertThat(request.getStatus()).isEqualTo(PurchaseStatus.APPROVED);
         assertThat(request.getQuotedPrice()).isSameAs(quotedPrice);
@@ -87,6 +88,52 @@ class TicketOperationsServiceTest {
         assertThatThrownBy(() -> service.decidePurchase(2L, 4L, PurchaseStatus.APPROVED))
             .isInstanceOf(BusinessException.class);
         verifyNoMoreInteractions(tickets);
+    }
+
+    @Test
+    void pendingPurchaseExpiresAtMidnightInVietnamAndOnlyWritesOneAudit() {
+        var midnight = LocalDateTime.of(2027, 1, 4, 0, 0);
+        var instant = midnight.atZone(clock.getZone()).toInstant();
+        var beforeMidnight = new TicketOperationsService(purchases, offers, transactions, tickets, prices, users, audit,
+            Clock.fixed(instant.minusSeconds(1), clock.getZone()));
+        var atMidnight = new TicketOperationsService(purchases, offers, transactions, tickets, prices, users, audit,
+            Clock.fixed(instant, clock.getZone()));
+        var request = new TicketPurchase();
+        request.setPurchaseCode("MT-TEST");
+        request.setMealDate(date);
+        request.setStatus(PurchaseStatus.PENDING);
+        when(purchases.findDueForUpdate(null, date.minusDays(1), PurchaseStatus.PENDING)).thenReturn(List.of());
+        when(purchases.findDueForUpdate(null, date, PurchaseStatus.PENDING))
+            .thenReturn(List.of(request))
+            .thenReturn(List.of());
+
+        assertThat(beforeMidnight.expireOverduePurchases()).isZero();
+        assertThat(request.getStatus()).isEqualTo(PurchaseStatus.PENDING);
+        assertThat(atMidnight.expireOverduePurchases()).isEqualTo(1);
+        assertThat(request.getStatus()).isEqualTo(PurchaseStatus.REJECTED);
+        assertThat(request.getReviewedAt()).isEqualTo(midnight);
+        assertThat(atMidnight.expireOverduePurchases()).isZero();
+        verify(audit).save(argThat(event -> event.getActor() == null && event.getAction() == AuditAction.REJECT_PURCHASE
+            && event.getDescription().contains("MT-TEST") && event.getCreatedAt().equals(midnight)));
+        verifyNoInteractions(tickets);
+    }
+
+    @Test
+    void blocksPurchasingForTodayAndApprovingAnOverduePendingPurchaseBeforeTheJobRuns() {
+        var request = new TicketPurchase();
+        request.setStatus(PurchaseStatus.PENDING);
+        request.setMealDate(date);
+        request.setRequester(user(1L));
+        when(purchases.findForUpdate(4L)).thenReturn(Optional.of(request));
+
+        assertThatThrownBy(() -> service.quotePurchase(date, TicketType.NORMAL))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("sau hôm nay");
+        assertThatThrownBy(() -> service.requestPurchase(1L,
+            new PurchaseInput(date, TicketType.NORMAL, 1, "Test", new BigDecimal("25000"))))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("sau hôm nay");
+        assertThatThrownBy(() -> service.decidePurchase(2L, 4L, PurchaseStatus.APPROVED))
+            .isInstanceOf(BusinessException.class).hasMessageContaining("hết hạn");
+        verifyNoInteractions(tickets, audit);
     }
 
     private User user(long id) {

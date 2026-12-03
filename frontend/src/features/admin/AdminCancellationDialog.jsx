@@ -1,3 +1,4 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import { useId } from 'react';
 import ModalDialog from '../../components/ModalDialog';
 
@@ -14,9 +15,9 @@ export default function AdminCancellationDialog({ date, employeeName, busy, onCl
         <label htmlFor={reasonInput}>Lý do hủy (không bắt buộc)</label>
         <textarea id={reasonInput} name="reason" rows={3} maxLength={500} disabled={busy} />
         <div className="app-dialog__actions">
-          <button type="submit" className="admin-button admin-button--danger" disabled={busy}>
+          <ButtonBase type="submit" className="admin-button admin-button--danger" disabled={busy}>
             {busy ? 'Đang hủy…' : 'Xác nhận hủy vé'}
-          </button>
+          </ButtonBase>
         </div>
       </form>}
     </ModalDialog>

@@ -2,6 +2,8 @@
 **/target/
 *.class
 *.log
+/logs/
+/backend/logs/
 
 # Node & Vite
 **/node_modules/

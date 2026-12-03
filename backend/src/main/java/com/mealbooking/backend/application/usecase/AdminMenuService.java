@@ -10,6 +10,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
+import java.util.List;
 
 public class AdminMenuService implements WeeklyMenus {
     private final MenuImages images;
@@ -29,6 +30,11 @@ public class AdminMenuService implements WeeklyMenus {
     @Override
     public MenuRow get(LocalDate date) {
         return images.find(week(date)).orElseThrow(() -> BusinessException.notFound("Chưa có thực đơn tuần này."));
+    }
+
+    @Override
+    public List<MenuRow> history() {
+        return images.history();
     }
 
     @Override

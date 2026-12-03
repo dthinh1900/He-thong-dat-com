@@ -1,3 +1,5 @@
+import ButtonBase from '@mui/material/ButtonBase';
+import Table from '@mui/material/Table';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../../hooks/useToast';
 import { todayKey, displayDate, displayMoney } from '../../utils/mealDates';
@@ -22,10 +24,10 @@ function KPI({ title, value, helper, tone = '' }) {
   return <article className={`rv4-kpi ${tone}`}><span>{title}</span><strong>{value}</strong><small>{helper}</small></article>;
 }
 
-export default function ReportDashboard({ initialDay }) {
+export default function ReportDashboard({ initialDay, initialMonth }) {
   const { notify } = useToast();
   const [mode, setMode] = useState(initialDay ? 'day' : 'month');
-  const [month, setMonth] = useState(() => todayKey().slice(0, 7));
+  const [month, setMonth] = useState(() => /^\d{4}-(0[1-9]|1[0-2])$/.test(initialMonth ?? '') ? initialMonth : todayKey().slice(0, 7));
   const [day, setDay] = useState(() => initialDay || todayKey());
   const [from, setFrom] = useState(() => `${todayKey().slice(0, 7)}-01`);
   const [to, setTo] = useState(todayKey);
@@ -119,7 +121,7 @@ export default function ReportDashboard({ initialDay }) {
   }
   return <div className="rv4-root">
     <section className="rv4-toolbar" aria-label="Bộ lọc báo cáo">
-      <div className="rv4-heading"><div><h2>Báo cáo & thống kê</h2><p>Toàn cảnh suất ăn, theo dõi phòng ban và mở chi tiết từng nhân viên.</p></div>
+      <div className="rv4-heading"><h2>Bộ lọc và xuất báo cáo</h2>
         <span className="rv4-period">{primaryPeriodLabel}</span></div>
       <div className="rv4-filters">
         <label>Thời gian<select value={mode} onChange={e => setMode(e.target.value)}><option value="month">Theo tháng</option><option value="day">Theo ngày</option><option value="range">Khoảng ngày</option></select></label>
@@ -130,10 +132,10 @@ export default function ReportDashboard({ initialDay }) {
         <label className="rv4-search">Tìm nhân viên<input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tên hoặc mã NV" /></label>
       </div>
       {!valid && <p className="form-message form-message--error" role="alert">Khoảng ngày không hợp lệ hoặc vượt 366 ngày. Hãy chọn lại.</p>}
-      <div className="rv4-toolbar-actions"><span>Chỉ tính vé hợp lệ của người đang sở hữu.</span><div><button className="admin-button admin-button--light" disabled={!filteredTickets.length || busy} onClick={downloadCurrent}>Xuất chi tiết đang lọc</button><button className="admin-button admin-button--primary" disabled={!current?.data || busy} onClick={downloadAll}>Xuất tổng hợp cả kỳ</button></div></div>
+      <div className="rv4-toolbar-actions"><span>Chỉ tính vé hợp lệ của người đang sở hữu.</span><div><ButtonBase className="admin-button admin-button--light" disabled={!filteredTickets.length || busy} onClick={downloadCurrent}>Xuất chi tiết đang lọc</ButtonBase><ButtonBase className="admin-button admin-button--primary" disabled={!current?.data || busy} onClick={downloadAll}>Xuất tổng hợp cả kỳ</ButtonBase></div></div>
       {valid && !current && <p role="status">Đang tải báo cáo...</p>}
       {current?.error && <div role="alert"><p className="form-message form-message--error">{current.error}</p>
-        <button type="button" className="admin-button admin-button--light" onClick={() => setRetry(n => n + 1)}>Thử lại</button>
+        <ButtonBase type="button" className="admin-button admin-button--light" onClick={() => setRetry(n => n + 1)}>Thử lại</ButtonBase>
       </div>}
     </section>
 
@@ -144,24 +146,27 @@ export default function ReportDashboard({ initialDay }) {
       <KPI title="Vé mua thêm" value={totals.purchased.toLocaleString('vi-VN')} helper={`${totals.received} vé đang sở hữu có nhận chuyển nhượng`} />
     </div>
 
+    <section className="rv4-card rv4-detail" ref={detailRef} aria-label="Báo cáo chi tiết">
+      <header className="rv4-card-heading rv4-detail-heading"><div><h3>Chi tiết nhân viên</h3><p>{selectedDay ? `Riêng ngày ${displayDate(selectedDay)}` : `Trong kỳ ${primaryPeriodLabel}`} · {detailRows.length} nhân viên · {totalDetail.total} vé · {displayMoney(totalDetail.amount)}</p></div><div className="rv4-detail-tools">{selectedDay && <ButtonBase className="rv4-clear" onClick={() => setSelectedDay('')}>Bỏ chọn ngày</ButtonBase>}<ButtonBase className="admin-button admin-button--light" disabled={!filteredTickets.length || busy} onClick={downloadCurrent}>Xuất bảng chi tiết</ButtonBase></div></header>
+      <div className="rv4-table-viewport"><Table className="rv4-table"><thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Suất thường</th><th>Suất đặc biệt</th><th>Mua thêm</th><th>Tổng vé</th><th>Tổng tiền</th><th>Chi tiết</th></tr></thead><tbody>
+        {visiblePeople.map(row => <tr key={row.person.id}><td><strong>{row.person.name}</strong><small>{row.person.code}</small></td><td>{departmentNames.get(String(row.person.departmentId)) || '—'}</td><td>{row.normal}</td><td>{row.special}</td><td>{row.purchased}</td><td><strong>{row.tickets}</strong></td><td><strong>{displayMoney(row.amount)}</strong></td><td><ButtonBase className="rv4-link" onClick={() => setEmployeeId(String(row.person.id))}>Xem vé</ButtonBase></td></tr>)}
+        {!visiblePeople.length && <tr><td colSpan={8} className="rv4-empty">Không có nhân viên phù hợp với bộ lọc.</td></tr>}
+      </tbody></Table></div>
+      <footer className="rv4-pagination"><span>Trang {Math.min(page, totalPages)}/{totalPages} · {detailRows.length} nhân viên</span><div><button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>‹ Trước</button><button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>Sau ›</button></div></footer>
+    </section>
+
+    <details className="rv4-breakdown">
+      <summary>Biểu đồ theo ngày và phân bổ phòng ban</summary>
     <div className="rv4-visuals">
-      <section className="rv4-card"><header className="rv4-card-heading"><div><h3>Suất ăn theo ngày</h3><p>Thứ Hai đến thứ Sáu · Chạm vào cột để lọc chi tiết</p></div>{selectedDay && <button className="rv4-clear" onClick={() => setSelectedDay('')}>Bỏ lọc ngày ×</button>}</header>
+      <section className="rv4-card"><header className="rv4-card-heading"><div><h3>Suất ăn theo ngày</h3><p>Thứ Hai đến thứ Sáu · Chạm vào cột để lọc chi tiết</p></div>{selectedDay && <ButtonBase className="rv4-clear" onClick={() => setSelectedDay('')}>Bỏ lọc ngày ×</ButtonBase>}</header>
         <AutoScrollChart days={days} onSelectDay={focusDay} selectedDate={selectedDay} label="Biểu đồ suất ăn theo ngày, nhấn vào cột để xem chi tiết" />
       </section>
-      <section className="rv4-card"><header className="rv4-card-heading"><div><h3>Phân bổ phòng ban</h3><p>Nhấn phòng để xem nhân viên và chi phí tương ứng</p></div>{department !== 'all' && <button className="rv4-clear" onClick={() => setDepartment('all')}>Tất cả ×</button>}</header>
+      <section className="rv4-card"><header className="rv4-card-heading"><div><h3>Phân bổ phòng ban</h3><p>Nhấn phòng để xem nhân viên và chi phí tương ứng</p></div>{department !== 'all' && <ButtonBase className="rv4-clear" onClick={() => setDepartment('all')}>Tất cả ×</ButtonBase>}</header>
         <div className="rv4-departments">{departments.length ? departments.map(d => <button type="button" key={d.id} className="rv4-department" onClick={() => focusDepartment(d.id)}><div><strong>{d.name}</strong><span>{d.tickets} vé · {displayMoney(d.amount)}</span></div><div className="rv4-track"><span style={{ width: `${Math.max(2, 100 * d.tickets / Math.max(1, totals.total))}%` }} /></div><small>{d.people} nhân viên · {d.special} suất đặc biệt</small></button>) : <p className="rv4-empty">Không có vé phù hợp với bộ lọc.</p>}</div>
         <p className="rv4-transfer-note">{activity} vé được nhận qua giao dịch chuyển nhượng hoàn tất trong kỳ (thống kê giao dịch, không cộng thêm vào tổng vé).</p>
       </section>
     </div>
-
-    <section className="rv4-card rv4-detail" ref={detailRef} aria-label="Báo cáo chi tiết">
-      <header className="rv4-card-heading rv4-detail-heading"><div><h3>Chi tiết nhân viên</h3><p>{selectedDay ? `Riêng ngày ${displayDate(selectedDay)}` : `Trong kỳ ${primaryPeriodLabel}`} · {detailRows.length} nhân viên · {totalDetail.total} vé · {displayMoney(totalDetail.amount)}</p></div><div className="rv4-detail-tools">{selectedDay && <button className="rv4-clear" onClick={() => setSelectedDay('')}>Bỏ chọn ngày</button>}<button className="admin-button admin-button--light" disabled={!filteredTickets.length || busy} onClick={downloadCurrent}>Xuất bảng chi tiết</button></div></header>
-      <div className="rv4-table-viewport"><table className="rv4-table"><thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Suất thường</th><th>Suất đặc biệt</th><th>Mua thêm</th><th>Tổng vé</th><th>Tổng tiền</th><th>Chi tiết</th></tr></thead><tbody>
-        {visiblePeople.map(row => <tr key={row.person.id}><td><strong>{row.person.name}</strong><small>{row.person.code}</small></td><td>{departmentNames.get(String(row.person.departmentId)) || '—'}</td><td>{row.normal}</td><td>{row.special}</td><td>{row.purchased}</td><td><strong>{row.tickets}</strong></td><td><strong>{displayMoney(row.amount)}</strong></td><td><button className="rv4-link" onClick={() => setEmployeeId(String(row.person.id))}>Xem vé</button></td></tr>)}
-        {!visiblePeople.length && <tr><td colSpan={8} className="rv4-empty">Không có nhân viên phù hợp với bộ lọc.</td></tr>}
-      </tbody></table></div>
-      <footer className="rv4-pagination"><span>Trang {Math.min(page, totalPages)}/{totalPages} · {detailRows.length} nhân viên</span><div><button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>‹ Trước</button><button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>Sau ›</button></div></footer>
-    </section>
+    </details>
 
     {selectedEmployee && <ReportEmployeeDrawer selectedEmployee={selectedEmployee} employeeId={employeeId}
       employeeTickets={employeeTickets} transactions={transactions} departmentNames={departmentNames}

@@ -16,7 +16,7 @@ public final class AdminRequests {
             return new AdminCommands.DepartmentInput(name, description, active);
         }
     }
-    public record EmployeeInput(@NotBlank @Size(max=50) String code,
+    public record EmployeeInput(@Size(max=50) String code,
         @NotBlank @Size(max=160) String name, @NotBlank @Size(max=80) String username,
         @Email @Size(max=160) String email, @Size(max=30) String phone,
         @NotNull @Positive Long departmentId, @NotNull Role role, Boolean active,

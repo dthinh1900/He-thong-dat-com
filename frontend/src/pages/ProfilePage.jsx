@@ -1,3 +1,5 @@
+import ButtonBase from '@mui/material/ButtonBase';
+import Paper from '@mui/material/Paper';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -6,7 +8,6 @@ export default function ProfilePage() {
   const { user, updateProfile } = useAuth();
   const { notify } = useToast();
   const [fullName, setFullName] = useState(user.fullName ?? '');
-  const [email, setEmail] = useState(user.email ?? '');
   const [phone, setPhone] = useState(user.phone ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -14,7 +15,6 @@ export default function ProfilePage() {
 
   useEffect(() => {
     setFullName(user.fullName ?? '');
-    setEmail(user.email ?? '');
     setPhone(user.phone ?? '');
   }, [user]);
 
@@ -33,7 +33,8 @@ export default function ProfilePage() {
     try {
       await updateProfile({
         fullName: fullName.trim(),
-        email: email.trim() || null,
+        // The profile API clears the stored email when the field is omitted.
+        email: user.email ?? null,
         phone: phone.trim() || null,
         newPassword: password || null,
       });
@@ -49,13 +50,9 @@ export default function ProfilePage() {
 
   return (
     <div className="profile-page">
-      <section className="profile-panel" id="profile-information" aria-labelledby="profile-title">
+      <Paper component="section" elevation={0} className="profile-panel" id="profile-information" aria-labelledby="profile-title">
         <h1 id="profile-title" className="panel-heading">Thông tin cá nhân</h1>
         <form className="profile-form" onSubmit={handleSubmit}>
-          <div className="profile-form__field">
-            <label htmlFor="employee-code">Mã nhân viên</label>
-            <input id="employee-code" value={user.employeeCode ?? ''} readOnly />
-          </div>
           <div className="profile-form__field">
             <label htmlFor="username">Tên đăng nhập</label>
             <input id="username" value={user.username ?? ''} readOnly />
@@ -63,10 +60,6 @@ export default function ProfilePage() {
           <div className="profile-form__field">
             <label htmlFor="full-name">Họ và tên</label>
             <input id="full-name" value={fullName} onChange={(event) => setFullName(event.target.value)} required maxLength={160} />
-          </div>
-          <div className="profile-form__field">
-            <label htmlFor="email">Email</label>
-            <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={160} />
           </div>
           <div className="profile-form__field">
             <label htmlFor="phone">Số điện thoại</label>
@@ -77,14 +70,6 @@ export default function ProfilePage() {
             <input id="department" value={user.departmentName ?? ''} readOnly />
           </div>
           <div className="profile-form__field">
-            <label htmlFor="role">Vai trò</label>
-            <input id="role" value={user.role ?? ''} readOnly />
-          </div>
-          <div className="profile-form__field">
-            <label htmlFor="account-status">Trạng thái tài khoản</label>
-            <input id="account-status" value={user.active ? 'Đang hoạt động' : 'Ngừng hoạt động'} readOnly />
-          </div>
-          <div className="profile-form__field">
             <label htmlFor="new-password">Mật khẩu mới</label>
             <input id="new-password" type="password" autoComplete="new-password" placeholder="Để trống nếu không đổi" value={password} onChange={(event) => setPassword(event.target.value)} />
           </div>
@@ -92,9 +77,9 @@ export default function ProfilePage() {
             <label htmlFor="confirm-password">Nhập lại mật khẩu</label>
             <input id="confirm-password" type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu mới" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
           </div>
-          <button type="submit" className="button button--blue" disabled={submitting}>{submitting ? 'Đang lưu...' : 'Lưu'}</button>
+          <ButtonBase type="submit" className="button button--blue" disabled={submitting}>{submitting ? 'Đang lưu...' : 'Lưu'}</ButtonBase>
         </form>
-      </section>
+      </Paper>
     </div>
   );
 }

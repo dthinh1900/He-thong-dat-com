@@ -2,6 +2,8 @@ package com.mealbooking.backend.controller;
 
 import com.mealbooking.backend.dto.response.AdminReportDetail;
 import com.mealbooking.backend.application.port.in.MealReports;
+import com.mealbooking.backend.application.port.in.TicketQueries;
+import com.mealbooking.backend.dto.response.TicketResponses.Roster;
 import com.mealbooking.backend.adapter.export.ReportWorkbook;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -19,9 +21,17 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminReportingController {
     private final MealReports reports;
+    private final TicketQueries tickets;
 
-    public AdminReportingController(MealReports reports) {
+    public AdminReportingController(MealReports reports, TicketQueries tickets) {
         this.reports = reports;
+        this.tickets = tickets;
+    }
+
+    @GetMapping("/roster")
+    public Roster roster(@RequestParam LocalDate from, @RequestParam LocalDate to,
+                         @RequestParam(required = false) Long departmentId) {
+        return tickets.adminRoster(from, to, departmentId);
     }
 
     @GetMapping("/detail")

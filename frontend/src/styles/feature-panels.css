@@ -60,17 +60,24 @@
 .registration-legend__hint {margin:3px 0 0 39px;color: var(--text-muted);font-size: var(--text-caption);line-height:1.4}
 .registration-panel__intro p{line-height:1.5}
 /* Locked day looks exactly like an ordinary unselected day; blocked by HTML disabled. */
-.month-calendar__days button.month-calendar__date--locked:not(.month-calendar__date--selected){opacity:1!important;background:transparent!important;border-style:solid!important;border-color:#252525!important;color:inherit!important;box-shadow:none!important}
-.month-calendar__days button.month-calendar__date--locked.month-calendar__date--selected{opacity:1!important}
-.month-calendar__days button.month-calendar__date--locked{cursor:default}
+.registration-panel .month-calendar__days button.month-calendar__date--locked:not(.month-calendar__date--selected) {
+  opacity: 1 !important;
+  background: #f3e8cb !important;
+  border: 1px dashed #9b7e56 !important;
+  color: #665840 !important;
+  box-shadow: none !important;
+}
+.registration-panel .month-calendar__days button.month-calendar__date--locked.month-calendar__date--selected {
+  opacity: .66 !important;
+  border-style: dashed;
+}
+.registration-panel .month-calendar__days button.month-calendar__date--locked { cursor: not-allowed; }
 .month-calendar__days button.month-calendar__date--locked:focus-visible{outline:2px solid #0b63b1;outline-offset:2px}
 .month-calendar__date:disabled{pointer-events:none}
 
 /* Wide admin canvas: native page scroll, no nested vertical scrollbar. */
-.admin-shell{width:100%!important;max-width:none!important;height:auto!important;min-height:calc(100dvh - 64px)!important;overflow:visible!important}
 .admin-main{height:auto!important;min-height:0!important;overflow:visible!important}
-.admin-content{height:auto!important;max-width:none!important;overflow:visible!important;padding:25px clamp(16px,3vw,44px) 52px}
-.admin-sidebar{height:auto!important;min-height:calc(100dvh - 64px);overflow:visible!important;align-self:stretch}
+.admin-content{height:auto!important;overflow:visible!important}
 .preview-overview-chart,.preview-report-toolbar,.preview-report-card{background:#fff;border:1px solid #e4eaf0;border-radius:13px;padding:20px;min-width:0;box-shadow:0 3px 18px #123a5a0c}
 .preview-overview-chart{margin-top:20px}.preview-chart-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .preview-chart-heading h2,.preview-chart-heading h3{margin:0;color:#183d5d;font-size:17px}.preview-chart-heading h3{font-size:15px}.preview-chart-heading p{font-size:11px;color:#8996a7;margin:5px 0 0}
@@ -121,8 +128,7 @@
   .registration-side-column{width:min(476px,100%)}.registration-side-column .registration-summary{padding-top:0}
   .registration-friday-note{margin-inline:auto}.friday-special-panel__buttons{grid-template-columns:1fr 1fr}
 }
-@media(max-width:650px){
-  .admin-shell{display:block}.admin-sidebar{min-height:0!important;position:sticky;top:64px;z-index:15}.admin-content{padding:17px 12px 38px}
+@media(max-width:650px){.admin-content{padding:17px 12px 38px}
   .admin-report-toolbar-bottom,.preview-report-toolbar-bottom{align-items:stretch}.preview-report-card,.preview-report-toolbar,.preview-overview-chart{padding:14px}
   .preview-chart-bars{min-height:192px}.preview-chart-track{height:140px}
   .preview-subnav button{padding:10px 12px}.preview-menu-price-layout{gap:13px}
@@ -221,22 +227,6 @@
 
 /* Admin layout override: keep the left navigation pinned while only the right pane scrolls. */
 @media (min-width: 761px) {
-  .admin-shell {
-    display: grid !important;
-    grid-template-columns: 252px minmax(0, 1fr) !important;
-    height: calc(100dvh - 64px) !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-  }
-  .admin-sidebar {
-    position: fixed !important;
-    inset: 64px auto 0 0 !important;
-    width: 252px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    align-self: auto !important;
-  }
   .admin-main {
     grid-column: 2 !important;
     height: calc(100dvh - 64px) !important;

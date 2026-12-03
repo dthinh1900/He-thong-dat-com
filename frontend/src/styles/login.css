@@ -1,127 +1,191 @@
+.login-shell {
+  --login-photo: url('../assets/login-lunch.jpg');
+  min-height: calc(100dvh - 64px);
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 48px) 16px;
+  background:
+    linear-gradient(90deg, #0b24341f, #0c294359 56%, #0a1c30a6),
+    var(--login-photo) center 53% / cover no-repeat #102b45;
+}
+
 .login-page {
-  max-width: 462px;
-  margin: 23px auto 0;
-  padding: 0 0 36px;
+  --login-panel-padding: clamp(22px, 4vw, 44px);
+  --login-heading-height: 50px;
+  --login-heading-size: clamp(21px, 2.5vw, 30px);
+  width: min(100%, 960px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid #c9dfef66;
+  border-radius: 22px;
+  box-shadow: 0 22px 68px #06172470;
+}
+
+.login-page__identity,
+.login-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  justify-items: center;
+  gap: 24px;
+  padding: var(--login-panel-padding);
 }
 
 .login-page__identity {
-  min-height: 135px;
+  background: linear-gradient(180deg, #0b243cf0, #0b243cbd 28%, #0b243c38 55%, #0b243ce8 100%);
+  color: #fff;
+}
+
+.login-card { background: #fff; }
+
+.login-page__intro,
+.login-card__intro {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.login-page__brand {
+  min-height: var(--login-heading-height);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  padding-top: 2px;
-  background-image: radial-gradient(#e7e7e7 0.55px, transparent 0.55px);
-  background-position: center;
-  background-size: 14px 14px;
+  justify-content: center;
+  gap: 10px;
 }
 
-.meal-symbol {
-  display: block;
-  margin-top: 0;
+.login-page__brand .meal-symbol {
+  flex: none;
+  width: clamp(38px, 5vw, 54px);
+  height: auto;
 }
 
-.login-page__identity h1 {
-  color: var(--navy);
-  font-weight: var(--weight-heading);
-  font-size: var(--text-title);
+.login-page__brand h1,
+.login-card__intro h2 {
   margin: 0;
+  font-size: var(--login-heading-size);
+  font-weight: 700;
   line-height: 1.25;
 }
 
-.login-card {
-  background: var(--cream);
-  border: 1px solid #e3e3e3;
-  border-radius: var(--radius-panel);
-  overflow: hidden;
+.login-card__intro h2 {
+  display: grid;
+  place-items: center;
+  min-height: var(--login-heading-height);
+  color: var(--navy);
 }
 
-.login-card .panel-heading {
-  padding-left: 18px;
+.login-page__intro p,
+.login-card__intro p {
+  max-width: 42ch;
+  min-height: 2lh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  text-wrap: balance;
 }
 
+.login-page__intro p { color: #e0ecf7; }
+
+.login-page__benefits,
 .login-card__form {
-  padding: 16px 22px 18px;
+  display: grid;
+  width: min(100%, 340px);
 }
+
+.login-page__benefits {
+  align-self: end;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid #ffffff42;
+  list-style: none;
+}
+
+.login-page__benefits li {
+  display: grid;
+  grid-template-rows: 22px 1fr;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: var(--text-small);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.login-page__benefits li span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffb91f26;
+  color: #ffd66d;
+}
+
+.login-card__form { gap: 16px; }
 
 .login-card__field {
   display: grid;
-  grid-template-columns: 133px 1fr;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .login-card__field label {
-  text-align: right;
+  color: #324b63;
   font-size: var(--text-small);
+  font-weight: 650;
 }
 
-.login-card__field input {
-  max-width: 202px;
-  width: 100%;
-  height: 35px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 7px 10px;
-  background: #fff;
-}
+.login-card__field .MuiOutlinedInput-root { min-height: 46px; }
+.login-card__field .MuiOutlinedInput-input { height: auto; padding: 11px 12px; }
+.login-card__field .MuiOutlinedInput-input:focus-visible { outline: 0; }
+.login-card__field .MuiInputAdornment-root .MuiButton-root { min-width: 42px; }
 
 .login-card__remember {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding-left: 143px;
-  font-size: 14px;
-  margin: 2px 0 17px;
+  justify-self: center;
+  gap: 8px;
+  min-height: 24px;
   cursor: pointer;
 }
 
 .login-card__remember input {
+  width: 16px;
+  height: 16px;
   margin: 0;
-  width: 13px;
-  height: 13px;
+  accent-color: var(--blue);
 }
 
-.login-card__submit {
-  padding-left: 143px;
-}
+.login-card__form > .MuiButton-root { min-height: 46px; }
 
-@media (max-width: 520px) {
+@media (max-width: 650px) {
+  .login-shell {
+    padding: 20px 14px;
+    background: linear-gradient(160deg, #102b45, #244b66);
+  }
   .login-page {
-    margin: 24px 14px 0;
+    --login-panel-padding: clamp(18px, 5vw, 32px);
+    --login-heading-height: 35px;
+    --login-heading-size: clamp(19px, 5.8vw, 25px);
+    max-width: 436px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 18px;
   }
-
-  .login-card__form {
-    padding: 16px;
+  .login-page__brand { gap: 8px; }
+  .login-page__identity {
+    min-height: 164px;
+    grid-template-rows: auto;
+    align-content: center;
+    background:
+      linear-gradient(0deg, #0c2948c7, #0c2948b3),
+      var(--login-photo) left 55% / cover no-repeat #143b60;
   }
-
-  .login-card__field {
-    grid-template-columns: 112px 1fr;
-  }
-
-  .login-card__remember,
-  .login-card__submit {
-    padding-left: 122px;
-  }
-}
-
-@media (max-width: 380px) {
-  .login-card__field {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-
-  .login-card__field label {
-    text-align: left;
-  }
-
-  .login-card__field input {
-    max-width: none;
-  }
-
-  .login-card__remember,
-  .login-card__submit {
-    padding-left: 0;
-  }
+  .login-page__intro p, .login-card__intro p { min-height: 0; }
+  .login-page__benefits { display: none; }
+  .login-card { gap: 18px; }
 }

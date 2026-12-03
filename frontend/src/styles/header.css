@@ -3,16 +3,16 @@
   box-shadow: 0 2px 4px #00000040; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
 }
 .site-header__inner {
-  max-width: 812px; height: 100%; margin: 0 auto;
+  height: 100%;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .site-header__brand { display: inline-flex; align-items: center; flex-shrink: 0; }
 .site-header__brand img { display: block; width: 285px; height: auto; max-width: 100%; }
-.site-header__signin, .account-menu__trigger {
+.account-menu__trigger {
   border: 0; background: none; color: #7d8088;
   font-size: 14px; text-decoration: none; white-space: nowrap;
 }
-.site-header__signin:hover, .account-menu__trigger:hover { color: var(--navy); }
+.account-menu__trigger:hover { color: var(--navy); }
 .account-menu { position: relative; }
 .account-menu__trigger { display: inline-flex; align-items: center; padding: 16px 7px; gap: 6px; }
 .account-menu__chevron { font-size: 12px; transition: transform 150ms ease; }

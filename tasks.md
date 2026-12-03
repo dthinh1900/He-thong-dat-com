@@ -61,3 +61,29 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | PRICE-07 | Admin mở form ngày 01/12 → lưu giá ngày 02/12 → API chỉ nhận ngày 02/12, giữ giá vé hôm nay và mốc sau, cập nhật tổng các vé trong kỳ từ ngày mai. | VERIFIED local |
 | PRICE-08 | Hôm nay là 01/12 → mở form hoặc gửi yêu cầu lưu giá → chặn 01/12 và 02/12, nhận 03/12 và các ngày muộn hơn, cập nhật tổng vé theo đúng kỳ giá đã lưu. | VERIFIED local |
 | PRICE-09 | Hôm nay là 01/12 → mở form hoặc gửi yêu cầu lưu giá → chặn 01/12 trở về trước, nhận 02/12 và các mốc muộn hơn, cập nhật tổng vé theo đúng kỳ giá đã lưu. | VERIFIED local |
+| UI-23 | Xem lịch ở các độ rộng và đổi từ tháng 5 sang 6 hàng → ô ngày tròn gần bằng vòng chú thích, dấu đếm đọc được, nền cao theo lưới và đủ bảy cột khi bố cục đổi. | VERIFIED local |
+| LOG-01–04 | Đối chiếu console và file theo ngày, HTTP qua JWT, kết quả scheduler và lỗi ghi PostgreSQL. | VERIFIED local |
+| MEAL-UI / MEAL-ADMIN | Tra cứu nội bộ phòng, lịch bản nháp, tổng quan Admin ngày/tháng, Excel, tài khoản và thực đơn nhiều tuần. | VERIFIED local với định dạng Excel hiện tại |
+| UI-24 | Lưới thứ và ngày nằm giữa nền lịch, căn chung bảy cột với khoảng cách hàng/cột đều, vừa khung trên điện thoại. | VERIFIED local |
+| UI-25 | Nền vàng và dải tháng ôm theo chiều rộng lưới, dải tháng thấp hơn, hai nút đổi tháng vẫn dùng được và lịch vừa khung điện thoại. | VERIFIED local |
+| UI-26 | Desktop đủ chỗ xếp Suất thứ Sáu, lịch, Tổng kết tháng từ trái sang phải và cùng kích thước. Điện thoại xếp dọc. Nội dung dài ở hai bảng bên cuộn riêng. | VERIFIED local |
+| UI-27 | Thu hẹp vùng nội dung → Tổng kết tháng xuống trước và phủ cả hai cột. Hẹp hơn → lịch, Suất thứ Sáu, Tổng kết tháng xếp dọc và bằng kích thước. | VERIFIED local |
+| UI-28 | Dùng ảnh nền riêng cho khu vực nhân viên. Kiểm tra các màn, ảnh dự phòng và phân biệt với ảnh đăng nhập. | VERIFIED local |
+| UI-29 | Giảm lớp phủ ngoài khung, làm nền khung trắng bán trong suốt và làm mờ ảnh phía sau. Kiểm tra lịch và biểu mẫu trên máy tính và điện thoại. | VERIFIED local |
+| ADMIN-UI-01–04 | Kiểm tra chín mục Quản trị trên desktop và điện thoại, các thao tác chính, bảng đối soát, thanh tìm nhân viên và hộp thoại Import Excel. | VERIFIED local |
+| PURCHASE-EXP-01–02 | Tự từ chối yêu cầu còn chờ từ đầu ngày ăn, chặn gửi/duyệt trong ngày và đối chiếu trạng thái, nhật ký, số vé. | VERIFIED local |
+| ADMIN-UI-05 | Đồng bộ hai nút tại Thực đơn và căn hai đầu thanh đầu trang Quản trị. | VERIFIED local |
+| NAV-01–02 | Dùng chung thanh bên và thanh đầu trang cho hai khu vực SPA, giữ URL và trạng thái điều hướng, mở lại bằng cả dải thu gọn. | VERIFIED local |
+| NAV-03 | Bỏ nhãn khu vực ở cuối hai thanh menu. | VERIFIED local |
+| ADMIN-UI-06 | Căn tiêu đề từng màn Quản trị theo mép trái khung nội dung. | VERIFIED local |
+| ADMIN-UI-07 | Dòng đếm nhân viên và hàng tiêu đề cột nằm liền trong cùng khung, với một đường phân cách. Bảng vẫn cuộn ngang trên điện thoại. | VERIFIED local |
+| ADMIN-EMPLOYEE-STATUS-01–02 | Ngừng hoạt động và kích hoạt lại qua một nút. Lọc trạng thái kết hợp với phòng ban và từ khóa; kiểm tra đăng nhập và đối soát lịch sử vé. | VERIFIED local |
+| ADMIN-EMPLOYEE-LAYOUT-01 | Căn giữa tiêu đề và nhận diện, lưới thông tin hai cột, hai nút bằng kích thước, cuộn lịch sử riêng. | VERIFIED local |
+| LOGIN-UI-01 | Dùng header chung trên trang Đăng nhập và chỉnh phần nhận diện trong khung đăng nhập. | VERIFIED local |
+| LOGIN-UI-02 | Bỏ nhãn nội bộ, đưa tiêu đề lên trên biểu tượng và căn giữa phần giới thiệu đăng nhập. | VERIFIED local |
+| LOGIN-UI-03 | Xếp tên hệ thống và biểu tượng cùng hàng, ngang với tiêu đề Đăng nhập khi hai khung nằm cạnh nhau. | VERIFIED local |
+| LOGIN-UI-04 | Căn giữa khung đăng nhập, hai phần rộng bằng nhau trên máy tính, xếp dọc trên điện thoại. Kiểm tra mật khẩu, lỗi đăng nhập và ghi nhớ phiên. | VERIFIED local |
+| LOGIN-UI-05 | Dùng ảnh nền cơm trưa trên máy tính, cắt ảnh theo khung nhận diện trên điện thoại và kiểm tra nền dự phòng khi ảnh tải lỗi. | VERIFIED local |
+| LOGIN-UI-06 | Dòng giới thiệu tính năng thứ ba ở trang Đăng nhập ghi “Mua thêm vé ăn”. | VERIFIED local |
+| PROFILE-UI-01 | Màn Thông tin cá nhân chỉ hiện sáu ô cần dùng. Lưu họ tên, số điện thoại và đổi mật khẩu qua API; đọc lại email, mã nhân viên, vai trò và trạng thái tài khoản để đối chiếu. | VERIFIED local |
+| UI-MUI-01 | Đăng nhập, nhân viên và quản trị dùng theme Material UI theo nhận diện hiện tại → kiểm tra bố cục trước/sau, điều hướng, bàn phím, lỗi/thử lại và dữ liệu qua API/JWT. | VERIFIED local cho delta. Ca tỷ lệ lịch cũ ở 760 px thất bại giống nhau trên cả hai bản. |

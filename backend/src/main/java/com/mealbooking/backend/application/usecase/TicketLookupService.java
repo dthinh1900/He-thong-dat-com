@@ -9,6 +9,7 @@ import com.mealbooking.backend.domain.enums.*;
 import com.mealbooking.backend.domain.error.BusinessException;
 import java.math.BigDecimal;
 import java.time.*;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 public class TicketLookupService implements TicketQueries {
@@ -26,14 +27,38 @@ public class TicketLookupService implements TicketQueries {
     }
 
     @Override
-    public List<DepartmentChoice> departments() { return directory.departments(); }
+    public List<DepartmentChoice> departments(Long actorId) {
+        return List.of(actorDepartment(actorId));
+    }
 
     @Override
-    public Roster roster(LocalDate date, Long departmentId) {
-        var rows = directory.rosterRows(date, departmentId);
+    public DepartmentRoster ownRoster(Long actorId, LocalDate date, Long requestedDepartment) {
+        var department = actorDepartment(actorId);
+        if (requestedDepartment != null && !department.id().equals(requestedDepartment)) {
+            throw BusinessException.forbidden("Chỉ được tra cứu phòng ban của bạn.");
+        }
+        var members = directory.rosterRows(date, date, department.id(), false).stream()
+            .map(row -> new DepartmentMember(row.userId(), row.name(), row.quantity())).toList();
+        return new DepartmentRoster(date, department.name(), members.stream().filter(row -> row.quantity() > 0).count(),
+            members.stream().mapToLong(DepartmentMember::quantity).sum(), members);
+    }
 
-        return new Roster(date, rows.stream().map(RosterRow::userId).distinct().count(),
-            rows.stream().mapToLong(RosterRow::quantity).sum(), rows);
+    @Override
+    public Roster adminRoster(LocalDate from, LocalDate to, Long departmentId) {
+        if (to.isBefore(from) || from.getYear() < 2000 || to.getYear() > 2200
+                || ChronoUnit.DAYS.between(from, to) >= 31) {
+            throw BusinessException.badRequest("Chọn khoảng ngày hợp lệ từ 1 đến 31 ngày.");
+        }
+        var rows = directory.rosterRows(from, to, departmentId, true);
+        return new Roster(from, to, rows.stream().filter(row -> row.quantity() > 0).count(),
+            rows.stream().mapToLong(RosterRow::quantity).sum(),
+            rows.stream().map(RosterRow::totalAmount).reduce(BigDecimal.ZERO, BigDecimal::add), rows);
+    }
+
+    private DepartmentChoice actorDepartment(Long actorId) {
+        var department = users.findById(actorId)
+            .orElseThrow(() -> BusinessException.notFound("Không tìm thấy nhân viên.")).getDepartment();
+        return new DepartmentChoice(department.getId(), department.getName());
     }
 
     @Override

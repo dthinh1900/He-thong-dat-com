@@ -55,11 +55,6 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 .account-menu__dropdown { border-color: #dfe7ee; border-radius: 12px; background: #fff; box-shadow: 0 14px 36px #173b5b1c; }
 .account-menu__dropdown a:hover, .account-menu__dropdown button:hover { background: #f2f7fb; color: #123b60; }
 .site-header__admin { border-radius: 10px; }
-.user-shell { background: #f3f6fa; color: #20384e; }
-.user-sidebar { background: #143b60; box-shadow: 4px 0 22px #102f5010; }
-.user-nav__item { border-radius: 10px; }
-.user-nav__item > span { color: #c7d9e9; }
-.user-nav__item:hover { background: #ffffff20; }
 .user-content { width: 100%; }
 .registration-page__heading p { max-width: 720px; line-height: 1.6; }
 .registration-panel, .registration-lookup-card { border-color: #dfe7ed; box-shadow: var(--shadow-panel); }
@@ -67,14 +62,7 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 .registration-legend__dot--registered { background: #ffb91f; }
 .registration-legend__dot--special { background: #ef5538; }
 
-/* Login, account and employee service pages */
-.login-page { border-color: #dbe5ed; border-radius: 22px; box-shadow: 0 18px 48px #173b5b14; }
-.login-page__identity { background: linear-gradient(145deg, #143b60, #20567e); color: #fff; }
-.login-page__identity h1 { color: #fff; }
-.login-card { background: #fff; }
-.login-card__intro h2 { color: #123b60; }
-.login-card__field input { border-color: #d5e0e9; border-radius: 9px; }
-.login-card__remember input { accent-color: #145e98; }
+/* Account and employee service pages */
 .profile-page, .preview-page { color: #20384e; }
 .profile-panel, .preview-panel {
   overflow: hidden;
@@ -121,12 +109,6 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 .preview-link, .admin-text-button { color: #145e98; }
 
 /* Admin shell, dashboard cards, tables and dialogs */
-.admin-shell { background: #f3f6fa; }
-.admin-sidebar { background: #143b60; }
-.admin-sidebar__mark { border-radius: 11px; background: #ffb91f; color: #123b60; }
-.admin-nav__item { min-height: 44px; border-radius: 10px; }
-.admin-nav__item:hover { background: #ffffff1c; }
-.admin-nav__item.is-active { background: #ffffff20; box-shadow: inset 3px 0 #ffb91f; }
 .admin-topbar { border-bottom: 1px solid #e3eaf0; background: #fff; }
 .admin-topbar__eyebrow { color: #a36d08; }
 .admin-topbar h1 { color: #123b60; }
@@ -164,6 +146,16 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 .admin-modal, .admin-employee-modal, .preview-modal { border: 1px solid #dfe7ed; }
 .admin-modal__heading { padding-bottom: 13px; border-bottom: 1px solid #e4ebf1; }
 .preview-modal__header { border-bottom: 1px solid #e4ebf1; background: #fff; color: #123b60; }
+.weekly-menu-dialog.MuiDialog-root { z-index: 300; }
+.preview-modal.MuiDialog-paper {
+  --menu-dialog-gutter: 15px;
+  display: block;
+  margin: var(--menu-dialog-gutter);
+  width: min(680px, calc(100% - 2 * var(--menu-dialog-gutter)));
+  max-height: calc(100dvh - 2 * var(--menu-dialog-gutter));
+}
+.preview-modal__header .MuiIconButton-root { width: 36px; height: 36px; color: inherit; }
+.preview-modal__header .MuiIconButton-root:hover { background: #eaf3fa; }
 .preview-modal__header h2 { margin: 0; font-size: 18px; }
 .admin-drawer { border-radius: 16px 0 0 16px; }
 .admin-modal__heading h3, .admin-drawer > h2 { color: #123b60; }
@@ -206,7 +198,8 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
   .preview-panel__body { padding: 15px; }
   .profile-panel > .panel-heading { padding: 18px; }
   .preview-market-sell { padding: 15px; }
-  .admin-modal-backdrop, .admin-employee-modal-backdrop, .preview-modal-backdrop { padding: 12px; }
+  .admin-modal-backdrop { padding: 12px; }
+  .preview-modal.MuiDialog-paper { --menu-dialog-gutter: 12px; }
   .admin-modal, .preview-modal { border-radius: 14px; }
 }
 
@@ -215,7 +208,6 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
-/* Fluid registration canvas: resize the card and calendar grid together. */
 .user-shell .registration-page.registration-page--workspace {
   width: min(100%, 1180px);
   max-width: none;
@@ -223,163 +215,276 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 }
 .user-shell .registration-main-area,
 .user-shell .registration-panel { min-width: 0; width: 100%; }
-.user-shell .registration-panel { padding: clamp(16px, 2vw, 28px); }
+.user-shell .registration-panel {
+  --registration-dot-size: 35px;
+  --calendar-gap: 12px;
+  --calendar-padding: 12px;
+  padding: clamp(16px, 2vw, 28px);
+  container: registration-panel / inline-size;
+}
+.user-shell .registration-legend__dot {
+  flex-basis: var(--registration-dot-size);
+  width: var(--registration-dot-size);
+  height: var(--registration-dot-size);
+}
 .user-shell .registration-panel__body {
-  grid-template-columns: minmax(0, 1.7fr) minmax(250px, .9fr);
-  gap: clamp(14px, 1.8vw, 22px);
+  --calendar-frame-width: calc(7 * var(--registration-dot-size) + 6 * var(--calendar-gap) + 2 * var(--calendar-padding) + 2px);
+  grid-template-columns: minmax(0, var(--calendar-frame-width));
+  grid-template-rows: repeat(3, 1fr);
+  grid-template-areas: "calendar" "friday" "summary";
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
 }
-.user-shell .registration-calendar-column {
-  display: flex;
-  width: 100%;
+.user-shell .registration-calendar-column { grid-area: calendar; min-width: 0; }
+.user-shell .registration-side-column { grid-area: friday; min-width: 0; }
+.user-shell .registration-panel__body > .registration-summary--bottom { grid-area: summary; max-width: none; margin-top: 0; }
+
+/* The calendar supplies the row height. Long content in the other panels can scroll. */
+.user-shell .registration-side-column,
+.user-shell .registration-panel__body > .registration-summary--bottom {
+  contain: size;
   min-height: 0;
+}
+.user-shell .registration-side-column > .friday-special-panel,
+.user-shell .registration-panel__body > .registration-summary--bottom {
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.user-shell .friday-special-panel > *,
+.user-shell .registration-summary--bottom .registration-summary__top { flex-shrink: 0; }
+
+.user-shell .friday-special-panel__heading { margin-bottom: 6px; }
+.user-shell .friday-special-panel__dish select { min-height: 32px; }
+.user-shell .friday-special-panel__cost { gap: 4px; padding-block: 7px; margin-block: 6px; }
+.user-shell .friday-special-panel__buttons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.user-shell .friday-special-panel__buttons button { min-height: 36px; }
+.user-shell .friday-special-panel__menu { padding-block: 6px 4px; }
+
+.user-shell .registration-panel__body > .registration-summary--bottom { gap: 6px; }
+.user-shell .registration-summary--bottom .registration-summary__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+.user-shell .registration-summary--bottom .registration-summary__heading { margin-bottom: 0; }
+.user-shell .registration-summary--bottom .registration-summary__caption { display: none; }
+.user-shell .registration-summary--bottom .registration-summary__actions { display: flex; gap: 6px; }
+.user-shell .registration-summary--bottom .registration-summary__actions .button {
+  flex: 1 1 0;
   min-width: 0;
-  container-name: registration-calendar;
-  container-type: inline-size;
+  min-height: 32px;
+  padding: 5px;
+  font-size: 12px;
+  white-space: normal;
 }
-.user-shell .registration-calendar-column > .month-calendar { flex: 1 1 auto; }
-.user-shell .month-calendar {
-  width: 100%;
-  max-width: none;
-  min-height: clamp(330px, 32vw, 430px);
+.user-shell .registration-summary--bottom .registration-summary__details {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
 }
-.user-shell .month-calendar__body { padding: clamp(14px, 1.8vw, 24px); }
-.user-shell .month-calendar__weekdays,
-.user-shell .month-calendar__days { gap: clamp(6px, .8vw, 10px) clamp(2px, .35vw, 5px); }
-.user-shell .month-calendar__days button.month-calendar__date {
-  width: min(100%, clamp(32px, 11cqi, 64px));
-  max-width: 64px;
-  height: auto;
-  aspect-ratio: 1;
-  font-size: clamp(13px, 2.8cqi, 17px);
+.user-shell .registration-summary--bottom .registration-summary__details.has-ticket-count {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.user-shell .registration-summary--bottom .registration-summary__details > div {
+  min-height: 0;
+  gap: 2px;
+  padding: 5px 8px;
+}
+.user-shell .registration-summary--bottom .registration-summary__details :is(dt, dd) { line-height: 1.2; }
+.user-shell .registration-summary--bottom .registration-summary__details :is(.registration-summary__price, .registration-summary__total) {
+  grid-column: 1 / -1;
+}
+.user-shell .registration-summary--bottom .registration-summary__details .registration-summary__price {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: stretch;
+}
+.user-shell .registration-summary--bottom .registration-summary__price-list {
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.user-shell .registration-summary--bottom .registration-summary__price-row { gap: 1px 6px; padding-block: 2px; }
+.user-shell .registration-summary--bottom .registration-summary__details .registration-summary__total {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
 
-@media (max-width: 900px) {
-  .user-shell .registration-panel__body { grid-template-columns: minmax(0, 1fr); }
-  .user-shell .month-calendar,
-  .user-shell .registration-side-column,
-  .user-shell .registration-side-column > .friday-special-panel {
-    width: 100%;
-    max-width: none;
-    margin-inline: 0;
+@media (min-width: 651px) {
+  @container registration-panel (540px <= width < 840px) {
+    .user-shell .registration-panel__body,
+    .user-shell .registration-legend {
+      --registration-dot-size: 30px;
+      --calendar-gap: 6px;
+    }
+    .user-shell .registration-panel__body {
+      grid-template-columns: repeat(2, minmax(0, var(--calendar-frame-width)));
+      grid-template-rows: auto auto;
+      grid-template-areas: "friday calendar" "summary summary";
+    }
+    .user-shell .registration-panel__body > .registration-summary--bottom { contain: none; }
+    .user-shell .registration-summary--bottom .registration-summary__top {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .user-shell .registration-summary--bottom .registration-summary__actions .button { flex: 0 0 auto; padding-inline: 12px; }
+
+    .user-shell .registration-summary--bottom .registration-summary__details {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.5fr);
+      grid-template-rows: auto;
+    }
+    .user-shell .registration-summary--bottom .registration-summary__details.has-ticket-count {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr) minmax(0, 1.5fr);
+    }
+    .user-shell .registration-summary--bottom .registration-summary__details :is(.registration-summary__price, .registration-summary__total) {
+      grid-column: auto;
+    }
+    .user-shell .registration-summary--bottom .registration-summary__details .registration-summary__total {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
-  .user-shell .month-calendar { min-height: clamp(310px, 42vw, 380px); }
+}
+
+@container registration-panel (840px <= width < 1070px) {
+  .user-shell .registration-panel__body,
+  .user-shell .registration-legend {
+    --registration-dot-size: 31px;
+    --calendar-gap: 6px;
+  }
+}
+
+@container registration-panel (min-width: 840px) {
+  .user-shell .registration-panel__body {
+    grid-template-columns: repeat(3, minmax(0, var(--calendar-frame-width)));
+    grid-template-rows: auto;
+    grid-template-areas: "friday calendar summary";
+  }
 }
 
 @media (max-width: 650px) {
   .user-shell .registration-page.registration-page--workspace { margin: 14px auto 30px; }
   .user-shell .registration-panel { padding: clamp(11px, 3vw, 16px); }
-  .user-shell .month-calendar {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .user-shell .month-calendar__hero {
-    width: 100%;
-    min-height: 0;
-    height: clamp(92px, 26vw, 116px);
-  }
-  .user-shell .month-calendar__big-day { font-size: clamp(50px, 15vw, 72px); letter-spacing: -4px; }
-  .user-shell .month-calendar__big-day--double { font-size: clamp(42px, 12.5vw, 60px); letter-spacing: -3px; }
-  .user-shell .month-calendar__month-label { bottom: 6px; font-size: clamp(10px, 2.8vw, 12px); }
-  .user-shell .month-calendar__body {
-    width: 100%;
-    min-height: 0;
-    padding: clamp(12px, 3.5vw, 18px) clamp(6px, 2.5vw, 12px);
-  }
-  .user-shell .month-calendar__weekdays,
-  .user-shell .month-calendar__days { gap: clamp(5px, 1.8vw, 9px) clamp(2px, .8vw, 5px); }
-  .user-shell .month-calendar__weekdays span { font-size: clamp(10px, 2.9vw, 12px); }
-  .user-shell .month-calendar__days button.month-calendar__date {
-    width: min(100%, clamp(30px, 8vw, 40px));
-    max-width: 40px;
-    height: auto;
-    aspect-ratio: 1;
+}
+
+@media (max-width: 950px) {
+  .user-shell .registration-panel {
+    --registration-dot-size: 31px;
+    --calendar-gap: 9px;
   }
 }
 
 @media (max-width: 355px) {
-  .user-shell .month-calendar__days button.month-calendar__date {
-    width: min(100%, 30px);
-    max-width: 30px;
+  .user-shell .registration-panel {
+    --registration-dot-size: 27px;
+    --calendar-gap: 6px;
   }
 }
 
-@container registration-calendar (max-width: 560px) {
-  .user-shell .month-calendar {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    height: auto;
-  }
-  .user-shell .month-calendar__hero {
-    width: 100%;
-    min-height: 0;
-    height: clamp(68px, 14cqi, 82px);
-  }
-  .user-shell .month-calendar__hero-content {
-    position: relative;
-    inset: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(4px, 1.5cqi, 9px);
-    width: 100%;
-    height: 100%;
-    padding-inline: clamp(8px, 3cqi, 18px);
-  }
-  .user-shell .month-calendar__navigation {
-    position: static;
-    inset: auto;
-    transform: none;
-    width: auto;
-    flex: 0 0 auto;
-    justify-content: center;
-    gap: clamp(2px, .7cqi, 5px);
-  }
-  .user-shell .month-calendar__navigation button {
-    width: clamp(20px, 4.5cqi, 26px);
-    height: 36px;
-    flex: 0 0 auto;
-    font-size: 28px;
-  }
-  .user-shell .month-calendar__big-day {
-    padding-right: 0;
-    font-size: clamp(42px, 10cqi, 54px);
-    letter-spacing: -3px;
-  }
-  .user-shell .month-calendar__big-day--double {
-    font-size: clamp(36px, 8.5cqi, 46px);
-    letter-spacing: -2px;
-  }
-  .user-shell .month-calendar__month-label {
-    position: static;
-    inset: auto;
-    margin: 0 0 0 clamp(4px, 1.5cqi, 9px);
-    text-align: left;
-    font-size: clamp(10px, 2.3cqi, 12px);
-    line-height: 1.2;
-  }
-  .user-shell .month-calendar__body {
-    width: 100%;
-    min-height: 0;
-    justify-content: flex-start;
-    padding: clamp(10px, 2cqi, 14px) clamp(6px, 1.8cqi, 12px);
-  }
-  .user-shell .month-calendar__weekdays,
-  .user-shell .month-calendar__days {
-    grid-template-columns: repeat(7, minmax(0, clamp(32px, 11cqi, 64px)));
-    justify-content: center;
-    justify-items: center;
-    column-gap: clamp(2px, .8cqi, 6px);
-  }
-  .user-shell .month-calendar__weekdays { margin-bottom: clamp(5px, 1cqi, 7px); }
-  .user-shell .month-calendar__weekdays span { font-size: clamp(10px, 2.3cqi, 14px); }
-  .user-shell .month-calendar__days { row-gap: clamp(3px, .8cqi, 5px); }
-  .user-shell .month-calendar__days button.month-calendar__date {
-    width: min(100%, clamp(32px, 11cqi, 64px));
-    max-width: 64px;
-    height: auto;
-    aspect-ratio: 1;
-    font-size: clamp(13px, 2.8cqi, 17px);
-  }
+.user-shell .month-calendar {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: auto;
+}
+.user-shell .month-calendar__hero {
+  width: 100%;
+  min-height: 0;
+  height: 56px;
+}
+.user-shell .month-calendar__hero-content {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.5cqi, 9px);
+  width: 100%;
+  height: 100%;
+  padding-inline: clamp(8px, 3cqi, 18px);
+}
+.user-shell .month-calendar__navigation {
+  position: static;
+  inset: auto;
+  padding: 0;
+  transform: none;
+  width: auto;
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: clamp(2px, .7cqi, 5px);
+}
+.user-shell .month-calendar__navigation button {
+  width: 26px;
+  height: 36px;
+  flex: 0 0 auto;
+  font-size: 28px;
+}
+.user-shell .month-calendar__big-day {
+  padding-right: 0;
+  font-size: clamp(34px, 12cqi, 42px);
+  letter-spacing: -3px;
+}
+.user-shell .month-calendar__big-day--double {
+  font-size: clamp(32px, 11cqi, 38px);
+  letter-spacing: -2px;
+}
+.user-shell .month-calendar__month-label {
+  position: static;
+  inset: auto;
+  margin: 0;
+  text-align: left;
+  font-size: clamp(11px, 3.5cqi, 12px);
+  line-height: 1.2;
+}
+.user-shell .month-calendar__body {
+  width: 100%;
+  min-height: 0;
+  justify-content: start;
+  padding: var(--calendar-padding);
+}
+.user-shell .month-calendar__weekdays,
+.user-shell .month-calendar__days {
+  width: 100%;
+  margin-inline: auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: var(--calendar-gap);
+}
+.user-shell .month-calendar__weekdays {
+  margin-bottom: var(--calendar-gap);
+  line-height: 1.2;
+}
+.user-shell .month-calendar__weekdays span { font-size: clamp(10px, 4cqi, 14px); }
+.user-shell .month-calendar__days { row-gap: var(--calendar-gap); }
+.user-shell .month-calendar__days button.month-calendar__date {
+  width: min(100%, var(--registration-dot-size));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(12px, 4.4cqi, 15px);
+}
+.user-shell .month-calendar__days button.month-calendar__date--today,
+.user-shell .month-calendar__days button.month-calendar__date:not(:disabled):hover {
+  box-shadow: 0 0 0 2px #176ca3;
+}
+.user-shell .month-calendar__days button.month-calendar__date:focus-visible {
+  outline-width: .38cqi;
+  outline-offset: .5cqi;
+}
+.user-shell .month-calendar__ticket-count {
+  right: -4px;
+  bottom: -3px;
+  min-width: 14px;
+  padding: 0 2px;
+  font-size: 10px;
+  line-height: 1.15;
 }
 
 /* Let employee pages use the available workspace width; registration keeps its own balanced cap. */

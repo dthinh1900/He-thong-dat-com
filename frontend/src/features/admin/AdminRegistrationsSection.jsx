@@ -1,102 +1,163 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import CompactNavigation from '../../components/CompactNavigation';
+import ButtonBase from '@mui/material/ButtonBase';
+import Table from '@mui/material/Table';
+import { useCallback, useMemo, useState } from 'react';
+import RequestFeedback from '../../components/RequestFeedback';
 import AdminCancellationDialog from './AdminCancellationDialog';
+import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
-import { getDepartments, getRegistrationSettings, getRegistrations, setRegistration, updateRegistrationSettings }
+import { getDepartments, getMealRoster, getRegistrationSettings, getRegistrations, setRegistration, updateRegistrationSettings }
   from '../../services/adminService';
-import { todayKey } from '../../utils/mealDates';
-import AdminTicketTransactions from '../tickets/AdminTicketTransactions';
-import { dateLabel, sortVietnamese } from './adminFormatting';
+import { shiftMonth } from '../../utils/date';
+import { dateShift, displayDate, displayMoney, isFriday, todayKey } from '../../utils/mealDates';
+import { dateLabel } from './adminFormatting';
 import { writeRegistrationWorkbook } from './registrationWorkbook';
 
-const EMPTY_ROSTER = [];
-
-const ticketTabs = [
-  ['roster', 'Danh sách đăng ký'],
-  ['purchases', 'Duyệt mua thêm'],
-  ['transfers', 'Lịch sử trao đổi'],
-  ['rules', 'Quy định'],
-];
-
-export default function AdminRegistrationsSection({ active, ticketTab, setTicketTab, departments, setDepartments,
-  loading, setLoading, saving, setSaving, onRegistrationChanged }) {
+export default function AdminRegistrationsSection({ onOpenReport }) {
   const { notify } = useToast();
-  const [onlyRegistered, setOnlyRegistered] = useState(true);
-  const [departmentFilter, setDepartmentFilter] = useState('all');
-  const [registrationDate, setRegistrationDate] = useState(todayKey);
-  const [roster, setRoster] = useState(null);
-  const registrationRows = roster?.date === registrationDate && roster.department === departmentFilter
-    ? roster.rows : EMPTY_ROSTER;
+  const [mode, setMode] = useState('day');
+  const [date, setDate] = useState(todayKey);
+  const [month, setMonth] = useState(() => todayKey().slice(0, 7));
+  const [department, setDepartment] = useState('');
+  const [onlyRegistered, setOnlyRegistered] = useState(false);
   const [cancellation, setCancellation] = useState(null);
-  const registrationRequest = useRef(0);
-  const [cutoff, setCutoff] = useState('14:45');
-  const [cancelDeadline, setCancelDeadline] = useState('14:45');
+  const [busy, setBusy] = useState(false);
+  const byDay = mode === 'day';
+  const from = byDay ? date : month && month + '-01';
+  const to = byDay ? date : month && dateShift(shiftMonth(month, 1) + '-01', -1);
+  const showTypes = Boolean(from && (!byDay || isFriday(date)));
 
-  const loadRegistrations = useCallback(async () => {
-    const request = ++registrationRequest.current;
-    if (!registrationDate) {
-      setRoster(null);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const selectedDepartmentId = departmentFilter === 'all' ? undefined : departmentFilter;
-      const [rows, settings, departmentRows] = await Promise.all([
-        getRegistrations(registrationDate, selectedDepartmentId),
-        getRegistrationSettings(),
-        getDepartments(),
-      ]);
-      if (request !== registrationRequest.current) return;
-      setRoster({ date: registrationDate, department: departmentFilter, rows });
-      setCutoff(String(settings.cutoff ?? '14:45').slice(0, 5));
-      setCancelDeadline(String(settings.cancelDeadline ?? '14:45').slice(0, 5));
-      setDepartments(departmentRows);
-    } catch (error) {
-      if (request === registrationRequest.current) notify(error.message || 'Không tải được danh sách đăng ký ăn.', 'error');
-    } finally {
-      if (request === registrationRequest.current) setLoading(false);
-    }
-  }, [departmentFilter, registrationDate, notify, setDepartments, setLoading]);
+  const departments = useRequestData(getDepartments);
+  const loader = useCallback(() => getMealRoster(from, to, department), [from, to, department]);
+  const roster = useRequestData(from && to ? loader : null);
+  const loadActions = useCallback(() => getRegistrations(date, department), [date, department]);
+  const actions = useRequestData(byDay && date ? loadActions : null);
+  const actionsById = useMemo(() => new Map((actions.data ?? []).map(row => [row.id, row])), [actions.data]);
+  const visibleRows = (roster.data?.rows ?? []).filter(row => !onlyRegistered || row.quantity > 0);
 
-  useEffect(() => {
-    if (active && (ticketTab === 'roster' || ticketTab === 'rules')) loadRegistrations();
-  }, [active, ticketTab, loadRegistrations]);
-
-  function toggleRegistration(row) {
-    if (row.registered) {
-      if (!row.withdrawable) setCancellation(row);
-      else if (window.confirm('Bỏ chọn suất ngày ' + dateLabel(registrationDate) + ' cho ' + row.name + '?')) {
-        updateRegistration(row, false, null, true);
-      }
-    } else if (window.confirm('Xác nhận đăng ký ăn cho ' + row.name + ' ngày ' + dateLabel(registrationDate) + '?')) {
-      updateRegistration(row, true);
-    }
-  }
-
-  async function updateRegistration(row, next, reason, withdrawal) {
-    setSaving(true);
+  async function updateRegistration(row, registrationDate, next, reason, withdrawal) {
+    setBusy(true);
     try {
       await setRegistration(row.id, registrationDate, next, reason, withdrawal);
       setCancellation(null);
+      actions.reload();
+      roster.reload();
       notify(next ? 'Đã đăng ký ăn.' : withdrawal ? 'Đã bỏ chọn suất ăn.' : 'Đã hủy vé cơm.', 'success');
-      await loadRegistrations();
-      await onRegistrationChanged();
     } catch (error) {
       notify(error.message || 'Không cập nhật được đăng ký ăn.', 'error');
     } finally {
-      setSaving(false);
+      setBusy(false);
     }
   }
 
-  async function saveSettings() {
+  function toggleRegistration(row) {
+    if (row.registered && !row.withdrawable) {
+      setCancellation({ row, date });
+      return;
+    }
+    const action = row.registered ? 'Bỏ chọn' : 'Đăng ký';
+    if (window.confirm(action + ' suất ngày ' + dateLabel(date) + ' cho ' + row.name + '?')) {
+      updateRegistration(row, date, !row.registered, null, row.withdrawable);
+    }
+  }
+
+  async function exportRoster() {
+    setBusy(true);
+    try {
+      const count = await writeRegistrationWorkbook({ roster: roster.data, showTypes });
+      notify('Đã xuất ' + count + ' nhân viên ra Excel.', 'success');
+    } catch (error) {
+      notify(error.message || 'Không xuất được danh sách.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="meal-overview">
+    <div className="meal-overview__toolbar">
+      <div className="meal-overview__modes" aria-label="Kỳ thống kê">
+        <button type="button" disabled={busy} aria-pressed={byDay} onClick={() => setMode('day')}>Theo ngày</button>
+        <button type="button" disabled={busy} aria-pressed={!byDay} onClick={() => setMode('month')}>Theo tháng</button>
+      </div>
+      <label className="admin-inline-field">{byDay ? 'Ngày ăn' : 'Tháng'}
+        {byDay ? <input type="date" value={date} disabled={busy} onChange={event => setDate(event.target.value)} />
+          : <input type="month" value={month} disabled={busy} onChange={event => setMonth(event.target.value)} />}
+      </label>
+      <label className="admin-inline-field">Phòng ban
+        <select value={department} onChange={event => setDepartment(event.target.value)} disabled={busy || departments.loading}>
+          <option value="">Toàn trung tâm</option>
+          {departments.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
+      <ButtonBase type="button" className="admin-button admin-button--excel" disabled={busy || !roster.data?.registeredEmployees}
+        onClick={exportRoster}>Xuất Excel</ButtonBase>
+    </div>
+    {departments.error && <RequestFeedback request={departments} />}
+    <RequestFeedback request={roster} loadingText="Đang tải danh sách đặt cơm..." />
+    {byDay && actions.error && <RequestFeedback request={actions} />}
+    {roster.data && <>
+      <dl className="meal-overview__totals">
+        <div><dt>{byDay ? 'Đã đặt cơm' : 'Có vé trong tháng'}</dt><dd>{roster.data.registeredEmployees}/{roster.data.rows.length}</dd></div>
+        <div><dt>Tổng số suất</dt><dd>{roster.data.totalTickets}</dd></div>
+        <div><dt>Tổng tiền</dt><dd>{displayMoney(roster.data.totalAmount)}</dd></div>
+      </dl>
+      <div className="meal-overview__table-heading">
+        <h2>{byDay ? 'Danh sách ngày ' + displayDate(date) : 'Danh sách tháng ' + month.slice(5) + '/' + month.slice(0, 4)}</h2>
+        <label className="preview-check"><input type="checkbox" checked={onlyRegistered}
+          onChange={event => setOnlyRegistered(event.target.checked)} /> Chỉ người đã đặt</label>
+      </div>
+      {visibleRows.length > 0 && <p className="meal-overview__scroll-hint">Vuốt ngang bảng để xem thêm cột.</p>}
+      {visibleRows.length ? <div className="admin-table-card">
+        <div className="admin-table-wrap" role="region" aria-label="Danh sách nhân viên đặt cơm" tabIndex={0}>
+          <Table className="admin-table meal-overview__table">
+            <thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Trạng thái</th><th>Số suất</th>
+              {showTypes && <th>Loại suất</th>}<th>Tiền ăn</th>{byDay && <th>Vé tháng</th>}</tr></thead>
+            <tbody>{visibleRows.map(row => {
+              const entry = actionsById.get(row.userId);
+              const booked = row.quantity > 0;
+              return <tr key={row.userId}>
+                <td><b>{row.name}</b></td><td>{row.departmentName}</td>
+                <td><span className={'admin-pill ' + (booked ? 'is-active' : 'is-locked')}>
+                  {booked ? 'Đã đặt' : 'Chưa đặt'}
+                </span></td>
+                <td>{row.quantity}</td>
+                {showTypes && <td>{booked ? [row.normalCount > 0 && row.normalCount + ' thường',
+                  row.specialCount > 0 && row.specialCount + ' đặc biệt'].filter(Boolean).join(' · ') : '—'}</td>}
+                <td>{displayMoney(row.totalAmount)}</td>
+                {byDay && <td>{entry?.editable ? <ButtonBase type="button" className="admin-text-button" disabled={busy}
+                  onClick={() => toggleRegistration(entry)}>{entry.registered ? (entry.withdrawable ? 'Bỏ chọn' : 'Hủy vé') : 'Đăng ký'}</ButtonBase>
+                  : <span title={entry?.lockReason || undefined}>—</span>}</td>}
+              </tr>;
+            })}</tbody>
+          </Table>
+        </div>
+      </div> : <p className="admin-empty">Không có nhân viên trong bộ lọc này.</p>}
+      {!byDay && <ButtonBase type="button" className="admin-text-button meal-overview__report-link"
+        onClick={() => onOpenReport(month)}>Đối soát chi tiết</ButtonBase>}
+    </>}
+    {cancellation && <AdminCancellationDialog date={dateLabel(cancellation.date)} employeeName={cancellation.row.name}
+      busy={busy} onClose={() => setCancellation(null)}
+      onConfirm={reason => updateRegistration(cancellation.row, cancellation.date, false, reason, false)} />}
+  </section>;
+}
+
+export function AdminRegistrationSettings() {
+  const { notify } = useToast();
+  const request = useRequestData(getRegistrationSettings);
+  const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const values = draft ?? (request.data && {
+    cutoff: request.data.cutoff.slice(0, 5),
+    cancelDeadline: request.data.cancelDeadline.slice(0, 5),
+  });
+
+  async function save(event) {
+    event.preventDefault();
     setSaving(true);
     try {
-      const saved = await updateRegistrationSettings({ cutoff, cancelDeadline });
-      setCutoff(String(saved.cutoff).slice(0, 5));
-      setCancelDeadline(String(saved.cancelDeadline).slice(0, 5));
+      await updateRegistrationSettings(values);
+      setDraft(null);
+      request.reload();
       notify('Đã lưu thời hạn đăng ký và hủy vé.', 'success');
-      await loadRegistrations();
     } catch (error) {
       notify(error.message || 'Không lưu được cấu hình thời hạn.', 'error');
     } finally {
@@ -104,89 +165,20 @@ export default function AdminRegistrationsSection({ active, ticketTab, setTicket
     }
   }
 
-  const registrationDepartments = useMemo(() => {
-    const groups = new Map();
-    departments.forEach((department) => groups.set(department.id, { ...department, rows: [] }));
-    registrationRows.forEach((row) => {
-      if (onlyRegistered && !row.registered) return;
-      if (!groups.has(row.departmentId)) {
-        groups.set(row.departmentId, {
-          id: row.departmentId,
-          name: `Phòng ban #${row.departmentId}`,
-          rows: [],
-        });
-      }
-      groups.get(row.departmentId).rows.push(row);
-    });
-    return [...groups.values()].filter((group) => group.rows.length > 0)
-      .map((group) => ({ ...group, rows: sortVietnamese(group.rows, 'name') }));
-  }, [departments, registrationRows, onlyRegistered]);
-
-  async function exportRegistrations() {
-    if (!registrationRows.length) {
-      notify('Không có dữ liệu đăng ký để xuất Excel.', 'error');
-      return;
-    }
-    setSaving(true);
-    try {
-      const count = await writeRegistrationWorkbook({ registrationRows, departments, onlyRegistered, departmentFilter, registrationDate });
-      notify('Đã xuất ' + count + ' dòng đăng ký ra Excel.', 'success');
-    } catch (error) {
-      notify(error.message || 'Không xuất được file Excel.', 'error');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  if (!active) return null;
-
-  return (
-    <>
-    <CompactNavigation label="Đăng ký và giao dịch" className="admin-ticket-navigation" itemsClassName="preview-subnav"
-      currentLabel={ticketTabs.find(([key]) => key === ticketTab)?.[1]}>
-      {close => ticketTabs.map(([key, label]) => <button type="button" aria-pressed={ticketTab === key}
-        className={ticketTab === key ? 'is-active' : ''} onClick={() => { setTicketTab(key); close(); }} key={key}>{label}</button>)}
-    </CompactNavigation>
-    {ticketTab === 'roster' && <>
-    <div className="admin-section-heading">
-      <div><h2>Danh sách đăng ký ăn</h2><p>Xem nhân viên đã đăng ký và chưa đăng ký theo từng phòng.</p></div>
-      <label className="admin-inline-field">Ngày đăng ký<input type="date" value={registrationDate} onChange={(event) => setRegistrationDate(event.target.value)} /></label>
-    </div>
-    <div className="admin-filter-row admin-registration-toolbar">
-      <div className="admin-registration-filters">
-        <label>Phòng ban<select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value === 'all' ? 'all' : Number(event.target.value))}><option value="all">Tất cả phòng ban</option>{departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
-        <label className="preview-check"><input type="checkbox" checked={onlyRegistered} onChange={e => setOnlyRegistered(e.target.checked)} /> Chỉ người đã đăng ký</label>
-        <span>{registrationRows.filter((row) => row.registered).length} nhân viên đã đăng ký</span>
-      </div>
-      <button type="button" className="admin-button admin-button--excel" disabled={saving || loading || !registrationRows.length} onClick={exportRegistrations}>⇩ Xuất Excel</button>
-    </div>
-    <div className="admin-note">Danh sách này quản lý đăng ký theo tháng. Vé mua thêm và vé nhận chuyển nhượng được xem trong lịch sử của nhân viên.</div>
-    {registrationDepartments.map((department) => <section className="admin-table-card" key={department.id}>
-      <h3>{department.name}</h3>
-      <div className="admin-table-wrap"><table className="admin-table admin-table--roster">
-        <thead><tr><th>STT</th><th>Mã nhân viên</th><th>Tên nhân viên</th><th>Vé ăn</th><th>Thao tác</th></tr></thead>
-        <tbody>{department.rows.map((row, index) => <tr key={row.id}>
-          <td>{index + 1}</td><td>{row.code}</td><td><b>{row.name}</b></td>
-          <td><span className={`admin-pill ${row.registered ? 'is-active' : 'is-locked'}`}>{row.registered ? 'Đã đăng ký' : 'Chưa đăng ký'}</span>{row.status && <small className="admin-cell-subtext">{row.status === 'WITHDRAWN' ? 'Đã bỏ chọn' : row.status}</small>}</td>
-          <td><button className="admin-text-button" disabled={!row.editable || saving || loading} title={row.lockReason || ''} onClick={() => toggleRegistration(row)}>{row.registered ? (row.withdrawable ? 'Bỏ chọn' : 'Hủy vé cơm') : 'Đăng ký ăn'}</button>{row.lockReason && <small className="admin-cell-subtext">{row.lockReason}</small>}</td>
-        </tr>)}</tbody>
-      </table></div>
-    </section>)}
-    {!loading && !registrationDepartments.length && <div className="admin-empty">Không có nhân viên trong bộ lọc này.</div>}
-    </>}
-
-    {ticketTab === 'rules' && <div className="admin-settings-card">
-      <h3>Thời hạn và quy tắc đăng ký</h3>
+  return <>
+    <RequestFeedback request={request} loadingText="Đang tải quy định..." />
+    {values && <form className="admin-settings-card" onSubmit={save}>
+      <h3>Thời hạn đăng ký và bỏ chọn</h3>
       <div className="admin-form-grid">
-        <label>Thời điểm chốt đăng ký<input type="time" value={cutoff} onChange={(event) => setCutoff(event.target.value)} /></label>
-        <label>Hạn bỏ chọn suất đã đăng ký<input type="time" value={cancelDeadline} onChange={(event) => setCancelDeadline(event.target.value)} /></label>
+        <label>Thời điểm chốt đăng ký<input required type="time" value={values.cutoff}
+          onChange={event => setDraft({ ...values, cutoff: event.target.value })} /></label>
+        <label>Hạn bỏ chọn suất đã đăng ký<input required type="time" value={values.cancelDeadline}
+          onChange={event => setDraft({ ...values, cancelDeadline: event.target.value })} /></label>
       </div>
-      <p>Áp dụng theo giờ Việt Nam. Hạn bỏ chọn không vượt quá giờ chốt đăng ký. Sau hạn, Admin có thể hỗ trợ hủy vé hợp lệ từ ngày mai.</p>
-      <button className="admin-button admin-button--primary" disabled={saving} onClick={saveSettings}>{saving ? 'Đang lưu...' : 'Lưu cấu hình'}</button>
-    </div>}
-    {['purchases', 'transfers'].includes(ticketTab) && <AdminTicketTransactions tab={ticketTab} />}
-    {cancellation && <AdminCancellationDialog date={dateLabel(registrationDate)} employeeName={cancellation.name} busy={saving}
-      onClose={() => setCancellation(null)} onConfirm={reason => updateRegistration(cancellation, false, reason, false)} />}
-    </>
-  );
+      <p>Áp dụng theo giờ Việt Nam. Hạn bỏ chọn không vượt quá giờ chốt đăng ký.</p>
+      <ButtonBase type="submit" className="admin-button admin-button--primary" disabled={saving || !draft}>
+        {saving ? 'Đang lưu...' : 'Lưu cấu hình'}
+      </ButtonBase>
+    </form>}
+  </>;
 }

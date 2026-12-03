@@ -2,6 +2,7 @@
 package com.mealbooking.backend.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mealbooking.backend.adapter.logging.ApiRequestLoggingFilter;
 import com.mealbooking.backend.security.CustomUserDetailsService;
 import com.mealbooking.backend.security.JwtAuthenticationFilter;
 import jakarta.servlet.DispatcherType;
@@ -111,7 +112,7 @@ public class SecurityConfig {
         config.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        config.setExposedHeaders(List.of("Authorization", "Content-Disposition"));
+        config.setExposedHeaders(List.of("Authorization", "Content-Disposition", ApiRequestLoggingFilter.REQUEST_ID_HEADER));
         config.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

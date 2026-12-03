@@ -1,32 +1,31 @@
-import { useCallback, useEffect, useState } from 'react';
+import ButtonBase from '@mui/material/ButtonBase';
+import Table from '@mui/material/Table';
+import { useState } from 'react';
+import RequestFeedback from '../../components/RequestFeedback';
 import { useCurrentTime } from '../../hooks/useCurrentTime';
+import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
 import { createMealPrice, getMealPrices } from '../../services/adminService';
 import { dateShift, todayKey } from '../../utils/mealDates';
 import { dateLabel, money } from './adminFormatting';
 
-export default function AdminMealPrices({ active, loading }) {
+const labels = { NORMAL: 'Vé thường', SPECIAL: 'Vé đặc biệt' };
+
+export default function AdminMealPrices() {
   const { notify } = useToast();
-  const now = useCurrentTime();
-  const today = todayKey(now);
+  const today = todayKey(useCurrentTime());
   const earliestDate = dateShift(today, 1);
-  const [mealPrices, setMealPrices] = useState([]);
-  const [priceDrafts, setPriceDrafts] = useState({});
-  const [savingPriceType, setSavingPriceType] = useState('');
+  const data = useRequestData(getMealPrices);
+  const [drafts, setDrafts] = useState({});
+  const [savingType, setSavingType] = useState('');
+  const schedule = data.data?.slice().sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)) ?? [];
 
-  const loadMealPrices = useCallback(async () => {
-    try {
-      setMealPrices(await getMealPrices());
-    } catch (error) {
-      notify(error.message || 'Không tải được bảng giá vé.', 'error');
-    }
-  }, [notify]);
+  function updateDraft(type, field, value) {
+    setDrafts(current => ({ ...current, [type]: { ...current[type], [field]: value } }));
+  }
 
-  useEffect(() => {
-    if (active) loadMealPrices();
-  }, [active, loadMealPrices]);
-
-  async function saveMealPrice(type, price, effectiveFrom) {
+  async function saveMealPrice(event, type, price, effectiveFrom) {
+    event.preventDefault();
     const value = Number(price);
     if (!Number.isFinite(value) || value <= 0) {
       notify('Giá vé phải lớn hơn 0.', 'error');
@@ -36,56 +35,61 @@ export default function AdminMealPrices({ active, loading }) {
       notify('Ngày áp dụng giá phải từ ngày mai trở đi.', 'error');
       return;
     }
-    setSavingPriceType(type);
+    setSavingType(type);
     try {
       await createMealPrice({ ticketType: type, price: value, effectiveFrom });
-      notify(`Đã lưu giá ${type === 'NORMAL' ? 'vé thường' : 'vé đặc biệt'}.`, 'success');
-      await loadMealPrices();
+      notify('Đã lưu giá ' + labels[type].toLowerCase() + '.', 'success');
+      data.reload();
     } catch (error) {
       notify(error.message || 'Không lưu được giá vé.', 'error');
     } finally {
-      setSavingPriceType('');
+      setSavingType('');
     }
   }
 
-  if (!active) return null;
-
-  return (
-    <>
-    <section className="admin-price-card">
-      <div className="admin-price-card__heading">
-        <div><h3>Quản lý giá vé ăn</h3><p>Chọn ngày áp dụng từ {dateLabel(earliestDate)} trở đi. Giá mới áp dụng cả cho vé đã đăng ký hoặc đã mua trong kỳ.</p></div>
+  return <div className="admin-rates">
+    <RequestFeedback request={data} loadingText="Đang tải bảng giá..." />
+    {data.data && <>
+      <p className="admin-context-note">Chọn ngày áp dụng từ {dateLabel(earliestDate)} trở đi. Giá mới áp dụng cho cả vé đã đăng ký hoặc mua trong kỳ.</p>
+      <div className="admin-rate-grid">
+        {Object.entries(labels).map(([type, label]) => {
+          const typeRates = schedule.filter(row => row.ticketType === type);
+          const rateOn = date => typeRates.find(row => row.effectiveFrom <= date && (!row.effectiveTo || row.effectiveTo >= date));
+          const activePrice = rateOn(today);
+          const effectiveFrom = drafts[type]?.effectiveFrom ?? earliestDate;
+          const price = drafts[type]?.price ?? rateOn(effectiveFrom)?.price ?? '';
+          return <form key={type} className="admin-rate" onSubmit={event => saveMealPrice(event, type, price, effectiveFrom)}>
+            <header>
+              <h2>{label}</h2>
+              <strong>{activePrice ? money(activePrice.price) : 'Chưa cấu hình'}</strong>
+              <span>{activePrice ? 'Hiệu lực từ ' + dateLabel(activePrice.effectiveFrom) : 'Giá hiện tại'}</span>
+            </header>
+            <div className="admin-form-grid">
+              <label>Giá mới (VNĐ)<input required aria-label={'Giá mới ' + label.toLowerCase()} className="admin-price-input"
+                type="number" min="0.01" max="9999999999.99" step="0.01" value={price}
+                onChange={event => updateDraft(type, 'price', event.target.value)} /></label>
+              <label>Áp dụng từ ngày<input required aria-label={'Ngày áp dụng ' + label.toLowerCase()}
+                className="admin-price-input admin-price-date" type="date" min={earliestDate} value={effectiveFrom}
+                onChange={event => updateDraft(type, 'effectiveFrom', event.target.value)} /></label>
+            </div>
+            <ButtonBase type="submit" className="admin-button admin-button--primary" disabled={Boolean(savingType)}>
+              {savingType === type ? 'Đang lưu...' : 'Lưu giá'}
+            </ButtonBase>
+          </form>;
+        })}
       </div>
-      <div className="admin-table-wrap">
-        <table className="admin-table admin-price-table">
-          <thead><tr><th>Loại vé</th><th>Giá hiện tại</th><th>Giá mới (VNĐ)</th><th>Áp dụng từ ngày</th><th>Thao tác</th></tr></thead>
-          <tbody>{[
-            { type: 'NORMAL', label: 'Vé thường' },
-            { type: 'SPECIAL', label: 'Vé đặc biệt' },
-          ].map(({ type, label }) => {
-            const schedule = mealPrices.filter(row => row.ticketType === type)
-              .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
-            const activePrice = schedule.find(row => row.effectiveFrom <= today && (!row.effectiveTo || row.effectiveTo >= today));
-            const future = schedule.filter(row => row.effectiveFrom > today).at(-1);
-            const draft = priceDrafts[type];
-            const effectiveFrom = draft?.effectiveFrom ?? earliestDate;
-            const selectedRate = schedule.find(row => row.effectiveFrom <= effectiveFrom
-              && (!row.effectiveTo || row.effectiveTo >= effectiveFrom));
-            const price = draft?.price ?? selectedRate?.price ?? '';
-            return <tr key={type}>
-              <td><b>{label}</b></td>
-              <td><strong>{activePrice ? money(activePrice.price) : 'Chưa cấu hình'}</strong>
-                {activePrice && <small className="admin-cell-subtext">Hiệu lực từ {dateLabel(activePrice.effectiveFrom)}</small>}
-                {future && <small className="admin-cell-subtext">{money(future.price)} từ {dateLabel(future.effectiveFrom)}</small>}</td>
-              <td><input aria-label={`Giá mới ${label.toLowerCase()}`} className="admin-price-input" type="number" min="0.01" max="9999999999.99" step="0.01" value={price} onChange={(event) => setPriceDrafts((current) => ({ ...current, [type]: { ...current[type], price: event.target.value } }))} /></td>
-              <td><input aria-label={`Ngày áp dụng ${label.toLowerCase()}`} className="admin-price-input admin-price-date" type="date" min={earliestDate} value={effectiveFrom} onChange={(event) => setPriceDrafts((current) => ({ ...current, [type]: { ...current[type], effectiveFrom: event.target.value } }))} /></td>
-              <td><button type="button" className="admin-button admin-button--primary" disabled={savingPriceType !== '' || loading} onClick={() => saveMealPrice(type, price, effectiveFrom)}>{savingPriceType === type ? 'Đang lưu...' : 'Lưu giá'}</button></td>
-            </tr>;
-          })}</tbody>
-        </table>
-      </div>
-      <p className="admin-price-card__footnote">Mốc giá đã lên lịch sau ngày được chọn tiếp tục áp dụng theo ngày hiệu lực.</p>
-    </section>
-    </>
-  );
+      {schedule.length > 0 && <section className="admin-table-card">
+        <h3>Lịch giá đã lưu</h3>
+        <div className="admin-table-wrap" role="region" aria-label="Lịch giá đã lưu" tabIndex={0}>
+          <Table className="admin-table admin-rate-history">
+            <thead><tr><th>Loại vé</th><th>Đơn giá</th><th>Hiệu lực từ</th><th>Hiệu lực đến</th></tr></thead>
+            <tbody>{schedule.map(rate => <tr key={rate.id}>
+              <td>{labels[rate.ticketType] || rate.ticketType}</td><td>{money(rate.price)}</td>
+              <td>{dateLabel(rate.effectiveFrom)}</td><td>{rate.effectiveTo ? dateLabel(rate.effectiveTo) : '—'}</td>
+            </tr>)}</tbody>
+          </Table>
+        </div>
+      </section>}
+    </>}
+  </div>;
 }

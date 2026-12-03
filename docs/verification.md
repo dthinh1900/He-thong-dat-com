@@ -1,5 +1,68 @@
 # Bằng chứng kiểm thử sprint
 
+## 03/12/2026 — Độ rõ và độ trong của nền khu vực nhân viên
+
+- **UI-28**. Given ứng dụng chạy trên Vite dev → When mở `/dang-ky` từ trình duyệt tích hợp của VS Code → Then ảnh bàn ăn hiển thị sau khi Vite phân giải đường dẫn qua import. Edge xác nhận URL của ảnh trả HTTP 200 và JPEG giải mã được ở độ rộng 1.672 px. Vite build xuất ảnh với tên có hash.
+- **UI-29**. Given ảnh nền tải được → When mở Đăng ký cơm trên Edge ở bảy độ rộng từ 320 đến 1.440 px → Then khung trắng bán trong suốt, ảnh phía sau khung mờ 9 px và trang không tràn ngang. Đã xem ảnh chụp ở 375 và 1.440 px. Kiểm tra thêm Mua thêm vé, Chợ vé, Thông tin cá nhân và nền dự phòng khi chặn yêu cầu ảnh. Đăng nhập dùng ảnh riêng. Quản trị dùng bố cục riêng.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. API và SQL cùng trả tổng tháng 75.000đ. Ba vé thử khớp bản chụp trước smoke trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke`. Đã kiểm tra catalog bản sao lưu `before-user-background-dev-fix.dump`.
+
+## 03/12/2026 — Ảnh nền khu vực nhân viên
+
+- **UI-28**. Given nhân viên đăng nhập trên Edge → When mở Đăng ký cơm, Mua thêm vé, Chợ vé và Thông tin cá nhân → Then bốn màn dùng cùng ảnh bàn ăn. Ảnh tải HTTP 200, khác tệp của màn Đăng nhập và không được dùng trong vùng Quản trị. Đo trên 7 độ rộng từ 320 đến 1.440 px, kiểm tra khung lịch và hồ sơ vẫn có nền trắng, ảnh cắt theo bố cục điện thoại. Khi chặn URL ảnh, lịch vẫn mở trên nền sáng dự phòng.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. SQL xác nhận ba vé khớp trước/sau và tổng tháng 75.000đ khớp API. PostgreSQL thử nghiệm `127.0.0.1:55481/mui_ui_smoke` đã xác minh và kiểm tra catalog bản sao lưu `before-user-workspace-photo.dump`. Rà diff với bản chụp trước sửa.
+- Ảnh được tạo bằng ImageGen tích hợp và mã hóa thành JPEG 1.672 × 941 px, 202.782 byte. [Tệp ảnh nền khu vực nhân viên](../frontend/src/assets/user-lunch-room.jpg)
+
+### Prompt ImageGen cho ảnh nền khu vực nhân viên
+
+> Tạo ảnh chụp ẩm thực chân thực, sáng và thoáng để làm nền khu vực nhân viên của hệ thống đặt cơm trưa. Ảnh ngang 16:9, góc chụp chéo khoảng 35 độ như ngồi trước bàn. Bối cảnh là bàn gỗ sáng trong phòng ăn Việt Nam cạnh cửa sổ, ánh nắng dịu. Góc dưới bên phải có mâm cơm với cá kho trong tô gốm nâu, bát canh rau xanh, bát cơm nhỏ và rau luộc. Các món và đồ gốm hiện rõ ở cạnh dưới và bên phải; vùng giữa và phía trên sáng, ít chi tiết, phù hợp đặt giao diện phía trước. Tông kem, gỗ ấm và xanh lá nhạt, khác hẳn ảnh chụp từ trên xuống trên nền xanh navy. Không người, không chữ, không logo, không watermark. Chỉ tạo ảnh nền.
+
+## 03/12/2026 — Dòng giới thiệu Đăng nhập
+
+- **LOGIN-UI-06**. Given mở Đăng nhập trên Edge ở 1.440 px → When đọc dòng thứ ba trong phần giới thiệu → Then nội dung là “Mua thêm vé ăn”. Maven đạt 34/34 và Vite build thành công với cảnh báo kích thước chunk. Smoke đăng nhập nhân viên và Admin đạt. SQL xác nhận ba tài khoản khớp trước và sau trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke` đã kiểm tra catalog bản sao lưu `before-login-copy.dump`. Diff được so với bản chụp trước sửa.
+
+## 03/12/2026 — Ảnh nền Đăng nhập
+
+- **LOGIN-UI-05**. Given mở Đăng nhập trên Edge → When ảnh tải thành công → Then desktop dùng ảnh cho cả vùng đăng nhập, điện thoại dùng ảnh trong khung nhận diện, chữ và biểu mẫu vẫn đọc rõ. Kiểm tra bố cục tại 9 độ rộng từ 320 đến 1.920 px và xem ảnh chụp ở 375, 1.213 và 1.440 px. Chặn URL JPEG trong Edge để xác nhận nền dự phòng vẫn hiển thị và ô đăng nhập vẫn dùng được.
+- Smoke thử mật khẩu sai nhận 401, hiện/ẩn mật khẩu, đăng nhập nhân viên có ghi nhớ, tải lại phiên, đăng xuất và đăng nhập Admin. Vai trò khớp SQL và ba hàng tài khoản khớp trước/sau trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke`, đã kiểm tra catalog của `before-login-photo.dump`. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Rà diff với bản chụp trước sửa.
+- Ảnh được tạo bằng ImageGen tích hợp và mã hóa thành JPEG 1.672 × 941 px, 248.338 byte. [Tệp ảnh nền](../frontend/src/assets/login-lunch.jpg)
+
+### Prompt ImageGen cho ảnh nền Đăng nhập
+
+> Tạo ảnh chụp ẩm thực chân thực làm nền màn đăng nhập hệ thống đặt cơm trưa, bố cục ngang 16:9. Chụp từ trên xuống một suất cơm Việt Nam với cơm trắng, gà nướng sả, dưa leo, rau xanh và chén nước chấm nhỏ trên mặt bàn đá xanh navy mờ. Cụm thức ăn rõ nét nằm ở phần ba bên trái và hơi thấp hơn tâm. Vùng trên, giữa và phải có nền tối thoáng để đặt chữ và biểu mẫu. Ánh sáng cửa sổ dịu, màu thực phẩm tự nhiên, không người, không chữ, không logo, không watermark. Chỉ tạo ảnh nền.
+
+## 03/12/2026 — Căn lại giao diện Đăng nhập
+
+- **LOGIN-UI-04**. Given mở Đăng nhập trên Edge → When đo ở 320, 375, 430, 650, 651, 768, 1.024, 1.440 và 1.920 px → Then khung nằm giữa theo chiều ngang, nhóm nhận diện và biểu mẫu cùng trục với từng phần. Trên desktop, hai phần cùng kích thước, tiêu đề ngang nhau và khung căn giữa theo chiều dọc. Trên điện thoại, hai phần xếp dọc và không tràn ngang. Ở 320 × 568 px, cuộn dọc tới nút Đăng nhập được.
+- Đã kiểm tra hiện/ẩn mật khẩu, lỗi 401 khi nhập sai, đăng nhập nhân viên có ghi nhớ, tải lại phiên, đăng xuất và đăng nhập Admin bằng session storage. Mở đường dẫn hồ sơ khi chưa đăng nhập rồi đăng nhập dẫn về `/dang-ky` trên cả hai bản. SQL đối chiếu đúng tài khoản, vai trò và trạng thái với phiên đăng nhập. Ba hàng tài khoản khớp trước và sau trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke` đã sao lưu bằng `before-login-layout.dump`. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Đã kiểm tra diff với bản chụp trước sửa.
+
+## 03/12/2026 — Bố cục Thông tin nhân viên
+
+- **ADMIN-EMPLOYEE-LAYOUT-01**. Given quản trị viên đăng nhập và mở Thông tin nhân viên → When đo hộp thoại ở 320, 375, 1.205 và 1.440 px trên Edge → Then tiêu đề và avatar căn giữa trong sai số dưới 1 px, hai cột thông tin bằng nhau và hai nút đều kích thước. Ở viewport 1.205 × 480 px, cuộn hết nội dung vẫn giữ tiêu đề và hàng nút tại cùng vị trí. Bảng vé cuộn ngang trên điện thoại, ngày ăn và giá vé nằm trên một dòng.
+- Đã mở chế độ sửa, xác minh giá trị các trường rồi hủy. Đã mở hộp thoại hủy suất và dùng Escape để đóng, sau đó xác minh vẫn ở Thông tin nhân viên. Tài khoản ngừng hoạt động hiện nút Kích hoạt lại và lịch sử rỗng đúng với API. SQL trên PostgreSQL thử nghiệm `127.0.0.1:55481/mui_ui_smoke` đối chiếu đúng nhân viên và ba mã vé. Đã xác minh catalog của `before-employee-details-layout.dump` trước smoke. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Rà diff khoảng trắng với bản chụp trước sửa.
+
+## 03/12/2026 — Trạng thái hoạt động của nhân viên
+
+- **ADMIN-EMPLOYEE-STATUS-01**. Given quản trị viên mở chi tiết nhân viên thử → When hủy xác nhận ngừng hoạt động → Then trình duyệt không gửi PATCH. Khi xác nhận ngừng hoạt động rồi kích hoạt lại, trình duyệt gửi đúng hai PATCH với `active=false` và `active=true`. Nút, nhãn và danh sách cập nhật theo API. Trong thời gian ngừng hoạt động, cả đăng nhập mới và JWT đã cấp đều nhận 401. Khi kích hoạt lại, đăng nhập thành công. Lưu thông tin nhân viên đang ngừng hoạt động giữ trạng thái và request sửa không có trường `active`. Kiểm tra thêm USER bị từ chối với 403 khi đổi trạng thái, Admin tự ngừng nhận 409 và API DELETE tương thích vẫn ngừng tài khoản thử.
+- **ADMIN-EMPLOYEE-STATUS-02**. Given có hai tài khoản hoạt động và một tài khoản ngừng hoạt động ở hai phòng ban → When lọc trên Edge ở 1.205 và 375 px → Then các hàng và số đếm khớp trạng thái. Kết hợp phòng ban và từ khóa cho kết quả tương ứng, bộ lọc hiển thị trạng thái rỗng khi không khớp, Xóa lọc khôi phục danh sách đầy đủ.
+- PostgreSQL thử nghiệm `127.0.0.1:55481/mui_ui_smoke` được xác minh và kiểm tra catalog của `before-employee-status.dump` trước smoke. SQL xác nhận trạng thái cuối của ba tài khoản khớp API, đồng thời mã vé, ngày ăn, trạng thái, giá và chủ sở hữu của cả ba vé thử khớp bản chụp trước thao tác. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Rà diff khoảng trắng bằng `git diff --no-index --check` với bản chụp trước chỉnh sửa.
+
+## 03/12/2026 — Thu gọn Thông tin cá nhân
+
+- **PROFILE-UI-01**. Given nhân viên đăng nhập qua JWT → When mở Thông tin cá nhân từ menu tài khoản trên Edge ở 375 và 1.366 px → Then biểu mẫu chỉ có tên đăng nhập, họ và tên, số điện thoại, phòng ban và hai ô đổi mật khẩu. Kiểm tra DOM và ảnh chụp ở cả hai độ rộng. Lưu họ tên, điện thoại và mật khẩu thành công, tải lại thấy thông tin mới. API đăng nhập trả 401 với mật khẩu cũ và thành công với mật khẩu mới trước khi khôi phục mật khẩu của tài khoản thử.
+- API và SQL cùng xác nhận hồ sơ giữ đúng email, mã nhân viên, vai trò và trạng thái tài khoản. Dùng PostgreSQL riêng tại `127.0.0.1:55481/mui_ui_smoke`, xác minh đích và kiểm tra catalog bản sao lưu `before-profile-fields.dump` trước smoke. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Rà diff khoảng trắng bằng `git diff --no-index --check` với bản chụp trước sửa.
+
+## 03/12/2026 — Viền bảng Nhân viên
+
+- **ADMIN-UI-07**. Given quản trị viên đăng nhập bằng JWT và danh sách có kết quả → When mở Nhân viên trên Edge ở 375, 1.154 và 1.366 px → Then đường phân cách giữa số nhân viên và tiêu đề cột dày 1 px, lớp cuộn bên trong có bán kính góc 0 px và khung ngoài vẫn bo góc. Ở 375 px, cuộn ngang trong bảng hoạt động. Tìm `mui_user` cập nhật số đếm về một nhân viên và mép bảng vẫn liền. Bảng Phòng ban giữ kiểu viền hiện có.
+- So sánh ảnh trước và sau tại 1.154 px. Hai tài khoản hiển thị khớp API và SQL trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke`. Đã xác minh đích và kiểm tra catalog bản sao lưu `before-employee-heading.dump` trước smoke. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Rà diff khoảng trắng bằng `git diff --no-index --check` với bản chụp trước sửa.
+
+## 03/12/2026 — Tích hợp Material UI
+
+- **UI-MUI-01**. Given hai bản giao diện dùng cùng tài khoản và PostgreSQL thử nghiệm → When so sánh trên Edge ở 13 độ rộng từ 320 đến 1.600 px → Then vị trí và kích thước của thanh bên, lịch, các khung đăng ký và nút Lưu khớp giữa hai bản. Cả hai giữ cùng màu nền thanh bên và lịch. Đã xem ảnh đăng nhập, đăng ký, mua thêm và quản trị trên desktop hoặc điện thoại. Kịch bản lịch có sẵn `--calendar-ratio` thất bại ở kỳ vọng xếp ba khung tại 760 px trên cả hai bản.
+- Given tài khoản nhân viên hoặc quản trị và JWT thật → When đăng nhập, đổi hiển thị mật khẩu, thao tác lịch/Hoàn tác/Lưu, xem ảnh thực đơn, tra cứu phòng, sửa hồ sơ, gửi và duyệt mua thêm → Then các luồng chạy qua API. Escape đóng hộp thoại và thực đơn trả tiêu điểm về nút mở. Khi chặn riêng API báo giá, thông báo lỗi kết nối và nút Thử lại xuất hiện, bấm Thử lại sau khi khôi phục kết nối tải được giá. API Admin trả 401 khi chưa đăng nhập và 403 với JWT nhân viên. Đã kiểm tra điều hướng và tải bảng báo cáo, trình duyệt không ghi nhận ngoại lệ JavaScript.
+- PostgreSQL 18.6 thử nghiệm tại `127.0.0.1:55481/mui_ui_smoke`. Xác minh đích và kiểm tra catalog của `before-flyway.dump` trước Flyway, sau đó kiểm tra `before-browser-fixtures.dump` trước khi tạo dữ liệu thử. Flyway áp dụng 14/14 migration. SQL xác nhận hồ sơ cập nhật đúng, ảnh PNG 68 byte khớp nội dung API, yêu cầu đã duyệt phát hành một vé 25.000đ. Tổng tháng có ba vé gồm hai vé đăng ký và một vé mua thêm, API và SQL cùng trả 75.000đ.
+- `mvn test` đạt 34/34. `npm run build` thành công. Vite cảnh báo chunk ứng dụng 575 kB và chunk ExcelJS 940 kB sau khi minify. Workspace thiếu `.git`, đã rà thay đổi bằng `git diff --no-index` và đối chiếu khoảng trắng với bản chụp trước sửa.
+
 ## Delta ngày bán vé và giờ chốt 30/11/2026
 
 - Given 30/11 là ngày hiện tại và còn trước 12:00 giờ Việt Nam, When nhân viên mở Chuyển nhượng vé, Then có thể chọn hôm nay để đăng bán vé sẵn có; API cũng cho phép đăng bán và nhận vé cho hôm nay.
@@ -213,6 +276,7 @@ Hai cảnh báo còn lại: ExcelJS nằm trong chunk tải động trên 500 kB
 
 - Cài ntd và @ant-design/icons, cấu hình theme/locale tiếng Việt dùng chung; cập nhật thanh đầu trang, đăng nhập, lịch chọn ngày, bảng tóm tắt và panel suất thứ Sáu, đồng thời áp hệ thống màu/khoảng cách responsive cho hồ sơ, Admin và các trang nghiệp vụ.
 - Lịch vẫn hiển thị dạng lưới tháng. Nút từng ngày giữ nguyên onToggleDate/onViewCancelled, trạng thái bản nháp, khóa ngày, số vé, và hành động lưu đăng ký; không đổi API.
+-
 pm run build: PASS. Cảnh báo chunk JavaScript chính khoảng 827 kB và chunk ExcelJS khoảng 940 kB.
 - Rà soát trực quan qua browser chưa thực hiện được vì browser access host trong phiên không khả dụng; chưa xác minh layout bằng ảnh chụp.
 
@@ -221,6 +285,7 @@ pm run build: PASS. Cảnh báo chunk JavaScript chính khoảng 827 kB và chun
 
 - Theo phản hồi người dùng, giữ lại bố cục lịch cũ với dải ngày lớn bên trái và lưới tháng bên phải, giới hạn khung đăng ký theo chiều rộng cũ.
 - Khôi phục phân biệt màu: ngày có vé thường dùng vàng cam (#ffb91f); suất đặc biệt thứ Sáu dùng đỏ cam (#ef5538), giữ nhãn số vé và màu chú thích tương ứng. CSS màu được đặt ưu tiên để rule Ant Design không ghi đè.
+-
 pm run build: PASS; cảnh báo chunk chính ~827 kB và ExcelJS ~940 kB. Browser host vẫn không khả dụng để chụp/đối chiếu trực quan.
 
 
@@ -376,8 +441,101 @@ pm run build: PASS; cảnh báo chunk chính ~827 kB và ExcelJS ~940 kB. Browse
 - API JWT trả 400 cho 30/11 và 01/12, bảng giá giữ nguyên sau hai yêu cầu đó. Sửa mốc 02/12 thành 58.000đ thành công. SQL xác nhận vé 01/12 giữ 50.000đ, vé 02/12 tính 58.000đ và vé 03/12 giữ mức 60.000đ đã lên lịch. Tổng báo cáo tháng khớp SQL ở 1.169.000đ.
 - Đã xác minh bản sao lưu `before-tomorrow-inclusive.dump` từ PostgreSQL 18.6 thử nghiệm riêng trước khi lưu giá. Maven test đạt 32/32, Vite build đạt với cảnh báo kích thước chunk ExcelJS. Đã rà soát trực tiếp các đoạn sửa vì workspace thiếu `.git`. Bản sửa mới chạy trên môi trường thử nghiệm.
 
-## Kiểm tra bản ver2 trước khi đẩy (2026-12-01)
+## 02/12/2026 — Nhật ký backend theo ngày và PostgreSQL
 
-- Checkout riêng từ `dthinh1900/He-thong-dat-com` tại `d889c9d`. Bản mã nguồn gồm thay đổi giao diện và đơn giá đã kiểm thử. Kiểm tra diff trên checkout Git đạt, giữ V1–V12 và thêm V13.
-- Maven test 32/32. Vite build đạt với cảnh báo kích thước chunk ExcelJS. Flyway xác thực V1–V13 trên PostgreSQL thử nghiệm riêng đã sao lưu.
-- API JWT từ chối mốc 01/12. Edge lưu giá 59.000đ từ 02/12 và tổng lịch mẫu đổi từ 267.000đ lên 268.000đ. SQL xác nhận năm vé ngày 02/12 đổi giá, mốc 01/12 và 03/12 giữ giá đã đặt, tổng tháng khớp API ở 1.174.000đ.
+- **LOG-01**. Given Logback dùng giờ Việt Nam → When mô phỏng thời điểm ngay trước và sau 00:00 → Then hai dòng được ghi đúng tệp `application-2026-12-02.log` và `application-2026-12-03.log`. Trên backend chạy thật, các dòng kết quả API và job được đối chiếu nguyên dòng giữa console và file.
+- **LOG-02**. Given có tài khoản thử nghiệm USER và ADMIN → When gọi health, đăng nhập, API cá nhân, API Admin và gây lỗi truy vấn trên DB riêng → Then đối chiếu được mã `X-Request-Id`, route, mã HTTP 200/401/403/404/500 và thời lượng trong file/SQL. Edge qua Vite xác nhận đăng nhập, lịch đăng ký trên desktop/điện thoại và Tổng quan Admin. Ba mã request lấy từ trình duyệt khớp file và ba dòng SQL tương ứng. JWT, mật khẩu thử và các giá trị đánh dấu trong query, cookie, URL và header gửi vào đều vắng mặt trong console/file.
+- **LOG-03**. Given job hết hạn bài bán vé chạy mỗi phút → When lượt đầu không có bài, lượt sau bị tạm thu quyền đọc bảng chợ vé, rồi khôi phục quyền và thêm một bài đã quá hạn → Then PostgreSQL và log ghi `SUCCESS` với 0, `FAILED` với loại lỗi và `SUCCESS` với 1. SQL xác nhận bài thành `EXPIRED`, vé về `AVAILABLE` và có một sự kiện hết hạn trong `audit_logs`.
+- **LOG-04**. Given tạm thu quyền INSERT vào `api_request_logs` → When gọi health → Then API vẫn trả 200, console/file có cảnh báo kèm mã request và DB ghi lại được sau khi cấp lại quyền. Kiểm tra riêng với executor đầy xác nhận lời gọi ghi log trả về và file có cảnh báo kèm mã.
+- PostgreSQL 18.6 thử nghiệm riêng tại `127.0.0.1:55429/meal_logging_20261202_smoke`. Xác minh catalog của `before-v14.dump` bằng `pg_restore --list` sau V13 và trước khi chạy V14. Sau V14, Flyway có 14 migration thành công và hai tài khoản thử nghiệm từ bản trước vẫn đăng nhập được. Hash của 13 file migration cũ giữ nguyên.
+- `mvn.cmd test` đạt 32/32. `npm.cmd run build` thành công với cảnh báo kích thước chunk ExcelJS. Rà soát thay đổi bằng bản chụp file và `git diff --no-index --check` vì workspace thiếu `.git`.
+
+## 02/12/2026 — Tra cứu phòng và tổng quan đặt cơm
+
+- **MEAL-UI-01**. Given hai ngày 07/12 và 08/12 còn mở → When chọn cả hai, bỏ chọn rồi chọn lại một ngày → Then lịch cập nhật bản nháp, không hiện toast và không gửi POST. Bấm Lưu một lần trả HTTP 200, hiện thông báo thành công và tạo hai vé đúng ngày. Edge xác nhận 01/12 bị khóa, có viền đứt, lý do và con trỏ hạn chế.
+- **MEAL-UI-02**. Given tài khoản có đồng nghiệp cùng phòng và có người thuộc phòng khác → When mở Tra cứu phòng cạnh ngày hoặc qua đường dẫn cũ → Then Edge desktop và 375 px hiện hộp thoại với một người Đã đặt và một người Chưa đặt. API chỉ trả phòng của phiên JWT, bỏ qua thông tin chi phí cá nhân trong phản hồi tra cứu. Yêu cầu phòng khác trả 403 và yêu cầu thiếu JWT trả 401.
+- **MEAL-ADMIN-01**. Given hai phòng có vé thường ngày 02/12 và một người có cả suất thường mua thêm lẫn suất đặc biệt ngày 04/12 → When mở Quản trị từ dropdown → Then Tổng quan ngày hiện đủ hai phòng, cả trạng thái Chưa đặt, 2 suất và 50.000đ. Ngày thứ Sáu hiện 1 thường, 1 đặc biệt và 65.000đ. Tải XLSX từ Edge và đọc lại được đúng một dòng nhân viên cùng hai loại suất và 65.000đ. Sau khi lưu hai ngày trong bài thử nhân viên, chế độ tháng và SQL cùng ghi 6 suất, 165.000đ. Ở 375 px, cột phòng rộng 114 px và chỉ khung bảng cuộn ngang.
+- **MEAL-ADMIN-02–03**. Given Admin dùng menu riêng → When thu gọn sidebar, chuyển Nhân viên/Phòng ban và mở biểu mẫu thêm người → Then trình duyệt xác nhận hai phần tách riêng và biểu mẫu bỏ mã nhân viên/email. API tạo tài khoản không cần mã, sửa vẫn dùng cùng mã nội bộ. Tải ảnh cho tuần 23/11 và 30/11, API trả đúng hai tuần và byte ảnh. Edge mở lại được ảnh tuần 23/11 từ danh sách.
+- PostgreSQL 18.6 riêng tại `127.0.0.1:55429/meal_logging_20261202_smoke`. Kiểm tra catalog của `before-ui-smoke.dump` bằng `pg_restore --list` trước khi ghi dữ liệu thử. Flyway xác thực 14 migration. Maven đạt 32/32. Vite build thành công với cảnh báo chunk ExcelJS. Kiểm tra diff bằng bản ZIP nguồn và `git diff --no-index --check` vì workspace thiếu `.git`.
+- XLSX hiện dùng các cột ngày/tháng, phòng ban, họ tên, số suất, loại suất khi có và tiền ăn. Cần mẫu chị Linh ghim để đối chiếu định dạng.
+
+## 02/12/2026 — Kích thước nút ngày trên lịch
+
+- **UI-23**. Given lịch tháng có vòng tròn chú thích và nút ngày có số vé → When đăng nhập bằng Edge qua Vite và xem lịch từ 320 đến 1600 px → Then nút ngày tròn, đường kính chênh tối đa 2 px so với vòng chú thích ở chín độ rộng đã thử. Lịch đủ bảy cột, không tràn. Khi chuyển sang tháng có sáu hàng, nền cao thêm đúng một hàng. Hai ảnh ở 390 và 1280 px xác nhận số ngày và dấu đếm `1–1` đọc được.
+- Browser smoke `node tests/browser-smoke.mjs --calendar-ratio` qua đăng nhập JWT và API lịch tháng, không gửi yêu cầu lưu. PostgreSQL 18.6 riêng tại `127.0.0.1:55429/meal_logging_20261202_smoke` có backup `before-calendar-smoke.dump` đã kiểm tra catalog. SQL xác nhận 04/12 có một suất thường và một suất đặc biệt.
+- Maven đạt 32/32. Vite build thành công với cảnh báo chunk ExcelJS. Kiểm tra diff theo từng file từ bản chụp trước khi sửa vì workspace thiếu `.git`.
+
+## 02/12/2026 — Khoảng cách giữa thứ và ngày trên lịch
+
+- **UI-24**. Given lịch có bảy cột → When đăng nhập trên Edge và mở lịch ở chín độ rộng từ 320 đến 1600 px → Then lưới nằm giữa nền. Tâm tên thứ và tâm ngày thẳng hàng, khoảng cách tâm theo chiều ngang và dọc chênh dưới 0,2 px. Kiểm tra ảnh ở 390 và 1280 px xác nhận dấu đếm vé vẫn đọc được. Lịch chuyển được từ năm sang sáu hàng và không tràn khung.
+- `node tests/browser-smoke.mjs --calendar-ratio` đạt qua JWT và API lịch tháng. PostgreSQL riêng tại `127.0.0.1:55429/meal_logging_20261202_smoke` có backup đã kiểm tra catalog. SQL chỉ đọc xác nhận 04/12 có một suất thường và một suất đặc biệt. Maven đạt 32/32, Vite build thành công và kiểm tra diff theo bản chụp đạt.
+
+## 02/12/2026 — Thu gọn khung lịch
+
+- **UI-25**. Given lịch có bảy cột → When mở lịch qua Edge ở chín độ rộng từ 320 đến 1600 px → Then nền vàng có lề 12 px quanh lưới, cả khung rộng tối đa 343 px và dải tháng cao 56 px. Nút tháng trước và tháng sau tải được dữ liệu. Ảnh ở 390 và 1280 px xác nhận lịch vừa khung, đọc được dấu đếm vé và nằm cạnh Suất thứ Sáu ở bố cục hai cột.
+- Maven đạt 32/32. Vite build thành công. Browser smoke dùng JWT và API lịch tháng trên PostgreSQL riêng có backup `before-compact-smoke.dump` đã kiểm tra catalog. SQL chỉ đọc xác nhận 04/12 có một suất thường và một suất đặc biệt. Rà diff theo bản chụp trước sửa.
+
+## 02/12/2026 — Ba bảng bằng nhau trên màn Đăng ký cơm
+
+- **UI-26**. Given màn Đăng ký cơm có ba bảng → When mở trên Edge ở 1280, 1440 và 1600 px → Then Suất thứ Sáu ở trái, lịch ở giữa và Tổng kết tháng ở phải, chiều rộng và chiều cao lệch dưới 1 px. Ở 320, 390 và 430 px, các bảng xếp dọc theo thứ tự lịch, Suất thứ Sáu, Tổng kết tháng.
+- Given danh sách đơn giá dài hơn phần hiển thị → When cuộn trong danh sách ở 1280 px → Then vùng đơn giá cuộn riêng, tổng tiền vẫn hiển thị trong khung Tổng kết tháng. Kiểm tra năm và sáu hàng ngày, căn cột, dấu đếm và điều hướng tháng đều đạt.
+- Maven đạt 32/32, Vite build và Edge smoke qua JWT/API đạt. PostgreSQL 18.6 riêng tại `127.0.0.1:55429/meal_logging_20261202_smoke` có backup `before-layout-smoke.dump` đã kiểm tra catalog. SQL chỉ đọc khớp giao diện với 4 ngày ăn, 5 vé và 140.000đ. Rà diff theo bản chụp trước sửa.
+
+## 02/12/2026 — Thu hẹp bố cục đăng ký theo hai bước
+
+- **UI-27**. Given ba bảng ngang bằng nhau → When thu khung nhìn Edge từ 1600 px qua các mức trung gian → Then Suất thứ Sáu và lịch vẫn cùng hàng ở 1100, 1000, 901 và 900 px. Tổng kết tháng chuyển xuống và khớp cả mép trái lẫn mép phải của hai bảng trên. Cặp 901/900 px đạt cả ở chiều cao 800 px có thanh cuộn.
+- Given vùng nội dung hẹp hơn → When thử 760, 650, 430, 390 và 320 px → Then lịch, Suất thứ Sáu và Tổng kết tháng xếp dọc theo thứ tự đó. Chiều rộng và chiều cao của ba khung lệch dưới 1 px. Đơn giá có thể cuộn riêng và tổng tiền hiển thị.
+- `node tests/browser-smoke.mjs --calendar-ratio` đạt ở 13 độ rộng qua JWT và API lịch tháng. PostgreSQL riêng có backup `before-responsive-smoke.dump` đã kiểm tra catalog. SQL chỉ đọc khớp 4 ngày, 5 vé, 140.000đ. Maven đạt 32/32, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Bố cục Quản trị và thanh tìm nhân viên
+
+- **ADMIN-UI-01**. Given admin đăng nhập trên Edge qua JWT → When mở chín mục ở 375 và 1366 px → Then cả 18 lượt hiển thị dữ liệu và trang không tràn ngang. Khi chặn API lấy danh sách nhân viên, trang hiện lỗi và nút Thử lại. Bỏ chặn rồi bấm Thử lại tải lại được danh sách.
+- **ADMIN-UI-02**. Given có dữ liệu thử → When dùng các thao tác trên trang → Then thêm và sửa phòng ban, tạo nhân viên, xem ảnh tuần 23/11, tải ảnh tuần 16/11, lưu giá vé thường 26.000đ từ 14/12 và lưu quy định đều thành công. Lịch sử trao đổi chuyển được giữa giao dịch hoàn tất và nhật ký. API duyệt và từ chối đều trả 200. SQL ghi yêu cầu số 2 là `APPROVED` với một vé và số 3 là `REJECTED` với không vé. Giờ chốt đã được trả về 12:00 sau bài thử.
+- **ADMIN-UI-03**. Given mở Đối soát chi tiết → When xem bảng, bung biểu đồ, chọn ngày 02/12 và xem vé của một nhân viên → Then bảng nằm trên biểu đồ, bộ lọc ngày và danh sách vé hoạt động. Edge tải được tệp báo cáo XLSX. SQL và giao diện cùng ghi ngày 02/12 có 2 vé, 50.000đ và tháng 12 có 7 vé, 190.000đ.
+- **ADMIN-UI-04**. Given mở Nhân viên ở 375 và 1366 px → When tìm theo tên hoặc tài khoản, chọn phòng ban và xóa bộ lọc → Then ô tìm liền với nút Tìm kiếm, kết quả khớp bộ lọc và có thông báo khi không tìm thấy. Nút Import Excel cạnh nút Thêm nhân viên, hai nút cùng màu và chiều cao. Hộp thoại vừa màn hình 375 px, tải được tệp mẫu và đọc lại được tiêu đề. Edge xem trước một dòng hợp lệ, gửi API nhập trả 201 và thấy nhân viên mới trong danh sách. SQL xác nhận tài khoản nhập và tài khoản tạo tay cùng thuộc phòng thử.
+- PostgreSQL 18.6 thử riêng ở `127.0.0.1:55429/meal_logging_20261202_smoke` có backup `before-admin-workspace.dump` đã kiểm tra bằng `pg_restore --list` trước khi thử. Maven đạt 32/32 và Vite build thành công với cảnh báo kích thước chunk ExcelJS. Kiểm tra toàn bộ diff theo bản chụp trước sửa bằng `git diff --no-index --check` do workspace thiếu `.git`.
+
+## 02/12/2026 — Hết hạn yêu cầu mua thêm vé
+
+- **PURCHASE-EXP-01**. Given yêu cầu còn chờ → When kiểm thử với đồng hồ cố định ở 23:59:59 và 00:00 theo giờ Việt Nam → Then chỉ mốc 00:00 chuyển sang `REJECTED`. Trên PostgreSQL, job tự từ chối hai yêu cầu của ngày hiện tại và ngày đã qua trước khi gọi API danh sách. Lần chạy kế tiếp ghi 0. SQL xác nhận mỗi yêu cầu hết hạn có một dòng `REJECT_PURCHASE` của hệ thống, có giờ xử lý và không sinh vé. Yêu cầu tương lai còn chờ, và dữ liệu yêu cầu đã xử lý giữ nguyên.
+- **PURCHASE-EXP-02**. Given chưa đến lượt chạy của job → When gọi API duyệt quá hạn, sau đó mở lịch sử nhân viên hoặc danh sách quản trị → Then PATCH trả 409 và các API danh sách cập nhật được trạng thái. API lịch sử nhân viên chỉ cập nhật yêu cầu của tài khoản đó. Báo giá và gửi cho hôm nay trả 400. Edge ở 375 px hiển thị yêu cầu hết hạn là Từ chối và chặn hôm nay. Edge ở 1366 px thấy yêu cầu hết hạn trong bộ lọc Từ chối. Gửi và duyệt yêu cầu ngày mai qua giao diện thành công, SQL xác nhận phát hành đúng một vé.
+- PostgreSQL 18.6 thử riêng ở `127.0.0.1:55429/meal_logging_20261202_smoke`, đã kiểm tra bản `before-purchase-expiry.dump` bằng `pg_restore --list` trước khi thêm dữ liệu thử. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk ExcelJS. Rà diff bằng `git diff --no-index --check` đối chiếu bản chụp trước sửa.
+
+## 02/12/2026 — Nút Thực đơn và thanh đầu trang Quản trị
+
+- **ADMIN-UI-05**. Given admin đã đăng nhập và mở ảnh thực đơn của tuần 16/11 → When kiểm tra Edge ở 1920, 375 và 320 px → Then hai nút Tuần này và Chọn ảnh cùng hàng, cùng màu nền, viền và chiều cao. Logo và nhóm avatar cách hai mép 24 px trên desktop, 14 px trên điện thoại, trang không tràn ngang. Menu avatar vẫn mở và quay về được màn Đăng ký cơm.
+- Given đang xem tuần 16/11 → When bấm Chọn ảnh, chọn PNG rồi bấm Tuần này → Then bộ chọn tệp mở, ảnh xem trước xuất hiện và tuần được đưa về 30/11. API qua JWT đọc được ảnh các tuần. SQL so sánh ba tuần và mã băm nội dung ảnh trước và sau, kết quả khớp. PostgreSQL riêng có backup `before-menu-toolbar.dump` đã kiểm tra catalog.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk ExcelJS. Rà diff theo bản chụp trước sửa bằng `git diff --no-index --check`.
+
+## 02/12/2026 — Thanh bên và điều hướng SPA
+
+- **NAV-01**. Given đăng nhập bằng tài khoản nhân viên hoặc quản trị → When chuyển mục trên Edge và dùng Back → Then URL, nội dung và mục đang xem khớp nhau. 14 lượt bấm liên kết bao phủ các mục của hai khu vực. Đối chiếu DOM xác nhận tài liệu, header và thanh bên giữ cùng phần tử khi chuyển trong khu vực. Link trực tiếp đến Mua thêm vé và Thực đơn tải đúng màn hình. Menu avatar vào được Quản trị và quay về Đăng ký cơm. Tài khoản nhân viên không thấy mục Quản trị và được chuyển về Đăng ký cơm nếu mở link Quản trị trực tiếp.
+- **NAV-02**. Given thanh bên đang mở ở 1920 hoặc 820 px → When dùng phím cách tại nút Thu gọn rồi bấm một biểu tượng hoặc khoảng trống cuối dải → Then dải rộng 72 px, có dấu ở biểu tượng hiện tại, mở lại được mà giữ nguyên URL. Focus chuyển qua lại giữa nút Thu gọn và dải. Ở 760 và 375 px, nút menu mở danh sách dọc, danh sách đóng khi chọn mục và trang không bị tràn ngang. Hai khu vực có cùng màu thanh bên và header đều cách hai mép 24 px ở 1920 px.
+- Edge dùng API thật qua JWT trên PostgreSQL 18.6 thử riêng, có bản `before-shared-spa.dump` đã kiểm tra catalog. SQL trước và sau khớp với 2 vé, 50.000đ ngày 02/12 và 8 vé, 215.000đ trong tháng. Số tài khoản và số tuần thực đơn giữ nguyên. Maven đạt 34/34 và Vite build thành công với cảnh báo chunk ExcelJS. Diff đối chiếu bản chụp trước sửa.
+
+## 02/12/2026 — Bỏ nhãn cuối thanh menu
+
+- **NAV-03**. Given đăng nhập bằng tài khoản nhân viên hoặc quản trị → When mở thanh bên trên Edge → Then DOM của cả hai menu không còn nhãn khu vực ở cuối. Chạy lại 14 lượt chuyển mục, thu gọn, mở lại và dùng menu màn hình nhỏ ở 375, 760, 820 và 1920 px đều đạt.
+- PostgreSQL riêng có backup `before-menu-footer.dump` đã kiểm tra catalog. Đối soát số vé, tiền ăn, tài khoản và thực đơn trước và sau khớp. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Căn tiêu đề các màn Quản trị
+
+- **ADMIN-UI-06**. Given đăng nhập Quản trị → When mở chín màn trên Edge ở 375, 820 và 1920 px, gồm cả lúc thu gọn thanh bên → Then mép trái tiêu đề và khung nội dung tương ứng lệch 0 px trong 36 lần đo. Tổng quan khớp bộ lọc, thẻ thống kê và bảng. Thực đơn khớp khung Thực đơn đã lưu.
+- Browser smoke dùng JWT và PostgreSQL thử riêng có backup `before-admin-title.dump` đã kiểm tra catalog. SQL xác nhận các tổng vé, tiền, số tài khoản và số tuần thực đơn khớp trước và sau. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Header và khung đăng nhập
+
+- **LOGIN-UI-01**. Given mở trang Đăng nhập trên Edge → When đo chín độ rộng từ 320 đến 1920 px → Then tiêu đề nhận diện vừa một dòng, biểu tượng và nhãn nội bộ nằm giữa khung. Header có logo về phía trái và không có liên kết Đăng nhập. Biểu mẫu vẫn có nút Đăng nhập.
+- When thử hiện và ẩn mật khẩu, đăng nhập lần lượt bằng tài khoản nhân viên và quản trị, sau đó mở Quản trị → Then API đăng nhập trả 200 cho cả hai tài khoản và dùng cùng phần tử header với kích thước và vị trí logo khớp. SQL đối soát dữ liệu trước và sau trên PostgreSQL riêng có backup `before-login-header.dump`. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Cảnh báo kiểu trong test hết hạn vé
+
+- Given Mockito trả về hai `List<TicketPurchase>` theo thứ tự qua `thenReturn` → When biên dịch bản trước và sau với `javac -Xlint:unchecked -Werror` → Then bản trước tái hiện cảnh báo tạo mảng generic và bản sửa biên dịch thành công. Test vẫn kiểm tra hai lần chạy chỉ tạo một bản ghi nhật ký. Maven đạt 34/34 và Vite build thành công. Edge đăng nhập bằng hai loại tài khoản qua JWT. SQL đối soát trước và sau khớp trên PostgreSQL riêng có backup `before-mockito-warning.dump` đã kiểm tra catalog. Diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Căn giữa nội dung đầu khung đăng nhập
+
+- **LOGIN-UI-02**. Given mở trang Đăng nhập trên Edge → When đo chín độ rộng từ 320 đến 1920 px → Then nhãn nội bộ được bỏ, tiêu đề nằm một dòng phía trên biểu tượng và cả hai căn giữa khung xanh. Tiêu đề và hướng dẫn đăng nhập căn giữa khung biểu mẫu, độ lệch đo được dưới 0,01 px. Thử đăng nhập nhân viên và quản trị qua API JWT thành công, SQL trước và sau khớp trên PostgreSQL riêng có backup `before-login-center.dump`. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 02/12/2026 — Căn hàng tiêu đề và biểu tượng đăng nhập
+
+- **LOGIN-UI-03**. Given mở trang Đăng nhập trên Edge → When đo chín độ rộng từ 320 đến 1920 px → Then tên hệ thống và biểu tượng cùng hàng, vừa khung. Khi hai khung đặt cạnh nhau, hàng đó ngang tâm tiêu đề Đăng nhập với độ lệch dưới 0,01 px. Đăng nhập nhân viên và quản trị qua JWT thành công. SQL trước/sau khớp trên PostgreSQL riêng có backup `before-login-row.dump`. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.

@@ -13,8 +13,10 @@ const output = process.env.MEAL_SMOKE_OUTPUT ?? '../.local/browser-smoke';
 const layoutOnly = process.argv.includes('--layout-only');
 const pricesAndFriday = process.argv.includes('--prices-friday');
 const calendarRates = process.argv.includes('--calendar-rates');
+const calendarRatio = process.argv.includes('--calendar-ratio');
 const desktopWidths = [1440, 1366, 1280];
 const mobileWidths = [320, 375, 430];
+const calendarWidths = [320, 390, 430, 650, 760, 900, 901, 1000, 1100, 1250, 1280, 1440, 1600];
 const employee = process.env.MEAL_SMOKE_EMPLOYEE;
 const admin = process.env.MEAL_SMOKE_ADMIN;
 const password = process.env.MEAL_SMOKE_PASSWORD;
@@ -130,6 +132,141 @@ async function openCompactNavigation(selector) {
     return list.dataset.expanded === 'true' && getComputedStyle(list).overflowY === 'auto'
       && buttons[0].offsetTop < buttons[1].offsetTop && list.scrollWidth <= list.clientWidth + 1;
   })()`), `${selector} opens as a vertically scrollable list`);
+}
+
+async function verifyCalendarRatio() {
+  const loaded = "!document.querySelector('.registration-panel__loading, .registration-panel [role=alert]')";
+  await until(loaded, 'registration calendar is ready');
+  const measure = () => evaluate(`(() => {
+    const board = document.querySelector('.month-calendar');
+    const frame = board.getBoundingClientRect();
+    const yellow = board.querySelector('.month-calendar__body').getBoundingClientRect();
+    const hero = board.querySelector('.month-calendar__hero').getBoundingClientRect();
+    const weekdays = board.querySelector('.month-calendar__weekdays');
+    const gridElement = board.querySelector('.month-calendar__days');
+    const days = gridElement.getBoundingClientRect();
+    const first = board.querySelector('.month-calendar__date');
+    const circle = first.getBoundingClientRect();
+    const legend = document.querySelector('.registration-legend__dot').getBoundingClientRect();
+    const fridayCard = document.querySelector('.friday-special-panel');
+    const summaryCard = document.querySelector('.registration-summary--bottom');
+    const friday = fridayCard.getBoundingClientRect();
+    const summary = summaryCard.getBoundingClientRect();
+    const total = summaryCard.querySelector('.registration-summary__total').getBoundingClientRect();
+    const close = (a, b) => Math.abs(a - b) < 1;
+    const sameSize = (a, b) => close(a.width, b.width) && close(a.height, b.height);
+    const grid = getComputedStyle(gridElement);
+    const badge = board.querySelector('.month-calendar__ticket-count');
+    const centerX = node => {
+      const rect = node.getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    };
+    const headers = Array.from(weekdays.children, centerX);
+    const columnSteps = headers.slice(1).map((x, index) => x - headers[index]);
+    const cells = Array.from(gridElement.children);
+    const nextRow = cells[cells.indexOf(first) + headers.length].getBoundingClientRect();
+    const axisErrors = cells.flatMap((cell, index) => cell.matches('button')
+      ? [Math.abs(centerX(cell) - headers[index % headers.length])] : []);
+    return {
+      width: yellow.width, height: yellow.height, diameter: circle.width, cellHeight: circle.height, legend: legend.width,
+      frameWidth: frame.width, heroHeight: hero.height,
+      fridayLeft: friday.right <= frame.left, summaryRight: summary.left >= frame.right,
+      cardsStacked: frame.bottom <= friday.top && friday.bottom <= summary.top
+        && close(frame.left, friday.left) && close(frame.left, summary.left),
+      pairMatches: sameSize(frame, friday),
+      allMatch: sameSize(frame, friday) && sameSize(frame, summary),
+      pairAligned: close(frame.top, friday.top), summaryAligned: close(frame.top, summary.top),
+      summarySpansPair: summary.top >= Math.max(frame.bottom, friday.bottom)
+        && close(summary.left, friday.left) && close(summary.right, frame.right),
+      panelsFit: [fridayCard, summaryCard].every(card => card.scrollWidth <= card.clientWidth + 1),
+      panelOverflow: [fridayCard, summaryCard].map(card => getComputedStyle(card).overflowY),
+      totalVisible: total.top >= summary.top && total.bottom <= summary.bottom,
+      top: weekdays.getBoundingClientRect().top - yellow.top, bottom: yellow.bottom - days.bottom,
+      left: days.left - yellow.left, right: yellow.right - days.right,
+      columnGap: parseFloat(grid.columnGap), rowGap: parseFloat(grid.rowGap),
+      columnStep: columnSteps[0], rowStep: nextRow.top - circle.top,
+      columnVariance: Math.max(...columnSteps) - Math.min(...columnSteps),
+      maxAxisError: Math.max(...axisErrors),
+      monthAbove: hero.bottom <= yellow.top + 1,
+      columns: grid.gridTemplateColumns.split(' ').length, rows: grid.gridTemplateRows.split(' ').length,
+      dateFont: parseFloat(getComputedStyle(first).fontSize),
+      weekdayFont: parseFloat(getComputedStyle(weekdays.firstElementChild).fontSize),
+      badgeFont: badge && parseFloat(getComputedStyle(badge).fontSize),
+      fits: board.scrollWidth <= board.clientWidth + 1,
+    };
+  })()`);
+  for (const width of [...calendarWidths].reverse()) {
+    await viewport(width, 1100);
+    const size = await measure();
+    assert.ok(size.fits && size.monthAbove && size.columns === 7, `calendar layout at ${width}px`);
+    assert.ok(size.frameWidth <= 344 && size.heroHeight <= 56, `compact calendar frame and header at ${width}px`);
+    assert.ok(Math.abs(size.diameter - size.cellHeight) < 0.2, `round days at ${width}px`);
+    assert.ok(Math.abs(size.diameter - size.legend) <= 2, `dates and legend dots are similar at ${width}px`);
+    assert.ok([size.top, size.right, size.bottom, size.left].every(padding => Math.abs(padding - 12) < 1),
+      `the frame fits the grid with equal padding at ${width}px`);
+    assert.ok(size.maxAxisError < 0.2 && size.columnVariance < 0.2, `weekdays align with evenly spaced columns at ${width}px`);
+    assert.ok(size.columnGap >= 6 && size.columnGap <= 12 && size.rowGap === size.columnGap, `compact gaps at ${width}px`);
+    assert.ok(Math.abs(size.columnStep - size.rowStep) < 0.2, `equal horizontal and vertical spacing at ${width}px`);
+    assert.ok(size.dateFont >= 12 && size.dateFont <= 15, `readable date numbers at ${width}px`);
+    assert.ok(size.weekdayFont >= 10 && size.weekdayFont <= 14, `readable weekdays at ${width}px`);
+    if (size.badgeFont) assert.ok(size.badgeFont >= 10, `readable ticket count at ${width}px`);
+    if (width >= 1250) {
+      assert.ok(size.fridayLeft && size.summaryRight && size.allMatch && size.pairAligned && size.summaryAligned,
+        `three equal panels in order at ${width}px`);
+    } else if (width >= 900) {
+      assert.ok(size.fridayLeft && size.pairMatches && size.pairAligned && size.summarySpansPair,
+        `summary moves below and spans the two columns at ${width}px: ${JSON.stringify(size)}`);
+    } else {
+      assert.ok(size.cardsStacked && size.allMatch, `three equally sized panels stack at ${width}px`);
+    }
+    assert.ok(size.panelsFit && size.panelOverflow.every(value => value === 'auto'), `panel overflow is handled at ${width}px`);
+    assert.ok(size.totalVisible, `monthly total stays visible at ${width}px`);
+    if ([390, 900, 1100, 1280, 1600].includes(width)) await capture(`calendar-ratio-${width}`);
+  }
+
+  for (const width of [901, 900]) {
+    await viewport(width, 800);
+    const size = await measure();
+    assert.ok(size.fridayLeft && size.summarySpansPair,
+      `the two-column layout persists across the sidebar breakpoint with a scrollbar at ${width}px`);
+  }
+
+  await viewport(1280, 1100);
+  assert.ok(await evaluate(`(() => {
+    const card = document.querySelector('.registration-summary--bottom');
+    const prices = card.querySelector('.registration-summary__price-list');
+    const total = card.querySelector('.registration-summary__total');
+    const extraRates = document.createElement('span');
+    extraRates.style.minHeight = '400px';
+    prices.append(extraRates);
+    try {
+      prices.scrollTop = prices.scrollHeight;
+      return prices.scrollTop > 0 && total.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom;
+    } finally {
+      extraRates.remove();
+      prices.scrollTop = 0;
+    }
+  })()`), 'a long price list scrolls independently and keeps the total visible');
+  const months = new Map();
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const size = await measure();
+    months.set(size.rows, size);
+    if (months.has(5) && months.has(6)) break;
+    const label = await evaluate("document.querySelector('.month-calendar').getAttribute('aria-label')");
+    await evaluate("document.querySelector('.month-calendar__navigation button:last-child').click()");
+    await until(`document.querySelector('.month-calendar').getAttribute('aria-label') !== ${JSON.stringify(label)} && ${loaded}`,
+      'next month has loaded');
+  }
+  assert.ok(months.has(5) && months.has(6), 'the calendar was measured with five and six rows');
+  const five = months.get(5);
+  const six = months.get(6);
+  assert.ok(Math.abs(six.height - five.height - six.diameter - six.rowGap) < 1, 'the yellow background fits one additional row');
+  const visibleMonth = await evaluate("document.querySelector('.month-calendar').getAttribute('aria-label')");
+  await evaluate("document.querySelector('.month-calendar__navigation button:first-child').click()");
+  await until(`document.querySelector('.month-calendar').getAttribute('aria-label') !== ${JSON.stringify(visibleMonth)} && ${loaded}`,
+    'previous month has loaded');
+  assert.ok(responses.some(entry => entry.pathname === '/api/meal-registrations/month' && entry.status === 200));
+  assert.ok(!responses.some(entry => entry.pathname === '/api/meal-registrations' && entry.method === 'POST'));
 }
 
 async function verifyRegistrationLayout() {
@@ -461,14 +598,18 @@ try {
   await viewport(1366, 900);
   await signIn(employee);
   assert.equal(await evaluate('document.title'), 'Đặt cơm trưa');
-  await verifyRegistrationLayout();
-  await verifyMenuPopup();
-  if (calendarRates) await verifyCalendarRates();
-  else if (pricesAndFriday) await verifyPricesAndFriday();
-  else if (layoutOnly) await verifyPeopleLayout();
-  const purchaseMarker = layoutOnly || pricesAndFriday || calendarRates ? undefined : await verifyWorkflows();
+  if (calendarRatio) {
+    await verifyCalendarRatio();
+  } else {
+    await verifyRegistrationLayout();
+    await verifyMenuPopup();
+    if (calendarRates) await verifyCalendarRates();
+    else if (pricesAndFriday) await verifyPricesAndFriday();
+    else if (layoutOnly) await verifyPeopleLayout();
+  }
+  const purchaseMarker = layoutOnly || pricesAndFriday || calendarRates || calendarRatio ? undefined : await verifyWorkflows();
   assert.deepEqual(exceptions, []);
-  console.log(JSON.stringify({ mode, result: 'PASS', widths: [...desktopWidths, ...mobileWidths], layoutOnly, pricesAndFriday, calendarRates, purchaseMarker,
+  console.log(JSON.stringify({ mode, result: 'PASS', widths: calendarRatio ? calendarWidths : [...desktopWidths, ...mobileWidths], layoutOnly, pricesAndFriday, calendarRates, calendarRatio, purchaseMarker,
     routes: [...new Set(responses.map(entry => entry.pathname))] }));
 } finally {
   await fetch(`${debuggerOrigin}/json/close/${target.id}`).catch(() => {});

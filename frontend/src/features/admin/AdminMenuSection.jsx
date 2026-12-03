@@ -1,75 +1,70 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ModalDialog from '../../components/ModalDialog';
+import RequestFeedback from '../../components/RequestFeedback';
+import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
-import { getAdminMenu, getMenuImage, uploadAdminMenu } from '../../services/adminService';
+import { getAdminMenuHistory, getMenuImage, uploadAdminMenu } from '../../services/adminService';
+import { dateShift, todayKey } from '../../utils/mealDates';
 import { dateLabel } from './adminFormatting';
-import AdminMealPrices from './AdminMealPrices';
 
-const isMissingMenu = (error) => /chưa có thực đơn tuần này|không tìm thấy ảnh thực đơn/i.test(error?.message ?? '');
+function monday(date) {
+  const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
+  return dateShift(date, -((weekday + 6) % 7));
+}
 
-export default function AdminMenuSection({ active, loading, setLoading, saving, setSaving }) {
+export default function AdminMenuSection() {
   const { notify } = useToast();
-  const [menu, setMenu] = useState(null);
-  const [menuImage, setMenuImage] = useState('');
-  const [menuZoom, setMenuZoom] = useState(false);
-  const [menuFile, setMenuFile] = useState(null);
+  const thisWeek = monday(todayKey());
+  const [week, setWeek] = useState(thisWeek);
+  const [file, setFile] = useState(null);
+  const [imageUrl, setImageUrl] = useState('');
+  const [zoom, setZoom] = useState(false);
+  const [saving, setSaving] = useState(false);
   const uploadRef = useRef(null);
-  const menuObjectUrlRef = useRef(null);
-
-  const replaceMenuImage = useCallback((blob) => {
-    if (menuObjectUrlRef.current) URL.revokeObjectURL(menuObjectUrlRef.current);
-    const nextUrl = blob ? URL.createObjectURL(blob) : '';
-    menuObjectUrlRef.current = nextUrl || null;
-    setMenuImage(nextUrl);
-  }, []);
-
-  useEffect(() => () => {
-    if (menuObjectUrlRef.current) URL.revokeObjectURL(menuObjectUrlRef.current);
-  }, []);
-  const loadMenu = useCallback(async () => {
-    setLoading(true);
-    setMenuFile(null);
-    try {
-      const menuRow = await getAdminMenu();
-      setMenu(menuRow);
-      const imageResult = await getMenuImage(menuRow.imageUrl);
-      replaceMenuImage(imageResult.blob);
-    } catch (error) {
-      setMenu(null);
-      replaceMenuImage(null);
-      if (!isMissingMenu(error)) notify(error.message || 'Không tải được ảnh thực đơn.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [notify, replaceMenuImage, setLoading]);
+  const history = useRequestData(getAdminMenuHistory);
+  const menu = history.data?.find(item => item.weekStartDate === week);
+  const loadImage = useCallback(() => getMenuImage(menu.imageUrl), [menu]);
+  const image = useRequestData(menu && !file ? loadImage : null);
+  const preview = file ?? image.data?.blob;
 
   useEffect(() => {
-    if (active) loadMenu();
-  }, [active, loadMenu]);
+    setZoom(false);
+    if (!preview) {
+      setImageUrl('');
+      return undefined;
+    }
+    const url = URL.createObjectURL(preview);
+    setImageUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [preview]);
 
-  function handleMenuFile(file) {
-    if (!file) return;
-    const allowed = ['image/png', 'image/jpeg'];
-    if (!allowed.includes(file.type)) {
-      notify('Chỉ chấp nhận ảnh PNG hoặc JPEG.', 'error');
+  function selectWeek(value) {
+    setWeek(value ? monday(value) : '');
+    setFile(null);
+    if (uploadRef.current) uploadRef.current.value = '';
+  }
+
+  function chooseFile(event) {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    if (!['image/png', 'image/jpeg'].includes(selected.type) || selected.size === 0 || selected.size > 5 * 1024 * 1024) {
+      event.target.value = '';
+      notify('Chọn ảnh PNG hoặc JPEG có dung lượng từ 1 byte đến 5 MB.', 'error');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      notify('Ảnh thực đơn không được vượt quá 5 MB.', 'error');
-      return;
-    }
-    setMenuFile(file);
-    replaceMenuImage(file);
+    setFile(selected);
   }
 
   async function saveMenu() {
-    if (!menuFile) return;
+    if (!file || !week) return;
     setSaving(true);
     try {
-      const savedMenu = await uploadAdminMenu(menuFile);
-      setMenu(savedMenu);
-      setMenuFile(null);
+      await uploadAdminMenu(file, week);
+      history.reload();
+      setFile(null);
       if (uploadRef.current) uploadRef.current.value = '';
-      notify('Đã lưu ảnh thực đơn.', 'success');
+      notify('Đã lưu ảnh thực đơn tuần ' + dateLabel(week) + '.', 'success');
     } catch (error) {
       notify(error.message || 'Không tải được ảnh thực đơn lên máy chủ.', 'error');
     } finally {
@@ -77,22 +72,46 @@ export default function AdminMenuSection({ active, loading, setLoading, saving, 
     }
   }
 
-  return (
-    <>
-      {active && <>
-    <div className="admin-section-heading"><div><h2>Ảnh thực đơn tuần</h2><p>Tải lên một ảnh PNG/JPEG tối đa 5 MB chứa bảng thực đơn các ngày trong tuần.</p></div></div>
-    <div className="admin-menu-card">
-      <input ref={uploadRef} type="file" accept="image/png,image/jpeg" hidden onChange={(event) => handleMenuFile(event.target.files?.[0])} />
-      {menuImage ? <button className="preview-image-zoom" type="button" onClick={() => setMenuZoom(true)} aria-label="Phóng to ảnh thực đơn"><img className="admin-menu-preview" src={menuImage} alt="Ảnh thực đơn tuần" /></button> : <div className="admin-menu-placeholder"><span>▧</span><b>{loading ? 'Đang tải thực đơn...' : 'Chưa có ảnh thực đơn'}</b><small>Chọn ảnh thực đơn tuần để xem trước tại đây</small></div>}
-      {menu && <p className="admin-menu-meta">Tuần {dateLabel(menu.weekStartDate)} – {dateLabel(menu.weekEndDate)} · Cập nhật {menu.uploadedAt ? new Date(menu.uploadedAt).toLocaleString('vi-VN') : '—'}</p>}
-      <div className="admin-menu-actions">
-        <button className="admin-button admin-button--light" onClick={() => uploadRef.current?.click()}>⇧ Tải ảnh lên</button>
-        <button className="admin-button admin-button--primary" disabled={!menuFile || saving} onClick={saveMenu}>{saving ? 'Đang lưu...' : 'Lưu ảnh'}</button>
+  return <div className="admin-menu-workspace">
+    <section className="admin-table-card">
+      <h2>Thực đơn đã lưu</h2>
+      <RequestFeedback request={history} loadingText="Đang tải thực đơn..." />
+      {history.data?.length === 0 && <p className="admin-empty">Chưa có thực đơn đã lưu.</p>}
+      {history.data?.length > 0 && <ul className="admin-menu-history">
+        {history.data.map(item => <li key={item.id}>
+          <button type="button" aria-pressed={item.weekStartDate === week} disabled={saving}
+            onClick={() => selectWeek(item.weekStartDate)}>
+            {dateLabel(item.weekStartDate)} – {dateLabel(item.weekEndDate)}
+          </button>
+        </li>)}
+      </ul>}
+    </section>
+    <section className="admin-menu-card">
+      <div className="admin-menu-week">
+        <label className="admin-inline-field">Tuần bắt đầu
+          <input type="date" value={week} disabled={saving} onChange={event => selectWeek(event.target.value)} />
+        </label>
+        <input ref={uploadRef} type="file" accept="image/png,image/jpeg" hidden onChange={chooseFile} />
+        <div className="admin-menu-week__actions">
+          {week !== thisWeek && <ButtonBase type="button" className="admin-button admin-button--light" disabled={saving}
+            onClick={() => selectWeek(thisWeek)}>Tuần này</ButtonBase>}
+          <ButtonBase type="button" className="admin-button admin-button--light" disabled={!week || saving}
+            onClick={() => uploadRef.current?.click()}>Chọn ảnh</ButtonBase>
+          <ButtonBase type="button" className="admin-button admin-button--primary" disabled={!file || !week || saving}
+            onClick={saveMenu}>{saving ? 'Đang lưu...' : 'Lưu ảnh'}</ButtonBase>
+        </div>
       </div>
-    </div>
-    {menuZoom && menuImage && <div className="preview-modal-backdrop" onClick={() => setMenuZoom(false)} role="presentation"><div className="preview-modal" role="dialog" aria-modal="true" aria-label="Ảnh thực đơn phóng to" onClick={event => event.stopPropagation()}><header className="preview-modal__header"><strong>Ảnh thực đơn</strong><button type="button" aria-label="Đóng" onClick={() => setMenuZoom(false)}>×</button></header><div className="preview-modal__body"><img className="preview-menu-image" src={menuImage} alt="Thực đơn tuần" /></div></div></div>}
-      </>}
-      <AdminMealPrices active={active} loading={loading} />
-    </>
-  );
+      <RequestFeedback request={image} loadingText="Đang tải ảnh thực đơn..." />
+      {preview && imageUrl ? <button className="preview-image-zoom" type="button" onClick={() => setZoom(true)}
+        aria-label="Phóng to ảnh thực đơn"><img className="admin-menu-preview" src={imageUrl} alt="Ảnh thực đơn tuần" /></button>
+        : !history.loading && !history.error && !image.loading && !image.error && <p className="admin-empty">
+          {week ? 'Tuần đã chọn chưa có ảnh thực đơn. Bấm Chọn ảnh để tải lên.' : 'Chọn ngày trong tuần cần quản lý.'}
+        </p>}
+      {menu && <p className="admin-menu-meta">Cập nhật {menu.uploadedAt
+        ? new Date(menu.uploadedAt).toLocaleString('vi-VN') : '—'}</p>}
+    </section>
+    {zoom && preview && imageUrl && <ModalDialog title="Ảnh thực đơn" onClose={() => setZoom(false)}>
+      {() => <img className="preview-menu-image" src={imageUrl} alt="Thực đơn tuần" />}
+    </ModalDialog>}
+  </div>;
 }

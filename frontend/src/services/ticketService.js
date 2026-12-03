@@ -13,13 +13,7 @@ export const getExchangeBoard = () => apiRequest(EXCHANGES);
 export const createSellOffer = (input) => apiRequest(EXCHANGES, json('POST', { ...input, exchangeType: 'SELL' }));
 export const matchOffer = (id, quantity) => apiRequest(`${EXCHANGES}/${encodeURIComponent(id)}/match`, json('POST', { quantity }));
 export const cancelOffer = (id) => apiRequest(`${EXCHANGES}/${encodeURIComponent(id)}`, { method: 'DELETE' });
-export const listDepartmentOptions = () => apiRequest('/api/departments');
-
-export function getDepartmentRoster(date, departmentId) {
-  const query = new URLSearchParams({ date });
-  if (departmentId !== 'all') query.set('departmentId', departmentId);
-  return apiRequest(`/api/departments/roster?${query}`);
-}
+export const getDepartmentRoster = date => apiRequest(`/api/departments/roster?${new URLSearchParams({ date })}`);
 
 export const listAdminPurchases = () => apiRequest(`${ADMIN}/purchases`);
 export const decidePurchase = (id, decision) => apiRequest(`${ADMIN}/purchases/${encodeURIComponent(id)}`, json('PATCH', { decision }));

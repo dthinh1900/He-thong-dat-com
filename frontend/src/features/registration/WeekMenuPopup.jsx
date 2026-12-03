@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import { useEffect, useId, useState } from 'react';
 import { getMenu, getMenuImage } from '../../services/menuService';
 
 export function MenuPopup({ onClose, weekDate }) {
+  const heading = useId();
   const [image, setImage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -27,21 +31,18 @@ export function MenuPopup({ onClose, weekDate }) {
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
   }, [weekDate]);
 
-  useEffect(() => {
-    const key = event => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [onClose]);
-
-  return <div className="preview-modal-backdrop" onClick={onClose} role="presentation">
-    <div className="preview-modal" role="dialog" aria-modal="true" aria-label="Thực đơn tuần" onClick={event => event.stopPropagation()}>
-      <header className="preview-modal__header"><strong>Thực đơn tuần</strong><button aria-label="Đóng thực đơn" onClick={onClose}>×</button></header>
+  return <Dialog open maxWidth={false} className="weekly-menu-dialog" aria-labelledby={heading} onClose={onClose}
+    slotProps={{ paper: { className: 'preview-modal' } }}>
+      <header className="preview-modal__header">
+        <strong id={heading}>Thực đơn tuần</strong>
+        <IconButton aria-label="Đóng thực đơn" onClick={onClose}>×</IconButton>
+      </header>
       <div className="preview-modal__body">
         {error && <p className="form-message form-message--error" role="alert">{error}</p>}
         {loading && <p role="status">Đang tải thực đơn...</p>}
         {image && <img src={image} alt="Ảnh thực đơn tuần" className="preview-menu-image" />}
         {!error && !loading && !image && <p>Tuần này chưa có ảnh thực đơn.</p>}
-      </div><footer><button className="button button--blue" onClick={onClose}>Đóng</button></footer>
-    </div>
-  </div>;
+      </div>
+      <footer><Button variant="contained" size="small" onClick={onClose}>Đóng</Button></footer>
+  </Dialog>;
 }

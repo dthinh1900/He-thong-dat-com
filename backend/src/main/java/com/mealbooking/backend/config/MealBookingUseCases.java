@@ -52,7 +52,7 @@ class MealBookingUseCases {
             TicketExchangeTransactionStore transfers, MealTicketStore tickets, MealPriceStore prices,
             UserStore users, AuditLogStore audit, Clock clock, PlatformTransactionManager manager) {
         return transactional(TicketOperations.class, new TicketOperationsService(purchases, offers, transfers,
-            tickets, prices, users, audit, clock), manager, false, "purchases", "quotePurchase", "transactions");
+            tickets, prices, users, audit, clock), manager, false, "quotePurchase", "transactions");
     }
 
     @Bean
@@ -78,7 +78,8 @@ class MealBookingUseCases {
 
     @Bean
     WeeklyMenus weeklyMenus(MenuImages images, MenuImageInspector inspector, Clock clock, PlatformTransactionManager manager) {
-        return transactional(WeeklyMenus.class, new AdminMenuService(images, inspector, clock), manager, false, "get", "image");
+        return transactional(WeeklyMenus.class, new AdminMenuService(images, inspector, clock),
+            manager, false, "get", "history", "image");
     }
 
     @Bean

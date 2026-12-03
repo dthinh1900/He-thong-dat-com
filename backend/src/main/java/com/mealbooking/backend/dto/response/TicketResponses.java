@@ -29,11 +29,16 @@ public final class TicketResponses {
     public record OwnedTicket(Long id, LocalDate mealDate, TicketType ticketType, BigDecimal price,
         TicketStatus status) {}
 
-    public record RosterRow(Long userId, String employeeCode, String name, Long departmentId,
-        String departmentName, TicketType ticketType, long quantity) {}
+    public record RosterRow(Long userId, String name, Long departmentId, String departmentName,
+        long normalCount, long specialCount, long quantity, BigDecimal totalAmount) {}
 
-    public record Roster(LocalDate date, long registeredEmployees, long totalTickets,
-        List<RosterRow> rows) {}
+    public record Roster(LocalDate date, LocalDate endDate, long registeredEmployees,
+        long totalTickets, BigDecimal totalAmount, List<RosterRow> rows) {}
+
+    public record DepartmentMember(Long userId, String name, long quantity) {}
+
+    public record DepartmentRoster(LocalDate date, String departmentName, long registeredEmployees,
+        long totalTickets, List<DepartmentMember> rows) {}
 
     public record EmployeeTicket(Long ticketId, LocalDate mealDate, TicketType ticketType,
         BigDecimal price, TicketStatus status, boolean cancellable, boolean withdrawable) {}

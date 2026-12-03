@@ -5,12 +5,17 @@ import com.mealbooking.backend.application.port.out.MenuImages;
 import com.mealbooking.backend.dto.response.AdminResponses.MenuRow;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class JdbcMenuImages implements MenuImages {
+    private static final RowMapper<MenuRow> MENU_ROW = (row, index) -> new MenuRow(row.getLong(1),
+        row.getObject(2, LocalDate.class), row.getObject(3, LocalDate.class), row.getString(4),
+        row.getObject(5, LocalDateTime.class));
     private final JdbcTemplate jdbc;
 
     public JdbcMenuImages(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -19,9 +24,17 @@ public class JdbcMenuImages implements MenuImages {
     public Optional<MenuRow> find(LocalDate start) {
         return jdbc.query("""
             select id,week_start_date,week_end_date,image_url,uploaded_at from menu_images where week_start_date=?
-            """,(r,n)->new MenuRow(r.getLong(1),r.getObject(2,LocalDate.class),r.getObject(3,LocalDate.class),
-                r.getString(4),r.getObject(5,LocalDateTime.class)),start).stream()
+            """, MENU_ROW, start).stream()
             .findFirst();
+    }
+
+    @Override
+    public List<MenuRow> history() {
+        return jdbc.query("""
+            select m.id, m.week_start_date, m.week_end_date, m.image_url, m.uploaded_at
+            from menu_images m join menu_image_content c on c.menu_id = m.id
+            order by m.week_start_date desc
+            """, MENU_ROW);
     }
 
     @Override

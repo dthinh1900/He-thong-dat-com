@@ -43,14 +43,8 @@ export default function AppHeader() {
           aria-label="Hệ thống đặt cơm - Trang chủ">
           <img src={brandLogo} alt="Tổng công ty Bưu điện Việt Nam" />
         </Link>
-        {user ? (
+        {user && (
           <div className="site-header__actions">
-            {user.role === 'ADMIN' && <Link
-              className="site-header__admin"
-              to={isAdminPage ? ROUTES.REGISTRATION : ROUTES.ADMIN}
-              aria-label={isAdminPage ? 'Về màn hình user' : 'Quản trị'}>
-              {isAdminPage ? 'Về màn hình user' : 'Quản trị'}
-            </Link>}
             <div className="account-menu" ref={menuRef}>
               <button className="account-menu__trigger" type="button"
                 aria-label={`Menu tài khoản của ${user.fullName}`} aria-expanded={isOpen}
@@ -65,11 +59,13 @@ export default function AppHeader() {
               {isOpen && <nav id="account-navigation" className="account-menu__dropdown account-menu__dropdown--wide"
                 aria-label="Tài khoản">
                 <Link to={ROUTES.PROFILE} onClick={() => setIsOpen(false)}>Thông tin cá nhân</Link>
+                {user.role === 'ADMIN' && <Link to={isAdminPage ? ROUTES.REGISTRATION : ROUTES.ADMIN}
+                  onClick={() => setIsOpen(false)}>{isAdminPage ? 'Về màn hình đặt cơm' : 'Quản trị'}</Link>}
                 <button type="button" onClick={logout}>Đăng xuất</button>
               </nav>}
             </div>
           </div>
-        ) : <Link className="site-header__signin" to={ROUTES.LOGIN}>Đăng nhập</Link>}
+        )}
       </div>
     </header>
   );

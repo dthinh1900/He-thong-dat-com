@@ -42,6 +42,7 @@ public class TicketOperationsService implements TicketOperations {
 
     @Override
     public List<PurchaseRow> purchases(Long userId) {
+        expireOverduePurchases(userId);
         var rows = userId == null ? purchases.findAllByOrderByCreatedAtDesc()
             : purchases.findByRequesterIdOrderByCreatedAtDesc(userId);
         return rows.stream().map(TicketOperationsService::purchaseRow).toList();
@@ -49,19 +50,21 @@ public class TicketOperationsService implements TicketOperations {
 
     @Override
     public PurchaseQuote quotePurchase(LocalDate date, TicketType type) {
-        validateMeal(date, type);
+        validatePurchaseMeal(date, type, LocalDate.now(clock));
         return new PurchaseQuote(applicablePrice(date, type).getPrice());
     }
 
     @Override
     public PurchaseRow requestPurchase(Long userId, PurchaseInput input) {
-        validateMeal(input.mealDate(), input.ticketType());
+        validatePurchaseMeal(input.mealDate(), input.ticketType(), LocalDate.now(clock));
         prices.lockForTicketPricing();
         var requester = activeUser(userId);
         var price = applicablePrice(input.mealDate(), input.ticketType());
         if (input.expectedUnitPrice() != null && input.expectedUnitPrice().compareTo(price.getPrice()) != 0) {
             throw BusinessException.conflict("Đơn giá đã thay đổi. Vui lòng xem giá mới rồi gửi lại yêu cầu.");
         }
+        var createdAt = LocalDateTime.now(clock);
+        validatePurchaseMeal(input.mealDate(), input.ticketType(), createdAt.toLocalDate());
         var request = new TicketPurchase();
         request.setPurchaseCode(code("MT"));
         request.setRequester(requester);
@@ -72,7 +75,7 @@ public class TicketOperationsService implements TicketOperations {
         request.setTotalAmount(price.getPrice().multiply(BigDecimal.valueOf(input.quantity())));
         request.setNote(input.reason().strip());
         request.setStatus(PurchaseStatus.PENDING);
-        request.setCreatedAt(LocalDateTime.now(clock));
+        request.setCreatedAt(createdAt);
         purchases.save(request);
         log(requester, AuditAction.REQUEST_PURCHASE, null, null, request.getPurchaseCode());
         return purchaseRow(request);
@@ -90,22 +93,46 @@ public class TicketOperationsService implements TicketOperations {
         }
         var reviewer = users.getReferenceById(adminId);
         if (decision == PurchaseStatus.APPROVED) {
-            validateMeal(request.getMealDate(), request.getTicketType());
             if (!Boolean.TRUE.equals(request.getRequester().getActive())) {
                 throw BusinessException.conflict("Tài khoản người yêu cầu đã ngừng hoạt động.");
             }
+            prices.lockForTicketPricing();
+        }
+        var reviewedAt = LocalDateTime.now(clock);
+        if (!request.getMealDate().isAfter(reviewedAt.toLocalDate())) {
+            throw BusinessException.conflict("Yêu cầu mua thêm đã hết hạn vì đã đến ngày ăn.");
+        }
+        if (decision == PurchaseStatus.APPROVED) {
+            validatePurchaseMeal(request.getMealDate(), request.getTicketType(), reviewedAt.toLocalDate());
             issuePurchaseTickets(request);
         }
         request.setStatus(decision);
         request.setReviewedBy(reviewer);
-        request.setReviewedAt(LocalDateTime.now(clock));
+        request.setReviewedAt(reviewedAt);
         log(reviewer, decision == PurchaseStatus.APPROVED ? AuditAction.APPROVE_PURCHASE : AuditAction.REJECT_PURCHASE,
             null, null, request.getPurchaseCode());
         return purchaseRow(request);
     }
 
+    @Override
+    public int expireOverduePurchases() {
+        return expireOverduePurchases(null);
+    }
+
+    private int expireOverduePurchases(Long requesterId) {
+        var now = LocalDateTime.now(clock);
+        var overdue = purchases.findDueForUpdate(requesterId, now.toLocalDate(), PurchaseStatus.PENDING);
+        for (var request : overdue) {
+            request.setStatus(PurchaseStatus.REJECTED);
+            request.setReviewedBy(null);
+            request.setReviewedAt(now);
+            log(null, AuditAction.REJECT_PURCHASE, null, null,
+                request.getPurchaseCode() + " · Tự động từ chối vì đã đến ngày ăn");
+        }
+        return overdue.size();
+    }
+
     private void issuePurchaseTickets(TicketPurchase request) {
-        prices.lockForTicketPricing();
         var price = applicablePrice(request.getMealDate(), request.getTicketType());
         if (request.getQuotedPrice() == null) {
             request.setQuotedPrice(price);
@@ -339,9 +366,17 @@ public class TicketOperationsService implements TicketOperations {
             || sale.getStatus() == ExchangeStatus.PARTIALLY_FILLED).toList();
     }
 
+    private void validatePurchaseMeal(LocalDate date, TicketType type, LocalDate today) {
+        validateMeal(date, type, today.plusDays(1), "Chọn ngày làm việc sau hôm nay.");
+    }
+
     private void validateMeal(LocalDate date, TicketType type) {
-        if (date.isBefore(LocalDate.now(clock)) || date.getYear() > 2200 || date.getDayOfWeek().getValue() > 5) {
-            throw BusinessException.badRequest("Chọn ngày làm việc từ hôm nay trở đi.");
+        validateMeal(date, type, LocalDate.now(clock), "Chọn ngày làm việc từ hôm nay trở đi.");
+    }
+
+    private void validateMeal(LocalDate date, TicketType type, LocalDate firstDay, String invalidDateMessage) {
+        if (date.isBefore(firstDay) || date.getYear() > 2200 || date.getDayOfWeek().getValue() > 5) {
+            throw BusinessException.badRequest(invalidDateMessage);
         }
         if (type == TicketType.SPECIAL && date.getDayOfWeek() != DayOfWeek.FRIDAY) {
             throw BusinessException.badRequest("Suất đặc biệt chỉ có vào thứ Sáu.");

@@ -1,3 +1,4 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import { useEffect, useRef, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
 import { useRequestData } from '../../hooks/useRequestData';
@@ -99,7 +100,7 @@ export default function ExchangePage() {
         <label>Số vé muốn bán <small>Hiện có {board.data ? available.length : '—'} vé chưa đăng bán</small>
           <input type="number" min="1" max={Math.max(1, Math.min(available.length, 30))} step="1" value={quantity} onChange={event => setQuantity(event.target.valueAsNumber || '')} required />
         </label>
-        <div className="preview-form__action"><button className="button button--blue" disabled={busy || !available.length}>Đăng bán</button></div>
+        <div className="preview-form__action"><ButtonBase type="submit" className="button button--blue" disabled={busy || !available.length}>Đăng bán</ButtonBase></div>
       </form>
       <p className="preview-market-window">{now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })} · Tự động đổi ngày lúc 12:00 trưa</p>
     </section>
@@ -110,7 +111,7 @@ export default function ExchangePage() {
         <div className="preview-market-details"><b>{offer.remaining} vé còn</b><strong>{offerPriceLabel(offer)}</strong></div>
         <label>Nhận bao nhiêu vé?<input type="number" min="1" max={offer.remaining} step="1" value={requested[offer.id] ?? 1}
           onChange={event => setRequested(previous => ({ ...previous, [offer.id]: event.target.value }))} /></label>
-        <button className="button button--cyan" disabled={busy} onClick={() => buy(offer)}>Nhận vé</button>
+        <ButtonBase className="button button--cyan" disabled={busy} onClick={() => buy(offer)}>Nhận vé</ButtonBase>
       </article>)}
       {board.data && !offers.length && <p className="preview-empty">Chưa có đồng nghiệp nào đăng bán vé.</p>}
     </div>
@@ -118,11 +119,11 @@ export default function ExchangePage() {
     <div className="preview-market-list">
       {myListings.map(offer => <article key={offer.id} className="preview-market-card">
         <div><strong>{displayDate(offer.mealDate)}</strong><p>{ticketTypeLabel(offer.ticketType)} · còn {offer.remaining}/{offer.quantity} vé</p></div>
-        <button className="preview-outlined" disabled={busy} onClick={() => {
+        <ButtonBase className="preview-outlined" disabled={busy} onClick={() => {
           if (window.confirm('Hủy phần vé chưa được nhận trong bài bán này?')) {
             run(() => cancelOffer(offer.id), 'Đã hủy số vé chưa được nhận.');
           }
-        }}>Hủy bài bán</button>
+        }}>Hủy bài bán</ButtonBase>
       </article>)}
       {board.data && !myListings.length && <p className="preview-empty">Bạn chưa có bài bán nào đang mở.</p>}
     </div>

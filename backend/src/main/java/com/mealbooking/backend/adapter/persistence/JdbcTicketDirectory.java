@@ -3,7 +3,6 @@ package com.mealbooking.backend.adapter.persistence;
 import com.mealbooking.backend.application.port.out.TicketDirectory;
 import com.mealbooking.backend.dto.response.TicketResponses.*;
 import com.mealbooking.backend.domain.enums.AuditAction;
-import com.mealbooking.backend.domain.enums.TicketType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,24 +15,28 @@ public class JdbcTicketDirectory implements TicketDirectory {
 
     public JdbcTicketDirectory(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    public List<DepartmentChoice> departments() {
-        return jdbc.query("select id, name from departments order by name, id",
-            (rs, index) -> new DepartmentChoice(rs.getLong("id"), rs.getString("name")));
-    }
-
-    public List<RosterRow> rosterRows(LocalDate date, Long departmentId) {
+    @Override
+    public List<RosterRow> rosterRows(LocalDate from, LocalDate to, Long departmentId, boolean includeBilledInactive) {
+        long department = departmentId == null ? -1L : departmentId;
         return jdbc.query("""
-            select u.id, u.employee_code, u.full_name, d.id department_id, d.name department_name,
-                t.ticket_type, count(*) quantity
-            from meal_tickets t join users u on u.id = t.owner_id join departments d on d.id = u.department_id
-            where t.meal_date = ? and t.status in ('AVAILABLE', 'LISTED_FOR_EXCHANGE', 'USED')
-                and (? = -1 or d.id = ?)
-            group by u.id, d.id, t.ticket_type
-            order by u.full_name, u.id, t.ticket_type
-            """, (rs, index) -> new RosterRow(rs.getLong("id"), rs.getString("employee_code"),
-                rs.getString("full_name"), rs.getLong("department_id"), rs.getString("department_name"),
-                TicketType.valueOf(rs.getString("ticket_type")), rs.getLong("quantity")),
-            date, departmentId == null ? -1L : departmentId, departmentId == null ? -1L : departmentId);
+            with orders as (
+                select owner_id, count(*) quantity, sum(price) amount,
+                    count(*) filter (where ticket_type = 'NORMAL') normal_count,
+                    count(*) filter (where ticket_type = 'SPECIAL') special_count
+                from meal_tickets
+                where meal_date between ? and ? and status in ('AVAILABLE', 'LISTED_FOR_EXCHANGE', 'USED')
+                group by owner_id
+            )
+            select u.id, u.full_name, d.id department_id, d.name department_name,
+                coalesce(orders.quantity, 0) quantity, coalesce(orders.amount, 0) amount,
+                coalesce(orders.normal_count, 0) normal_count, coalesce(orders.special_count, 0) special_count
+            from users u join departments d on d.id = u.department_id left join orders on orders.owner_id = u.id
+            where (? = -1 or d.id = ?) and (u.active or (? and orders.owner_id is not null))
+            order by d.name, d.id, u.full_name, u.id
+            """, (rs, index) -> new RosterRow(rs.getLong("id"), rs.getString("full_name"),
+                rs.getLong("department_id"), rs.getString("department_name"), rs.getLong("normal_count"),
+                rs.getLong("special_count"), rs.getLong("quantity"), rs.getBigDecimal("amount")),
+            from, to, department, department, includeBilledInactive);
     }
 
     public List<ExchangeAuditRow> exchangeAudit() {

@@ -10,8 +10,6 @@ const query = (params) => {
   return value ? `?${value}` : '';
 };
 
-export const getAdminOverview = () => apiRequest(`${ADMIN}/overview`);
-
 export const getDepartments = () => apiRequest(`${ADMIN}/departments`);
 export const createDepartment = (data) => apiRequest(`${ADMIN}/departments`, {
   method: 'POST', body: JSON.stringify(data),
@@ -31,13 +29,15 @@ export const updateEmployee = (id, data) => apiRequest(`${ADMIN}/employees/${id}
 export const setEmployeeActive = (id, active) => apiRequest(`${ADMIN}/employees/${id}/active`, {
   method: 'PATCH', body: JSON.stringify({ active }),
 });
-export const retireEmployee = (id) => apiRequest(`${ADMIN}/employees/${id}`, { method: 'DELETE' });
 export const importEmployees = (rows) => apiRequest(`${ADMIN}/employees/import`, {
   method: 'POST', body: JSON.stringify({ rows }),
 });
 
 export const getRegistrations = (date, departmentId) => apiRequest(
   `${ADMIN}/registrations${query({ date, departmentId })}`,
+);
+export const getMealRoster = (from, to, departmentId) => apiRequest(
+  `${ADMIN}/reports/roster${query({ from, to, departmentId })}`,
 );
 export const setRegistration = (userId, date, registered, cancellationReason, withdrawal) => apiRequest(
   `${ADMIN}/registrations/${userId}/${date}`,
@@ -54,7 +54,7 @@ export const createMealPrice = (data) => apiRequest(`${ADMIN}/meal-prices`, {
   method: 'POST', body: JSON.stringify(data),
 });
 
-export const getAdminMenu = (weekStart) => apiRequest(`${ADMIN}/menus${query({ weekStart })}`);
+export const getAdminMenuHistory = () => apiRequest(`${ADMIN}/menus/history`);
 export const uploadAdminMenu = (file, weekStart) => {
   const form = new FormData();
   form.append('file', file);
@@ -63,9 +63,6 @@ export const uploadAdminMenu = (file, weekStart) => {
 };
 export const getMenuImage = (imageUrl) => apiBlobRequest(imageUrl);
 
-export const getMonthlyReport = (month, year) => apiRequest(
-  `${ADMIN}/reports/month${query({ month, year })}`,
-);
 export const getReportDetail = (from, to) => apiRequest(
   `${ADMIN}/reports/detail${query({ from, to })}`,
 );

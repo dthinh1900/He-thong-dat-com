@@ -21,6 +21,8 @@ public interface TicketOperations {
 
     PurchaseRow decidePurchase(Long adminId, Long id, PurchaseStatus decision);
 
+    int expireOverduePurchases();
+
     ExchangeBoard board(Long userId);
 
     ExchangeRow listForSale(Long userId, ExchangeInput input);

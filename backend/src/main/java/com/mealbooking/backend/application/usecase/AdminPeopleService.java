@@ -56,7 +56,8 @@ public class AdminPeopleService implements EmployeeAdministration {
         Set<String> usernames = new HashSet<>();
         for (ImportRow row : rows) {
             EmployeeInput employee = row.employee();
-            if (!codes.add(employee.code().trim().toLowerCase(Locale.ROOT))
+            String code = clean(employee.code());
+            if ((code != null && !codes.add(code.toLowerCase(Locale.ROOT)))
                     || !usernames.add(employee.username().trim().toLowerCase(Locale.ROOT))) {
                 throw BusinessException.conflict("Dòng " + row.row() + ": mã hoặc tài khoản trùng trong tệp.");
             }
@@ -78,7 +79,9 @@ public class AdminPeopleService implements EmployeeAdministration {
     }
     private EmployeeRow writeEmployee(Long id, EmployeeInput input, Long actorId) {
         User u=id==null?new User():user(id);
-        String code=input.code().trim(), username=input.username().trim();
+        String code = clean(input.code());
+        if (code == null) code = id == null ? "NV-" + UUID.randomUUID() : u.getEmployeeCode();
+        String username = input.username().trim();
         if(users.existsByEmployeeCodeIgnoreCaseAndIdNot(code,id==null?-1L:id)
                 ||users.existsByUsernameIgnoreCaseAndIdNot(username,id==null?-1L:id))
             throw BusinessException.conflict("Mã nhân viên hoặc tên đăng nhập đã tồn tại.");

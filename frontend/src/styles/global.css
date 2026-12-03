@@ -60,7 +60,8 @@ a { color: inherit; }
 .registration-panel__loading { color: #48515c; font-size: 13px; margin: -12px 0 18px 10px; }
 
 
-.app-dialog {
+.app-dialog.MuiDialog-paper {
+  display: block;
   width: min(540px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   margin: auto;
@@ -72,7 +73,7 @@ a { color: inherit; }
   color: inherit;
   box-shadow: 0 12px 32px #102f5030;
 }
-.app-dialog::backdrop { background: #10233885; }
+.app-dialog-backdrop.MuiBackdrop-root { background: #10233885; }
 .app-dialog__header {
   display: flex;
   justify-content: space-between;
@@ -94,6 +95,7 @@ a { color: inherit; }
   color: inherit;
   font-size: 23px;
 }
+.app-dialog__header button:hover { background: #eaf3fa; }
 .app-dialog__body { padding: 16px; }
 .app-dialog__note { margin: 0 0 12px; color: var(--text-muted); font-size: var(--text-small); }
 .app-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }

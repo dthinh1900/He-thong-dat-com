@@ -1,77 +1,107 @@
-import { sortVietnamese } from './adminFormatting';
+import ButtonBase from '@mui/material/ButtonBase';
+import Table from '@mui/material/Table';
+import RequestFeedback from '../../components/RequestFeedback';
 import AdminBulkImport from './AdminBulkImport';
 import AdminEmployeeDialog from './AdminEmployeeDialog';
 import AdminDepartmentDialog from './AdminDepartmentDialog';
-
+import { employeeStatusLabel, sortVietnamese } from './adminFormatting';
 import { useAdminPeople } from './useAdminPeople';
 
-export default function AdminPeopleSection({ active, navigationRevision, departments, setDepartments, loading, setLoading, saving, setSaving }) {
+export default function AdminPeopleSection({ section }) {
   const {
-    employees, selectedEmployee, setSelectedEmployee, employeeDraft, setEmployeeDraft, departmentDraft, setDepartmentDraft,
-    employeeSearch, setEmployeeSearch, appliedEmployeeSearch, setAppliedEmployeeSearch, employeeDepartmentFilter, setEmployeeDepartmentFilter, filteredEmployees,
-    loadPeople, startAddEmployee, cancelEmployeeEdit, saveEmployee, changeEmployeeActive, retireSelectedEmployee, saveDepartment, openEmployee,
-  } = useAdminPeople({ active, navigationRevision, departments, setDepartments, setLoading, setSaving });
+    departments, employees, loading, loadError, saving, selectedEmployee, setSelectedEmployee,
+    employeeDraft, setEmployeeDraft, departmentDraft, setDepartmentDraft, employeeSearch, setEmployeeSearch,
+    appliedEmployeeSearch, setAppliedEmployeeSearch, employeeDepartmentFilter, setEmployeeDepartmentFilter,
+    employeeStatusFilter, setEmployeeStatusFilter,
+    filteredEmployees, loadPeople, startAddEmployee, cancelEmployeeEdit, saveEmployee, changeEmployeeActive,
+    saveDepartment, openEmployee,
+  } = useAdminPeople(section);
 
-  if (!active) return null;
+  const ready = !loading && !loadError;
+  const employeeView = section === 'employees';
+  const departmentNames = new Map(departments.map(item => [item.id, item.name]));
+  const filtered = Boolean(appliedEmployeeSearch.trim() || employeeDepartmentFilter !== 'all' || employeeStatusFilter !== 'all');
 
-  return (
-    <>
-    <div className="admin-section-heading">
-      <div><h2>Phòng ban</h2><p>Quản lý phòng ban và danh sách nhân viên theo từng phòng.</p></div>
-      <button className="admin-button admin-button--primary" onClick={() => setDepartmentDraft({ name: '', description: '', active: true })}>＋ Thêm phòng ban</button>
-    </div>
-    <div className="admin-department-list">
-      {departments.map((department) => (
-        <div className="admin-department-card" key={department.id}>
-          <div>
-            <b>{department.name}</b>
-            <small>{department.description || 'Chưa có mô tả'} · {department.employeeCount ?? 0} nhân viên · {department.active ? 'Đang hoạt động' : 'Đã ngừng hoạt động'}</small>
+  return <div className="admin-directory">
+    <div className="admin-workbar">
+      {employeeView ? <form className="admin-directory__filters" onSubmit={event => {
+        event.preventDefault();
+        setAppliedEmployeeSearch(employeeSearch);
+      }}>
+        <div className="admin-directory__search">
+          <label htmlFor="admin-employee-search">Tìm nhân viên</label>
+          <div className="admin-directory__search-group">
+            <input id="admin-employee-search" type="search" value={employeeSearch} onChange={event => setEmployeeSearch(event.target.value)}
+              placeholder="Tên hoặc tài khoản" />
+            <ButtonBase type="submit" className="admin-button admin-button--light" disabled={!ready}>Tìm kiếm</ButtonBase>
           </div>
-          <button className="admin-button admin-button--light" onClick={() => setDepartmentDraft({ ...department })}>Sửa</button>
         </div>
-      ))}
-      {!loading && departments.length === 0 && <div className="admin-empty">Chưa có phòng ban trong hệ thống.</div>}
+        <label>Phòng ban<select value={employeeDepartmentFilter} onChange={event => setEmployeeDepartmentFilter(event.target.value)}>
+          <option value="all">Tất cả phòng ban</option>
+          {sortVietnamese(departments, 'name').map(department => <option key={department.id} value={department.id}>
+            {department.name}
+          </option>)}
+        </select></label>
+        <label>Trạng thái<select value={employeeStatusFilter} onChange={event => setEmployeeStatusFilter(event.target.value)}>
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">{employeeStatusLabel(true)}</option>
+          <option value="inactive">{employeeStatusLabel(false)}</option>
+        </select></label>
+        {filtered && <ButtonBase type="button" className="admin-text-button" onClick={() => {
+          setEmployeeSearch('');
+          setAppliedEmployeeSearch('');
+          setEmployeeDepartmentFilter('all');
+          setEmployeeStatusFilter('all');
+        }}>Xóa lọc</ButtonBase>}
+      </form> : ready && <span className="admin-workbar__count">{departments.length} phòng ban</span>}
+      <div className="admin-directory__actions">
+        {employeeView && <AdminBulkImport disabled={!ready || saving} departments={departments} employees={employees}
+          onImported={loadPeople} />}
+        <ButtonBase type="button" className="admin-button admin-button--primary" disabled={!ready || saving} onClick={employeeView
+          ? startAddEmployee : () => setDepartmentDraft({ name: '', description: '', active: true })}>
+          {employeeView ? '＋ Thêm nhân viên' : '＋ Thêm phòng ban'}
+        </ButtonBase>
+      </div>
     </div>
 
-    <AdminBulkImport departments={departments} employees={employees} onImported={loadPeople} />
-    <div className="admin-section-heading admin-section-heading--spaced">
-      <div><h2>Danh sách nhân viên</h2><p>Danh sách được sắp xếp theo tên A–Z trong từng phòng ban.</p></div>
-      <button className="admin-button admin-button--primary" onClick={startAddEmployee}>＋ Thêm nhân viên</button>
-    </div>
-    <div className="admin-filter-row admin-search-row">
-      <label>Tìm nhân viên<input value={employeeSearch} onChange={(event) => setEmployeeSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') setAppliedEmployeeSearch(employeeSearch); }} placeholder="Tên, mã hoặc tài khoản" /></label>
-      <button className="admin-button admin-button--light" onClick={() => setAppliedEmployeeSearch(employeeSearch)}>Tìm kiếm</button>
-      {appliedEmployeeSearch && <button className="admin-text-button" onClick={() => { setEmployeeSearch(''); setAppliedEmployeeSearch(''); }}>Xóa lọc</button>}
-      <label>Phòng ban<select value={employeeDepartmentFilter} onChange={e => setEmployeeDepartmentFilter(e.target.value)}><option value="all">Tất cả phòng</option>{departments.map(d => <option key={d.id} value={String(d.id)}>{d.name}</option>)}</select></label>
-    </div>
-    {departments.map((department) => {
-      const rows = sortVietnamese(filteredEmployees.filter((employee) => employee.departmentId === department.id), 'name');
-      if (employeeDepartmentFilter !== 'all' && String(department.id) !== employeeDepartmentFilter) return null;
-      if (!rows.length && appliedEmployeeSearch) return null;
-      return (
-        <section className="admin-table-card" key={department.id}>
-          <h3>{department.name}{!department.active ? ' · Đã ngừng hoạt động' : ''}</h3>
-          <div className="admin-table-wrap"><table className="admin-table admin-table--employees">
-            <thead><tr><th>STT</th><th>Mã nhân viên</th><th>Họ và tên</th><th>Tài khoản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-            <tbody>{rows.map((employee, index) => (
-              <tr key={employee.id}>
-                <td>{index + 1}</td><td>{employee.code}</td><td><b>{employee.name}</b></td><td>{employee.username}</td>
-                <td><span className={`admin-pill ${employee.active ? 'is-active' : 'is-locked'}`}>{employee.active ? 'Hoạt động' : 'Đã khóa'}</span></td>
-                <td><button className="admin-text-button" onClick={() => openEmployee(employee)}>Chi tiết</button></td>
-              </tr>
-            ))}</tbody>
-          </table></div>
-          {!rows.length && <div className="admin-empty">Phòng ban chưa có nhân viên phù hợp.</div>}
-        </section>
-      );
-    })}
-    {!loading && !departments.length && <div className="admin-empty">Hãy tạo phòng ban trước khi thêm nhân viên.</div>}
-      {selectedEmployee && <AdminEmployeeDialog employee={selectedEmployee} draft={employeeDraft}
-        setDraft={setEmployeeDraft} departments={departments} saving={saving}
-        onClose={() => { setEmployeeDraft(null); setSelectedEmployee(null); }} onCancelEdit={cancelEmployeeEdit}
-        onSave={saveEmployee} onChangeActive={changeEmployeeActive} onRetire={retireSelectedEmployee} />}
-      {departmentDraft && <AdminDepartmentDialog draft={departmentDraft} setDraft={setDepartmentDraft}
-        saving={saving} onClose={() => setDepartmentDraft(null)} onSave={saveDepartment} />}
-    </>
-  );
+    <RequestFeedback request={{ loading, error: loadError, reload: loadPeople }} />
+    {ready && employeeView && <>
+      {filteredEmployees.length > 0 ? <section className="admin-table-card">
+        <h3>{filteredEmployees.length} nhân viên</h3>
+        <div className="admin-table-wrap" role="region" aria-label="Danh sách nhân viên" tabIndex={0}>
+          <Table className="admin-table admin-directory__table">
+            <thead><tr><th>Họ và tên</th><th>Tài khoản</th><th>Phòng ban</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>{sortVietnamese(filteredEmployees, 'name').map(employee => <tr key={employee.id}>
+              <td><b>{employee.name}</b></td><td>{employee.username}</td><td>{departmentNames.get(employee.departmentId) || '—'}</td>
+              <td><span className={`admin-pill ${employee.active ? 'is-active' : 'is-locked'}`}>{employeeStatusLabel(employee.active)}</span></td>
+              <td><ButtonBase type="button" className="admin-text-button" disabled={saving} onClick={() => openEmployee(employee)}>Chi tiết</ButtonBase></td>
+            </tr>)}</tbody>
+          </Table>
+        </div>
+      </section> : <p className="admin-empty">{filtered ? 'Không có nhân viên phù hợp. Hãy đổi hoặc xóa bộ lọc.'
+        : departments.length ? 'Chưa có nhân viên. Bạn có thể thêm tài khoản hoặc nhập từ Excel.'
+          : 'Hãy tạo phòng ban trước khi thêm nhân viên.'}</p>}
+    </>}
+
+    {ready && !employeeView && (departments.length ? <section className="admin-table-card">
+      <div className="admin-table-wrap" role="region" aria-label="Danh sách phòng ban" tabIndex={0}>
+        <Table className="admin-table admin-directory__table">
+          <thead><tr><th>Phòng ban</th><th>Mô tả</th><th>Nhân viên</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody>{sortVietnamese(departments, 'name').map(department => <tr key={department.id}>
+            <td><b>{department.name}</b></td><td>{department.description || '—'}</td><td>{department.employeeCount ?? 0}</td>
+            <td><span className={`admin-pill ${department.active ? 'is-active' : 'is-locked'}`}>{department.active ? 'Hoạt động' : 'Ngừng hoạt động'}</span></td>
+            <td><ButtonBase type="button" className="admin-text-button" disabled={saving}
+              onClick={() => setDepartmentDraft({ ...department })}>Sửa</ButtonBase></td>
+          </tr>)}</tbody>
+        </Table>
+      </div>
+    </section> : <p className="admin-empty">Chưa có phòng ban. Bấm Thêm phòng ban để tạo mới.</p>)}
+
+    {selectedEmployee && <AdminEmployeeDialog employee={selectedEmployee} draft={employeeDraft}
+      setDraft={setEmployeeDraft} departments={departments} saving={saving}
+      onClose={() => { setEmployeeDraft(null); setSelectedEmployee(null); }} onCancelEdit={cancelEmployeeEdit}
+      onSave={saveEmployee} onChangeActive={changeEmployeeActive} />}
+    {departmentDraft && <AdminDepartmentDialog draft={departmentDraft} setDraft={setDepartmentDraft}
+      saving={saving} onClose={() => setDepartmentDraft(null)} onSave={saveDepartment} />}
+  </div>;
 }
