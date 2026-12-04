@@ -78,9 +78,14 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | ADMIN-TITLE-02 | Kiểm tra dải nền xanh navy phủ hết tiêu đề, chữ trắng và độ thẳng hàng ở chín mục Quản trị. | VERIFIED local |
 | ADMIN-NAV-02 | Kiểm tra thanh cuộn ẩn trong menu Quản trị, thao tác cuộn và điều hướng bằng bàn phím. | VERIFIED local |
 | ADMIN-NAV-03 | Kiểm tra nút tròn thu gọn Sidebar, hai hướng chevron, tooltip, bàn phím và bố cục đối chiếu. | VERIFIED local |
-| ADMIN-NAV-04 | Đo nút vắt mép Sidebar, thử bấm phần nhô ra và đối chiếu bố cục khi thu gọn, mở rộng và cuộn. | VERIFIED local |
+| ADMIN-NAV-04 | Đo nút vắt mép Sidebar, thử bấm phần nhô ra và đối chiếu bố cục khi thu gọn, mở rộng và cuộn. | Thay bằng NAV-BRAND-01 |
+| NAV-BRAND-01 | Kiểm tra nút cạnh logo VP ở cả hai trạng thái thanh bên, thao tác bàn phím, cuộn và menu điện thoại. | VERIFIED local |
 | ADMIN-HEADER-01 | Kiểm tra Page Header dùng chung, họa tiết SVG và biểu tượng riêng của chín mục Quản trị trên máy tính và điện thoại. | VERIFIED local |
 | ADMIN-OVERVIEW-MODE-01 | Kiểm tra viền cụm lọc, màu nền vàng cam của nút đang chọn và chuyển đổi Theo ngày, Theo tháng giữ đúng dữ liệu. | VERIFIED local |
+| ADMIN-POLISH-01 | Căn giữa biểu mẫu thời hạn và kiểm tra kích thước cùng giá trị giờ ở bảy độ rộng. | VERIFIED local |
+| ADMIN-POLISH-02 | Kiểm tra hai thẻ Tổng số suất và Tổng tiền, dữ liệu theo ngày/tháng và xuất Excel. | VERIFIED local |
+| NAV-MOTION-01 | Đo chuyển động đồng bộ của thanh bên và nội dung. Kiểm tra đóng/mở menu trên điện thoại, Escape và tùy chọn giảm chuyển động. | VERIFIED local |
+| VIEW-MOTION-01 | Kiểm tra nội dung hiện rõ và trượt lên khi chuyển màn Quản trị và Nhân viên, Back, bộ lọc, hộp thoại và giảm chuyển động. | VERIFIED local |
 | ADMIN-COLOR-01 | Kiểm tra màu vàng cam, chữ navy và mục đang mở ở thanh menu và tiêu đề của chín mục Quản trị. | VERIFIED local |
 | ADMIN-SPA-01 | Kiểm tra layout dùng chung, URL trực tiếp, Back/Forward, menu thu gọn, giữ bộ lọc và bản nháp, cùng quyền ADMIN. | VERIFIED local |
 | ADMIN-SPA-02 | Kiểm tra thiết kế cam vàng, bố cục chín màn, phân trang, xác nhận thao tác, Excel và các luồng ghi trên bản sao PostgreSQL. | VERIFIED local |

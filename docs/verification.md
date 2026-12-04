@@ -1,5 +1,37 @@
 # Bằng chứng kiểm thử sprint
 
+## 04/12/2026 — Nút cạnh logo VP, vắt qua mép thanh bên
+
+- **NAV-BRAND-01**. Given dùng menu Quản trị hoặc Nhân viên → When đóng và mở thanh bên ở 761, 895 và 1.440 px → Then nút nằm cùng hàng và cách logo VP 7 px. Nút rộng 36 px chia đều 18 px trong và 18 px ngoài mép phải ở cả hai trạng thái và trong lúc chuyển động. Đã nhấp thử cả hai nửa nút trên Edge. Thanh thu gọn rộng 72 px.
+- Đã kiểm tra Enter, phím cách, giảm chuyển động, cuộn danh sách Quản trị ở 895 × 420 px và menu điện thoại 375 px ở cả hai khu vực. Maven đạt 34/34 và Vite build thành công. Edge dùng API thật qua JWT trên PostgreSQL thử nghiệm, đã kiểm tra catalog `before-sidebar-edge-vp.dump` và đối chiếu số dòng cùng mã băm của 11 bảng nghiệp vụ.
+
+## 04/12/2026 — Nút thu gọn cạnh logo VP
+
+- **NAV-BRAND-01**. Given đăng nhập Quản trị hoặc Nhân viên → When mở rộng và thu gọn thanh bên trên Edge ở 761, 895 và 1.440 px → Then cả hai trạng thái dùng chung hàng cho logo và nút, cách nhau 7 px. Đo các khung hình trung gian xác nhận nút luôn nằm cạnh logo, vùng nội dung chuyển động cùng mép thanh bên. Thanh thu gọn rộng 102 px và các biểu tượng vẫn căn giữa.
+- Ở 895 × 420 px, cuộn tới cuối danh sách Quản trị vẫn thấy logo và nút. Enter và phím cách đổi trạng thái, tiêu điểm giữ trên nút. Menu điện thoại ở 375 px mở, chuyển mục và đóng được cho cả hai vai trò. Giảm chuyển động vẫn hoạt động.
+- Edge dùng API thật qua JWT trên PostgreSQL thử nghiệm riêng. Catalog `before-sidebar-vp.dump` đã được kiểm tra. Số dòng và mã băm của 11 bảng nghiệp vụ khớp trước và sau. Maven đạt 34/34, Vite build thành công và diff đã được kiểm tra.
+
+## 04/12/2026 — Chuyển màn trong 500 ms
+
+- **VIEW-MOTION-01**. Edge đo đủ 500 ms ở 28 lượt chuyển màn Quản trị và Nhân viên tại 375 và 1.440 px. Back, bộ lọc, hộp thoại và tùy chọn giảm chuyển động đều đạt. Maven đạt 34/34, Vite build thành công, dữ liệu 11 bảng PostgreSQL thử nghiệm khớp trước và sau theo số dòng và mã băm.
+
+## 04/12/2026 — Giảm tốc hiệu ứng chuyển màn
+
+- **VIEW-MOTION-01**. Edge xác nhận thời lượng 340 ms ở cả 28 lượt chuyển màn Quản trị và Nhân viên tại 375 và 1.440 px. Đổi bộ lọc hoặc mở hộp thoại không phát lại hiệu ứng, Back và tùy chọn giảm chuyển động vẫn hoạt động. Maven đạt 34/34, Vite build thành công, mã băm và số dòng ở 11 bảng PostgreSQL thử nghiệm khớp trước và sau.
+
+## 04/12/2026 — Hiệu ứng khi chuyển màn chức năng
+
+- **VIEW-MOTION-01**. Given đã đăng nhập Quản trị hoặc Nhân viên → When chuyển màn trên Edge ở 375 và 1.440 px → Then 28 lượt đo có chuyển động từ dưới lên, độ mờ giảm dần và độ trong suốt về 0 trong 240 ms. Đo được các trạng thái trung gian. Thanh đầu trang, tiêu đề và thanh bên giữ vị trí, và trang vừa chiều rộng khung nhìn.
+- Đổi bộ lọc Theo tháng và mở/đóng Tra cứu phòng không phát lại hiệu ứng. Back về Tổng quan chạy lại hiệu ứng và giữ chế độ Theo tháng đã chọn. Tùy chọn giảm chuyển động được kiểm tra ở cả hai khu vực.
+- Edge dùng API thật qua JWT trên PostgreSQL thử nghiệm riêng. Đã kiểm tra catalog `before-view-motion.dump`, và số dòng cùng mã băm của 11 bảng nghiệp vụ khớp trước và sau. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk và diff đã được kiểm tra.
+
+## 04/12/2026 — Căn giữa Quy định, thu gọn Tổng quan và chuyển động menu
+
+- **ADMIN-POLISH-01**. Given quản trị viên mở Quy định → When kiểm tra trên Edge từ 320 đến 1.920 px → Then ở cả 7 độ rộng, khoảng trống hai bên biểu mẫu chênh dưới 1 px và trang vừa khung nhìn. Hai trường giờ khớp API và khi chỉnh bản nháp, nút Lưu cấu hình bật.
+- **ADMIN-POLISH-02**. Given mở Tổng quan → When chọn Theo ngày và Theo tháng ở cùng 7 độ rộng → Then cả 14 lượt có hai thẻ bằng nhau và cùng hàng. Ngày 04/12 hiện 2 suất, 50.000đ và tháng 12 hiện 3 suất, 75.000đ, khớp truy vấn SQL. Cả hai chế độ tạo được tệp XLSX.
+- **NAV-MOTION-01**. Given dùng menu Quản trị hoặc Nhân viên → When thu gọn và mở rộng ở 820, 1.280 hoặc 1.440 px → Then có các khung hình trung gian và mép thanh bên, tâm nút, mép nội dung lệch dưới 1 px. Menu điện thoại mở và đóng từ từ ở 375 px, đóng khi chọn mục hoặc bấm Escape. Chế độ giảm chuyển động đổi trạng thái ngay.
+- Edge dùng API thật qua JWT trên PostgreSQL thử nghiệm riêng. Đã kiểm tra catalog `before-admin-polish.dump`. Số dòng và mã băm của 11 bảng nghiệp vụ khớp trước và sau. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Diff đã được kiểm tra theo bản chụp trước khi sửa.
+
 ## 04/12/2026 — Nền kem và bề mặt nội dung
 
 - **WARM-UI-01**. Given tài khoản quản trị đăng nhập qua JWT → When mở chín mục trên Edge ở 320, 375, 760, 895, 1.440 và 1.920 px → Then cả 54 lượt có đúng tiêu đề, họa tiết bát cơm, nền nội dung `#FFF8EB` và thẻ trắng với viền `#EEE5D5`, bo 12 px. Nền phủ tới cuối khung nhìn trên điện thoại, bảng rộng cuộn trong khung. Đã mở hộp thoại thêm nhân viên và kiểm tra nền trắng.

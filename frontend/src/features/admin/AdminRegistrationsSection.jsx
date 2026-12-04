@@ -97,7 +97,6 @@ export default function AdminRegistrationsSection({ onOpenReport }) {
     {byDay && actions.error && <RequestFeedback request={actions} />}
     {roster.data && <>
       <div className="meal-overview__totals">
-        <AdminStat label={byDay ? 'Đã đặt cơm' : 'Có vé trong tháng'} value={`${roster.data.registeredEmployees}/${roster.data.rows.length}`} />
         <AdminStat label="Tổng số suất" value={roster.data.totalTickets} />
         <AdminStat label="Tổng tiền" value={displayMoney(roster.data.totalAmount)} accent />
       </div>

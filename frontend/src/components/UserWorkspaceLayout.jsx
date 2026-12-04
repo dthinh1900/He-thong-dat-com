@@ -32,7 +32,7 @@ export default function UserWorkspaceLayout() {
       <section className="user-main" data-section={id} aria-labelledby="user-heading"
         style={{ '--user-workspace-photo': `url("${userWorkspacePhoto}")` }}>
         <WorkspacePageHeader headingId="user-heading" title={title} description={description} icon={icon} />
-        <div className="user-content"><Outlet /></div>
+        <div key={id} className="user-content"><Outlet /></div>
       </section>
     </WorkspaceLayout>
   );

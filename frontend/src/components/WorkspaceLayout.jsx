@@ -17,22 +17,19 @@ export default function WorkspaceLayout({ area, items, activeId, children }) {
 
   return (
     <div className={`workspace-shell ${isAdmin ? 'workspace-shell--admin' : 'user-shell'}`} data-collapsed={collapsed}>
-      <div className="workspace-sidebar__toggle-anchor">
-        <Tooltip title={toggleLabel} placement="right">
-          <IconButton type="button" className="workspace-sidebar__collapse"
-            aria-label={toggleLabel} aria-controls={sidebarId} aria-expanded={!collapsed}
-            onClick={() => setCollapsed(value => !value)}>
-            <SvgIcon aria-hidden="true" fontSize="small">
-              <path d={collapsed ? 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z' : 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'} />
-            </SvgIcon>
-          </IconButton>
-        </Tooltip>
-      </div>
       <aside id={sidebarId} className="workspace-sidebar" aria-label={menuLabel}>
         <div className="workspace-sidebar__brand">
           <span className="workspace-sidebar__mark" aria-hidden="true">VP</span>
+          <Tooltip title={toggleLabel} placement="right">
+            <IconButton type="button" className="workspace-sidebar__collapse"
+              aria-label={toggleLabel} aria-controls={sidebarId} aria-expanded={!collapsed}
+              onClick={() => setCollapsed(value => !value)}>
+              <SvgIcon aria-hidden="true" fontSize="small">
+                <path d={collapsed ? 'M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z' : 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'} />
+              </SvgIcon>
+            </IconButton>
+          </Tooltip>
           <span className="workspace-sidebar__brand-text"><b>{isAdmin ? 'QUẢN TRỊ' : 'NHÂN VIÊN'}</b><small>HỆ THỐNG ĐẶT CƠM</small></span>
-          <span className="workspace-sidebar__collapse-space" aria-hidden="true" />
         </div>
         <div className="workspace-sidebar__label">{menuLabel.toUpperCase()}</div>
         <CompactNavigation label={menuLabel} className="workspace-sidebar__navigation" itemsClassName="workspace-sidebar__items"
