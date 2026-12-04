@@ -4,12 +4,14 @@ import { ThemeProvider } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import WorkspacePageHeader from '../components/WorkspacePageHeader';
 import WorkspaceLayout from '../components/WorkspaceLayout';
+import { useWorkspacePrefetch } from '../hooks/useWorkspacePrefetch';
 import { adminSections } from '../routes/adminSections';
 import { adminTheme } from '../theme';
 import '../styles/admin.css';
 import '../styles/meal-overview.css';
 
 export default function AdminLayout() {
+  useWorkspacePrefetch('admin');
   const [params] = useSearchParams();
   const { id, label, description, icon } = adminSections.find(item => item.id === params.get('section')) ?? adminSections[0];
   const main = useRef(null);

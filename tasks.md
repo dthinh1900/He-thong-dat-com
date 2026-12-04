@@ -86,6 +86,7 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | ADMIN-POLISH-02 | Kiểm tra hai thẻ Tổng số suất và Tổng tiền, dữ liệu theo ngày/tháng và xuất Excel. | VERIFIED local |
 | NAV-MOTION-01 | Đo chuyển động đồng bộ của thanh bên và nội dung. Kiểm tra đóng/mở menu trên điện thoại, Escape và tùy chọn giảm chuyển động. | VERIFIED local |
 | VIEW-MOTION-01 | Kiểm tra nội dung hiện rõ và trượt lên khi chuyển màn Quản trị và Nhân viên, Back, bộ lọc, hộp thoại và giảm chuyển động. | VERIFIED local |
+| VIEW-DATA-01 | Kiểm tra dữ liệu tải nền, chuyển màn khi đã tải, đổi bộ lọc, hết hạn, thử lại và tách phiên giữa hai khu vực. | VERIFIED local |
 | ADMIN-COLOR-01 | Kiểm tra màu vàng cam, chữ navy và mục đang mở ở thanh menu và tiêu đề của chín mục Quản trị. | VERIFIED local |
 | ADMIN-SPA-01 | Kiểm tra layout dùng chung, URL trực tiếp, Back/Forward, menu thu gọn, giữ bộ lọc và bản nháp, cùng quyền ADMIN. | VERIFIED local |
 | ADMIN-SPA-02 | Kiểm tra thiết kế cam vàng, bố cục chín màn, phân trang, xác nhận thao tác, Excel và các luồng ghi trên bản sao PostgreSQL. | VERIFIED local |

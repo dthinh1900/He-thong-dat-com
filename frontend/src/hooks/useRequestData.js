@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
+import { invalidateWorkspaceReads } from '../services/apiClient';
 
 /** Holds only the current request, so an earlier filter response cannot overwrite new data. */
 export function useRequestData(load, refreshKey) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
-  const reload = useCallback(() => setRevision(value => value + 1), []);
+  const reload = useCallback(() => {
+    invalidateWorkspaceReads();
+    setRevision(value => value + 1);
+  }, []);
 
   useEffect(() => {
     if (!load) return undefined;

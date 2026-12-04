@@ -6,17 +6,12 @@ import RequestFeedback from '../../components/RequestFeedback';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
 import { getAdminMenuHistory, getMenuImage, uploadAdminMenu } from '../../services/adminService';
-import { dateShift, todayKey } from '../../utils/mealDates';
+import { todayKey, weekStartKey } from '../../utils/mealDates';
 import { dateLabel } from './adminFormatting';
-
-function monday(date) {
-  const weekday = new Date(date + 'T12:00:00Z').getUTCDay();
-  return dateShift(date, -((weekday + 6) % 7));
-}
 
 export default function AdminMenuSection() {
   const { notify } = useToast();
-  const thisWeek = monday(todayKey());
+  const thisWeek = weekStartKey(todayKey());
   const [week, setWeek] = useState(thisWeek);
   const [file, setFile] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
@@ -41,7 +36,7 @@ export default function AdminMenuSection() {
   }, [preview]);
 
   function selectWeek(value) {
-    setWeek(value ? monday(value) : '');
+    setWeek(value ? weekStartKey(value) : '');
     setFile(null);
     if (uploadRef.current) uploadRef.current.value = '';
   }

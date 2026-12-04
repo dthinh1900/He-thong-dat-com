@@ -1,5 +1,11 @@
 # Bằng chứng kiểm thử sprint
 
+## 04/12/2026 — Tải trước dữ liệu màn chức năng
+
+- **VIEW-DATA-01**. Given đăng nhập và đợi tải nền trên Edge → When chặn các API đã tải và chuyển giữa chín màn Quản trị, sau đó thử tương tự với tài khoản nhân viên → Then các màn vẫn hiển thị dữ liệu đã nhận và không phát sinh yêu cầu trùng. Hồ sơ dùng dữ liệu của phiên đang mở. Khu Nhân viên không gọi API Quản trị. Đổi Tổng quan từ Theo ngày sang Theo tháng gửi truy vấn mới.
+- Given dữ liệu đã quá 60 giây và lần tải tiếp theo bị lỗi kết nối → When mở Chợ vé → Then màn hiện lỗi và nút Thử lại tải được dữ liệu sau khi kết nối khôi phục. Kiểm tra riêng các yêu cầu đồng thời, thời hạn, bộ nhớ tạm sau thao tác ghi, mốc lọc theo ngày và phiên chợ, lỗi 401 của phiên cũ và đổi tài khoản.
+- Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Edge dùng JWT với PostgreSQL thử nghiệm có bản sao lưu `before-workspace-prefetch.dump`. Số dòng và mã băm của 11 bảng nghiệp vụ khớp trước và sau. Diff được đối chiếu theo bản chụp đầu lượt.
+
 ## 04/12/2026 — Nút cạnh logo VP, vắt qua mép thanh bên
 
 - **NAV-BRAND-01**. Given dùng menu Quản trị hoặc Nhân viên → When đóng và mở thanh bên ở 761, 895 và 1.440 px → Then nút nằm cùng hàng và cách logo VP 7 px. Nút rộng 36 px chia đều 18 px trong và 18 px ngoài mép phải ở cả hai trạng thái và trong lúc chuyển động. Đã nhấp thử cả hai nửa nút trên Edge. Thanh thu gọn rộng 72 px.

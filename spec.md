@@ -63,6 +63,8 @@ Các kiểu dữ liệu phản hồi nghiệp vụ dùng để trả JSON qua co
 
 ## Làm mới giao diện bằng Material UI
 
+**VIEW-DATA-01**. Given đã xác thực và mở khu vực Quản trị hoặc Nhân viên → When màn hiện tại bắt đầu tải → Then các màn trong cùng khu vực tải trước dữ liệu mặc định ở nền. Khi chuyển màn, các truy vấn cùng phiên và cùng bộ lọc dùng lại dữ liệu tải gần đây, hoặc tham gia yêu cầu đang chạy. When đổi bộ lọc, dữ liệu hết hạn, bấm Thử lại, cập nhật dữ liệu hoặc đổi phiên → Then hệ thống lấy dữ liệu phù hợp qua API, tôn trọng mốc ngày và phiên chợ, và vẫn hiển thị lỗi tải khi mở màn chính.
+
 **WARM-UI-01**. Given quản trị viên mở một trong chín màn Quản trị → When hiển thị ở desktop hoặc điện thoại → Then vùng nội dung có nền kem `#FFF8EB` với chuyển sắc nhẹ, dải tiêu đề dùng họa tiết bát cơm hiện có, thẻ và bảng có nền trắng đặc, viền `#EEE5D5` và bóng nhẹ. Thanh đầu trang, thanh bên, bộ lọc và tìm kiếm giữ kích thước, vị trí, màu sắc, khoảng cách và cách bố trí hiện có.
 
 **WARM-UI-02**. Given nhân viên mở một trong bốn màn chức năng → When xem trên desktop hoặc điện thoại → Then ảnh bàn ăn hiện có dịu hơn nhờ lớp phủ kem, bề mặt chính đủ đặc để đọc dữ liệu, bố cục ba bảng và màu trạng thái lịch giữ nguyên. Given chưa đăng nhập → When mở trang Đăng nhập → Then vẫn có ảnh món ăn và bố cục chia đôi trên desktop, với lớp phủ ảnh nhẹ hơn. Các luồng xác thực, phân quyền, điều hướng và dữ liệu tiếp tục qua cùng API.

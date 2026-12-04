@@ -1,4 +1,4 @@
-import { apiBlobRequest, apiRequest } from './apiClient';
+import { apiBlobRequest, apiRequest, readWorkspaceBlob, readWorkspaceData } from './apiClient';
 
 const ADMIN = '/api/admin';
 const query = (params) => {
@@ -10,7 +10,7 @@ const query = (params) => {
   return value ? `?${value}` : '';
 };
 
-export const getDepartments = () => apiRequest(`${ADMIN}/departments`);
+export const getDepartments = () => readWorkspaceData(`${ADMIN}/departments`);
 export const createDepartment = (data) => apiRequest(`${ADMIN}/departments`, {
   method: 'POST', body: JSON.stringify(data),
 });
@@ -18,7 +18,7 @@ export const updateDepartment = (id, data) => apiRequest(`${ADMIN}/departments/$
   method: 'PUT', body: JSON.stringify(data),
 });
 
-export const getEmployees = (params = {}) => apiRequest(`${ADMIN}/employees${query(params)}`);
+export const getEmployees = (params = {}) => readWorkspaceData(`${ADMIN}/employees${query(params)}`);
 export const getEmployee = (id) => apiRequest(`${ADMIN}/employees/${id}`);
 export const createEmployee = (data) => apiRequest(`${ADMIN}/employees`, {
   method: 'POST', body: JSON.stringify(data),
@@ -33,10 +33,10 @@ export const importEmployees = (rows) => apiRequest(`${ADMIN}/employees/import`,
   method: 'POST', body: JSON.stringify({ rows }),
 });
 
-export const getRegistrations = (date, departmentId) => apiRequest(
+export const getRegistrations = (date, departmentId) => readWorkspaceData(
   `${ADMIN}/registrations${query({ date, departmentId })}`,
 );
-export const getMealRoster = (from, to, departmentId) => apiRequest(
+export const getMealRoster = (from, to, departmentId) => readWorkspaceData(
   `${ADMIN}/reports/roster${query({ from, to, departmentId })}`,
 );
 export const setRegistration = (userId, date, registered, cancellationReason, withdrawal) => apiRequest(
@@ -44,26 +44,26 @@ export const setRegistration = (userId, date, registered, cancellationReason, wi
   { method: 'PUT', body: JSON.stringify({ registered, cancellationReason, withdrawal }) },
 );
 
-export const getRegistrationSettings = () => apiRequest(`${ADMIN}/registration-settings`);
+export const getRegistrationSettings = () => readWorkspaceData(`${ADMIN}/registration-settings`);
 export const updateRegistrationSettings = (data) => apiRequest(`${ADMIN}/registration-settings`, {
   method: 'PUT', body: JSON.stringify(data),
 });
 
-export const getMealPrices = () => apiRequest(`${ADMIN}/meal-prices`);
+export const getMealPrices = () => readWorkspaceData(`${ADMIN}/meal-prices`);
 export const createMealPrice = (data) => apiRequest(`${ADMIN}/meal-prices`, {
   method: 'POST', body: JSON.stringify(data),
 });
 
-export const getAdminMenuHistory = () => apiRequest(`${ADMIN}/menus/history`);
+export const getAdminMenuHistory = () => readWorkspaceData(`${ADMIN}/menus/history`);
 export const uploadAdminMenu = (file, weekStart) => {
   const form = new FormData();
   form.append('file', file);
   if (weekStart) form.append('weekStart', weekStart);
   return apiRequest(`${ADMIN}/menus`, { method: 'PUT', body: form });
 };
-export const getMenuImage = (imageUrl) => apiBlobRequest(imageUrl);
+export const getMenuImage = (imageUrl) => readWorkspaceBlob(imageUrl);
 
-export const getReportDetail = (from, to) => apiRequest(
+export const getReportDetail = (from, to) => readWorkspaceData(
   `${ADMIN}/reports/detail${query({ from, to })}`,
 );
 export const exportReportRange = (from, to) => apiBlobRequest(

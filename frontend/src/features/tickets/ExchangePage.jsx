@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
-import { marketMealDate } from './ticketDates';
 import { cancelOffer, createSellOffer, getExchangeBoard, matchOffer } from '../../services/ticketService';
-import { isFriday, displayDate, displayMoney } from '../../utils/mealDates';
+import { isFriday, displayDate, displayMoney, marketMealDate } from '../../utils/mealDates';
 import { TicketPanel, ticketTypeLabel, TransferTable } from './TicketDisplay';
 
 const isOpen = offer => ['OPEN', 'PARTIALLY_FILLED'].includes(offer.status) && offer.remaining > 0;

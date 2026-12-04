@@ -2,6 +2,7 @@ import SvgIcon from '@mui/material/SvgIcon';
 import { Outlet, useLocation } from 'react-router-dom';
 import userWorkspacePhoto from '../assets/user-lunch-room.jpg';
 import { ROUTES } from '../constants/app';
+import { useWorkspacePrefetch } from '../hooks/useWorkspacePrefetch';
 import WorkspaceLayout from './WorkspaceLayout';
 import WorkspacePageHeader from './WorkspacePageHeader';
 
@@ -23,6 +24,7 @@ const sections = [
 const navItems = sections.filter(section => section.id !== 'profile');
 
 export default function UserWorkspaceLayout() {
+  useWorkspacePrefetch('employee');
   const { pathname } = useLocation();
   const { id, label, title = label, description, icon } =
     sections.find(section => section.to === pathname.replace(/\/+$/, '')) ?? sections[0];

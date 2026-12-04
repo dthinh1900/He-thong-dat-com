@@ -15,6 +15,15 @@ export function dateShift(key, n) {
 function weekDay(key) { return new Date(`${key}T12:00:00Z`).getUTCDay(); }
 export function isWorkday(key) {const d=weekDay(key);return d>=1&&d<=5;}
 export function isFriday(key) { return weekDay(key)===5; }
+export function weekStartKey(date) {
+  return dateShift(date, -((weekDay(date) + 6) % 7));
+}
+export function marketMealDate(now = new Date()) {
+  let date = todayKey(now);
+  if (minuteVN(now) >= 12 * 60) date = dateShift(date, 1);
+  while (!isWorkday(date)) date = dateShift(date, 1);
+  return date;
+}
 export function displayDate(key) {if(!key)return '—';const [y,m,d]=key.slice(0,10).split('-');return `${d}/${m}/${y}`;}
 export function displayMoney(v) {return Number(v||0).toLocaleString('vi-VN')+' đ';}
 export function mealTimeLock(date, deadline, now, today = todayKey(now), tomorrow = dateShift(today, 1)) {
