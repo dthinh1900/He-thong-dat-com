@@ -1,8 +1,8 @@
-import ButtonBase from '@mui/material/ButtonBase';
-import Table from '@mui/material/Table';
+import Button from '@mui/material/Button';
 import React from 'react';
 import { useCallback, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
+import { AdminCard, AdminConfirmation, AdminToolbar, AdminTable, TableHead, TableBody, TableRow, TableCell } from '../../components/AdminUi';
 import AdminCancellationDialog from '../admin/AdminCancellationDialog';
 import { useCurrentTime } from '../../hooks/useCurrentTime';
 import { useRequestData } from '../../hooks/useRequestData';
@@ -19,6 +19,7 @@ function PurchaseReview() {
   const { notify } = useToast();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('all');
+  const [confirmation, setConfirmation] = useState(null);
   const rows = queue.data ?? [];
   const visibleRows = status === 'all' ? [...rows].sort((a, b) =>
     Number(b.status === 'PENDING') - Number(a.status === 'PENDING')) : rows.filter(item => item.status === status);
@@ -26,7 +27,6 @@ function PurchaseReview() {
   async function review(item, decision) {
     if (busy) return;
     const approved = decision === 'APPROVED';
-    if (!window.confirm(`${approved ? 'Duyệt' : 'Từ chối'} yêu cầu ${item.quantity} vé của ${item.userName}?`)) return;
     setBusy(true);
     try {
       await decidePurchase(item.id, decision);
@@ -39,36 +39,44 @@ function PurchaseReview() {
     }
   }
 
-  return <section className="admin-table-card preview-admin-section admin-ticket-workspace">
-    <div className="admin-workbar admin-ticket-workspace__header">
+  return <AdminCard component="section" className="admin-table-card preview-admin-section admin-ticket-workspace">
+    <AdminToolbar className="admin-workbar admin-ticket-workspace__header">
       <div className="admin-segmented" role="group" aria-label="Trạng thái yêu cầu">
         {[['all', 'Tất cả'], ['PENDING', 'Chờ duyệt'], ['APPROVED', 'Đã duyệt'], ['REJECTED', 'Từ chối']].map(([value, label]) =>
           <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}>
             {label}{queue.data && ` (${value === 'all' ? rows.length : rows.filter(item => item.status === value).length})`}
           </button>)}
       </div>
-    </div>
+    </AdminToolbar>
     <div className="preview-admin-section__body">
       <p className="preview-note">Khi duyệt, vé được tính theo đơn giá đang áp dụng cho ngày ăn.</p>
       <RequestFeedback request={queue} />
-      {queue.data && visibleRows.length > 0 && <div className="preview-table-wrap" role="region" aria-label="Yêu cầu mua thêm" tabIndex={0}>
-        <Table className="preview-table">
-        <thead><tr><th>Nhân viên</th><th>Ngày ăn</th><th>Loại vé</th><th>SL</th><th>Thành tiền lúc gửi</th><th>Lý do</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-        <tbody>{visibleRows.map(item => <tr key={item.id}>
-          <td>{item.userName}</td><td>{displayDate(item.mealDate)}</td><td>{ticketTypeLabel(item.ticketType)}</td>
-          <td>{item.quantity}</td><td>{item.totalAmount == null ? '—' : displayMoney(item.totalAmount)}</td>
-          <td>{item.reason}</td><td><Status value={item.status} /></td>
-          <td>{item.status === 'PENDING' ? <div className="preview-actions">
-            <ButtonBase type="button" className="preview-link" disabled={busy || item.mealDate <= today} onClick={() => review(item, 'APPROVED')}>Duyệt</ButtonBase>
-            <ButtonBase type="button" className="preview-link" disabled={busy || item.mealDate <= today} onClick={() => review(item, 'REJECTED')}>Từ chối</ButtonBase>
-          </div> : '—'}</td>
-        </tr>)}</tbody>
-      </Table></div>}
+      {queue.data && visibleRows.length > 0 && <AdminTable className="preview-table-wrap" tableClassName="preview-table" role="region" aria-label="Yêu cầu mua thêm" tabIndex={0}>
+        <TableHead><TableRow><TableCell>Nhân viên</TableCell><TableCell>Ngày ăn</TableCell><TableCell>Loại vé</TableCell><TableCell>SL</TableCell><TableCell>Thành tiền lúc gửi</TableCell><TableCell>Lý do</TableCell><TableCell>Trạng thái</TableCell><TableCell>Thao tác</TableCell></TableRow></TableHead>
+        <TableBody>{visibleRows.map(item => <TableRow key={item.id}>
+          <TableCell>{item.userName}</TableCell><TableCell>{displayDate(item.mealDate)}</TableCell><TableCell>{ticketTypeLabel(item.ticketType)}</TableCell>
+          <TableCell>{item.quantity}</TableCell><TableCell>{item.totalAmount == null ? '—' : displayMoney(item.totalAmount)}</TableCell>
+          <TableCell>{item.reason}</TableCell><TableCell><Status value={item.status} /></TableCell>
+          <TableCell>{item.status === 'PENDING' ? <div className="preview-actions">
+            <Button type="button" variant="contained" disabled={busy || item.mealDate <= today}
+              onClick={() => setConfirmation({ item, decision: 'APPROVED', label: 'Duyệt' })}>Duyệt</Button>
+            <Button type="button" variant="outlined" color="error" disabled={busy || item.mealDate <= today}
+              onClick={() => setConfirmation({ item, decision: 'REJECTED', label: 'Từ chối' })}>Từ chối</Button>
+          </div> : '—'}</TableCell>
+        </TableRow>)}</TableBody>
+      </AdminTable>}
       {queue.data && !visibleRows.length && <p className="admin-empty">
         {rows.length ? 'Không có yêu cầu ở trạng thái này.' : 'Chưa có nhân viên gửi yêu cầu mua thêm vé.'}
       </p>}
     </div>
-  </section>;
+    {confirmation && <AdminConfirmation label={confirmation.label} danger={confirmation.decision === 'REJECTED'}
+      message={`${confirmation.label} yêu cầu ${confirmation.item.quantity} vé của ${confirmation.item.userName}?`}
+      onClose={() => setConfirmation(null)} onConfirm={() => {
+        const { item, decision } = confirmation;
+        setConfirmation(null);
+        review(item, decision);
+      }} />}
+  </AdminCard>;
 }
 
 const auditLabels = {
@@ -104,8 +112,8 @@ function Transfers() {
   const auditBlocks = audit.data ? groupExchangeAudit(audit.data) : [];
   const [view, setView] = useState(null);
   const activeView = view ?? (transfers.data?.length === 0 && audit.data?.length ? 'audit' : 'transfers');
-  return <section className="admin-table-card preview-admin-section admin-ticket-workspace">
-    <div className="admin-workbar admin-ticket-workspace__header">
+  return <AdminCard component="section" className="admin-table-card preview-admin-section admin-ticket-workspace">
+    <AdminToolbar className="admin-workbar admin-ticket-workspace__header">
       <div className="admin-segmented" role="group" aria-label="Loại lịch sử">
         <button type="button" aria-pressed={activeView === 'transfers'} onClick={() => setView('transfers')}>
           Giao dịch hoàn tất{transfers.data && ` (${transfers.data.length})`}
@@ -114,7 +122,7 @@ function Transfers() {
           Nhật ký chợ vé{audit.data && ` (${audit.data.length})`}
         </button>
       </div>
-    </div>
+    </AdminToolbar>
     {activeView === 'transfers' ? (
       <div className="preview-admin-section__body">
         <RequestFeedback request={transfers} />
@@ -124,21 +132,20 @@ function Transfers() {
     ) : (
       <div className="preview-admin-section__body">
         <RequestFeedback request={audit} />
-        {auditBlocks.length > 0 && <div className="preview-table-wrap" role="region" aria-label="Nhật ký chợ vé" tabIndex={0}>
-          <Table className="preview-table">
-          <thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Thao tác</th><th>Nội dung</th></tr></thead>
-          <tbody>{auditBlocks.map((block, blockIndex) => <React.Fragment key={`audit-block-${blockIndex}`}>
-            {blockIndex > 0 && <tr className="preview-audit-spacer" aria-hidden="true"><td colSpan="4" /></tr>}
-            {block.map(row => <tr key={row.id} className={expiredAudit(row) ? 'preview-audit-row--expired' : undefined}>
-              <td>{row.createdAt ? `${displayDate(row.createdAt)} ${row.createdAt.slice(11, 16)}` : '—'}</td>
-              <td>{row.actorName}</td><td>{expiredAudit(row) ? 'Hủy' : auditLabels[row.action] ?? row.action}</td><td>{row.description}</td>
-            </tr>)}
-          </React.Fragment>)}</tbody>
-        </Table></div>}
+        {auditBlocks.length > 0 && <AdminTable className="preview-table-wrap" tableClassName="preview-table" role="region" aria-label="Nhật ký chợ vé" tabIndex={0}>
+          <TableHead><TableRow><TableCell>Thời điểm</TableCell><TableCell>Người thực hiện</TableCell><TableCell>Thao tác</TableCell><TableCell>Nội dung</TableCell></TableRow></TableHead>
+          <TableBody>{auditBlocks.map((block, blockIndex) => <React.Fragment key={`audit-block-${blockIndex}`}>
+            {blockIndex > 0 && <TableRow className="preview-audit-spacer" aria-hidden="true"><TableCell colSpan="4" /></TableRow>}
+            {block.map(row => <TableRow key={row.id} className={expiredAudit(row) ? 'preview-audit-row--expired' : undefined}>
+              <TableCell>{row.createdAt ? `${displayDate(row.createdAt)} ${row.createdAt.slice(11, 16)}` : '—'}</TableCell>
+              <TableCell>{row.actorName}</TableCell><TableCell>{expiredAudit(row) ? 'Hủy' : auditLabels[row.action] ?? row.action}</TableCell><TableCell>{row.description}</TableCell>
+            </TableRow>)}
+          </React.Fragment>)}</TableBody>
+        </AdminTable>}
         {audit.data && !auditBlocks.length && <p className="admin-empty">Chưa có thao tác trong chợ vé.</p>}
       </div>
     )}
-  </section>;
+  </AdminCard>;
 }
 
 export default function AdminTicketTransactions({ tab }) {
@@ -181,20 +188,23 @@ export function AdminEmployeeHistory({ employeeId, onChanged }) {
       {history.data && <strong>{history.data.totalTickets} vé · {displayMoney(history.data.totalAmount)}</strong>}
     </div>
     <RequestFeedback request={history} />
-    {history.data && <div className="preview-table-wrap"><Table className="preview-table">
-      <thead><tr><th>Ngày ăn</th><th>Loại vé</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-      <tbody>{history.data.tickets.map(ticket => {
+    {history.data && <AdminTable className="preview-table-wrap" tableClassName="preview-table"
+      footer={!history.data.tickets.length && <p className="preview-empty">Chưa có vé trong tháng này.</p>}>
+      <TableHead><TableRow><TableCell>Ngày ăn</TableCell><TableCell>Loại vé</TableCell><TableCell>Giá</TableCell><TableCell>Trạng thái</TableCell><TableCell>Thao tác</TableCell></TableRow></TableHead>
+      <TableBody>{history.data.tickets.map(ticket => {
         const canCancel = ticket.cancellable ?? (ticket.status === 'AVAILABLE' && adminCancelable(ticket.mealDate));
-        return <tr key={ticket.ticketId}><td>{displayDate(ticket.mealDate)}</td>
-          <td>{ticketTypeLabel(ticket.ticketType)}</td><td>{displayMoney(ticket.price)}</td>
-          <td><Status value={ticket.status} /></td><td><ButtonBase className="preview-link" type="button" disabled={busy || !canCancel} onClick={() => {
-            if (!ticket.withdrawable) setCancellation(ticket);
-            else if (window.confirm('Bỏ chọn suất ngày ' + displayDate(ticket.mealDate) + '?')) remove(ticket);
-          }}>{ticket.withdrawable ? 'Bỏ chọn' : 'Hủy suất'}</ButtonBase></td>
-        </tr>;
-      })}</tbody>
-    </Table>{!history.data.tickets.length && <p className="preview-empty">Chưa có vé trong tháng này.</p>}</div>}
-    {cancellation && <AdminCancellationDialog date={displayDate(cancellation.mealDate)} busy={busy}
+        return <TableRow key={ticket.ticketId}><TableCell>{displayDate(ticket.mealDate)}</TableCell>
+          <TableCell>{ticketTypeLabel(ticket.ticketType)}</TableCell><TableCell>{displayMoney(ticket.price)}</TableCell>
+          <TableCell><Status value={ticket.status} /></TableCell><TableCell><Button type="button" disabled={busy || !canCancel} onClick={() => {
+            setCancellation(ticket);
+          }}>{ticket.withdrawable ? 'Bỏ chọn' : 'Hủy suất'}</Button></TableCell>
+        </TableRow>;
+      })}</TableBody>
+    </AdminTable>}
+    {cancellation?.withdrawable && <AdminConfirmation label="Bỏ chọn" danger
+      message={`Bỏ chọn suất ngày ${displayDate(cancellation.mealDate)}?`}
+      onClose={() => setCancellation(null)} onConfirm={() => { const ticket = cancellation; setCancellation(null); remove(ticket); }} />}
+    {cancellation && !cancellation.withdrawable && <AdminCancellationDialog date={displayDate(cancellation.mealDate)} busy={busy}
       onClose={() => setCancellation(null)} onConfirm={reason => remove(cancellation, reason)} />}
   </section>;
 }

@@ -1,5 +1,5 @@
-import ButtonBase from '@mui/material/ButtonBase';
-import Table from '@mui/material/Table';
+import { AdminCard, AdminTable, TableHead, TableBody, TableRow, TableCell } from '../../components/AdminUi';
+import Button from '@mui/material/Button';
 import { useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
 import { useCurrentTime } from '../../hooks/useCurrentTime';
@@ -58,7 +58,7 @@ export default function AdminMealPrices() {
           const activePrice = rateOn(today);
           const effectiveFrom = drafts[type]?.effectiveFrom ?? earliestDate;
           const price = drafts[type]?.price ?? rateOn(effectiveFrom)?.price ?? '';
-          return <form key={type} className="admin-rate" onSubmit={event => saveMealPrice(event, type, price, effectiveFrom)}>
+          return <AdminCard component="form" key={type} className="admin-rate" onSubmit={event => saveMealPrice(event, type, price, effectiveFrom)}>
             <header>
               <h2>{label}</h2>
               <strong>{activePrice ? money(activePrice.price) : 'Chưa cấu hình'}</strong>
@@ -72,24 +72,22 @@ export default function AdminMealPrices() {
                 className="admin-price-input admin-price-date" type="date" min={earliestDate} value={effectiveFrom}
                 onChange={event => updateDraft(type, 'effectiveFrom', event.target.value)} /></label>
             </div>
-            <ButtonBase type="submit" className="admin-button admin-button--primary" disabled={Boolean(savingType)}>
+            <Button type="submit" variant="contained" disabled={Boolean(savingType)}>
               {savingType === type ? 'Đang lưu...' : 'Lưu giá'}
-            </ButtonBase>
-          </form>;
+            </Button>
+          </AdminCard>;
         })}
       </div>
-      {schedule.length > 0 && <section className="admin-table-card">
+      {schedule.length > 0 && <AdminCard component="section" className="admin-table-card">
         <h3>Lịch giá đã lưu</h3>
-        <div className="admin-table-wrap" role="region" aria-label="Lịch giá đã lưu" tabIndex={0}>
-          <Table className="admin-table admin-rate-history">
-            <thead><tr><th>Loại vé</th><th>Đơn giá</th><th>Hiệu lực từ</th><th>Hiệu lực đến</th></tr></thead>
-            <tbody>{schedule.map(rate => <tr key={rate.id}>
-              <td>{labels[rate.ticketType] || rate.ticketType}</td><td>{money(rate.price)}</td>
-              <td>{dateLabel(rate.effectiveFrom)}</td><td>{rate.effectiveTo ? dateLabel(rate.effectiveTo) : '—'}</td>
-            </tr>)}</tbody>
-          </Table>
-        </div>
-      </section>}
+        <AdminTable className="admin-table-wrap" tableClassName="admin-table admin-rate-history" role="region" aria-label="Lịch giá đã lưu" tabIndex={0}>
+            <TableHead><TableRow><TableCell>Loại vé</TableCell><TableCell>Đơn giá</TableCell><TableCell>Hiệu lực từ</TableCell><TableCell>Hiệu lực đến</TableCell></TableRow></TableHead>
+            <TableBody>{schedule.map(rate => <TableRow key={rate.id}>
+              <TableCell>{labels[rate.ticketType] || rate.ticketType}</TableCell><TableCell>{money(rate.price)}</TableCell>
+              <TableCell>{dateLabel(rate.effectiveFrom)}</TableCell><TableCell>{rate.effectiveTo ? dateLabel(rate.effectiveTo) : '—'}</TableCell>
+            </TableRow>)}</TableBody>
+          </AdminTable>
+      </AdminCard>}
     </>}
   </div>;
 }

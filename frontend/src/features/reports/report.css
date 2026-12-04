@@ -1,6 +1,6 @@
 /* Scoped v4 dashboard styles. Does not alter the registration layout or header (v3.1). */
 .rv4-root{display:grid;gap:12px;min-width:0;color:#233c57}
-.rv4-toolbar,.rv4-card,.rv4-kpi{background:#fff;border:1px solid #e1e9f0;border-radius:14px;box-shadow:0 3px 14px #16385509}
+.rv4-toolbar{background:#fff;border:1px solid #e1e9f0;border-radius:14px;box-shadow:0 3px 14px #16385509}
 .rv4-toolbar{padding:14px 16px;display:grid;gap:11px}
 .rv4-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rv4-eyebrow{font-size:10px;letter-spacing:1.1px;font-weight:750;color:#cc830a;margin:0 0 7px}
@@ -16,11 +16,6 @@
 .rv4-toolbar-actions>span{max-width:485px;font-size:11px;color:#738397;line-height:1.5}
 .rv4-toolbar-actions>div{display:flex;gap:9px;flex-wrap:wrap}
 .rv4-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.rv4-kpi{padding:11px 14px;min-width:0;display:flex;flex-direction:column;gap:5px;border-top:3px solid #c8d6e5}
-.rv4-kpi--blue{border-top-color:#1674b5}.rv4-kpi--gold{border-top-color:#ffb91f}
-.rv4-kpi>span{font-size:11px;color:#637b93;font-weight:700}
-.rv4-kpi strong{font-size:clamp(19px,2vw,27px);line-height:1.22;color:#163b60;word-break:break-word}
-.rv4-kpi small{color:#8695a5;line-height:1.5;font-size:10px}
 .rv4-visuals{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:15px;align-items:stretch}
 .rv4-breakdown { min-width: 0; background: #fff; border: 1px solid #e1e9f0; border-radius: 10px; }
 .rv4-breakdown > summary { padding: 11px 14px; cursor: pointer; color: var(--navy); font-size: var(--text-small); font-weight: 650; }
@@ -54,11 +49,6 @@
 .rv4-link{border:0;background:transparent;color:#0b6faa;font-size:12px;font-weight:700;padding:6px;white-space:nowrap}
 .rv4-link:hover{text-decoration:underline}
 .rv4-empty{text-align:center;color:#8a9aac;padding:20px!important;font-size:12px}
-.rv4-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:15px;color:#778ba0;font-size:11px}
-.rv4-pagination>div{display:flex;gap:7px}
-.rv4-pagination button{border:1px solid #d9e3ec;background:#fff;border-radius:7px;padding:8px 12px;font-size:11px;color:#24587e}
-.rv4-pagination button:disabled{opacity:.4;cursor:not-allowed}
-.rv4-backdrop{position:fixed;inset:0;background:#1023389c;z-index:90;display:flex;justify-content:flex-end;overflow:hidden}
 .rv4-drawer{width:min(650px,100%);height:100%;display:flex;flex-direction:column;background:#fff;box-shadow:-18px 0 50px #051a3450}
 .rv4-drawer>header{padding:24px 25px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid #e3eaf1}
 .rv4-drawer>header small{font-size:10px;font-weight:800;letter-spacing:1px;color:#e3a321}
@@ -73,5 +63,5 @@
 .rv4-mini-kpis small{font-size:11px;color:#7488a0}.rv4-mini-kpis strong{color:#194568;font-size:23px}
 .rv4-help{border-left:3px solid #f2b12b;padding:10px 13px;background:#fffaf0;color:#8f7443;font-size:11px;line-height:1.7;margin-top:20px}
 @media(max-width:1100px){.rv4-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rv4-visuals{grid-template-columns:1fr}}
-@media(max-width:650px){.rv4-toolbar{padding:17px 14px}.rv4-heading{display:grid}.rv4-period{justify-self:start}.rv4-filters label{flex:1 1 125px}.rv4-toolbar-actions>div{width:100%}.rv4-toolbar-actions button{flex:1 1 130px;white-space:normal}.rv4-kpis{gap:8px}.rv4-kpi{padding:13px 12px;gap:6px}.rv4-kpi strong{font-size:19px}.rv4-card{padding:15px 13px}.rv4-card-heading h3{font-size:14px}.rv4-drawer>header{padding:18px 16px}.rv4-drawer-body{padding:17px 14px}.rv4-detail-tools{margin-top:10px}}
+@media(max-width:650px){.rv4-toolbar{padding:17px 14px}.rv4-heading{display:grid}.rv4-period{justify-self:start}.rv4-filters label{flex:1 1 125px}.rv4-toolbar-actions>div{width:100%}.rv4-toolbar-actions button{flex:1 1 130px;white-space:normal}.rv4-kpis{gap:8px}.rv4-card{padding:15px 13px}.rv4-card-heading h3{font-size:14px}.rv4-drawer>header{padding:18px 16px}.rv4-drawer-body{padding:17px 14px}.rv4-detail-tools{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.rv4-root *{scroll-behavior:auto!important}}

@@ -163,19 +163,15 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 
 /* Reports keep their charts and filters while sharing the same card language. */
 .rv4-root { color: #20384e; }
-.rv4-toolbar, .rv4-card, .rv4-kpi, .preview-overview-chart, .preview-report-toolbar, .preview-report-card {
+.rv4-toolbar, .preview-overview-chart, .preview-report-toolbar, .preview-report-card {
   border-color: #dfe7ed;
   border-radius: 15px;
   box-shadow: var(--shadow-panel);
 }
-.rv4-kpi { background: #fff; }
-.rv4-kpi--blue { border-top-color: #145e98; }
-.rv4-kpi--gold { border-top-color: #ffb91f; }
-.rv4-kpi > span { color: #62788e; }
-.rv4-kpi strong, .rv4-heading h2, .rv4-card-heading h3 { color: #123b60; }
+.rv4-heading h2, .rv4-card-heading h3 { color: #123b60; }
 .rv4-period { border-color: #f0dfb4; background: #fff7e2; color: #805b0e; }
 .rv4-filters input, .rv4-filters select { border-color: #d5e0e9; border-radius: 9px; }
-.rv4-pagination button, .rv4-clear { border-color: #d5e0e9; border-radius: 9px; }
+.rv4-clear { border-color: #d5e0e9; border-radius: 9px; }
 .rv4-drawer { border-radius: 16px 0 0 16px; }
 .app-toast { border-color: #dfe7ed; border-radius: 12px; box-shadow: 0 12px 34px #173b5b1c; }
 .app-toast--success { border-left-color: #2a8a58; }

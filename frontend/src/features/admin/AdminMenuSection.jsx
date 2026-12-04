@@ -1,6 +1,7 @@
 import ButtonBase from '@mui/material/ButtonBase';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ModalDialog from '../../components/ModalDialog';
+import { AdminCard, AdminToolbar } from '../../components/AdminUi';
 import RequestFeedback from '../../components/RequestFeedback';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
@@ -73,7 +74,7 @@ export default function AdminMenuSection() {
   }
 
   return <div className="admin-menu-workspace">
-    <section className="admin-table-card">
+    <AdminCard component="section" className="admin-table-card">
       <h2>Thực đơn đã lưu</h2>
       <RequestFeedback request={history} loadingText="Đang tải thực đơn..." />
       {history.data?.length === 0 && <p className="admin-empty">Chưa có thực đơn đã lưu.</p>}
@@ -85,9 +86,9 @@ export default function AdminMenuSection() {
           </button>
         </li>)}
       </ul>}
-    </section>
-    <section className="admin-menu-card">
-      <div className="admin-menu-week">
+    </AdminCard>
+    <AdminCard component="section" className="admin-menu-card">
+      <AdminToolbar className="admin-menu-week">
         <label className="admin-inline-field">Tuần bắt đầu
           <input type="date" value={week} disabled={saving} onChange={event => selectWeek(event.target.value)} />
         </label>
@@ -100,7 +101,7 @@ export default function AdminMenuSection() {
           <ButtonBase type="button" className="admin-button admin-button--primary" disabled={!file || !week || saving}
             onClick={saveMenu}>{saving ? 'Đang lưu...' : 'Lưu ảnh'}</ButtonBase>
         </div>
-      </div>
+      </AdminToolbar>
       <RequestFeedback request={image} loadingText="Đang tải ảnh thực đơn..." />
       {preview && imageUrl ? <button className="preview-image-zoom" type="button" onClick={() => setZoom(true)}
         aria-label="Phóng to ảnh thực đơn"><img className="admin-menu-preview" src={imageUrl} alt="Ảnh thực đơn tuần" /></button>
@@ -109,7 +110,7 @@ export default function AdminMenuSection() {
         </p>}
       {menu && <p className="admin-menu-meta">Cập nhật {menu.uploadedAt
         ? new Date(menu.uploadedAt).toLocaleString('vi-VN') : '—'}</p>}
-    </section>
+    </AdminCard>
     {zoom && preview && imageUrl && <ModalDialog title="Ảnh thực đơn" onClose={() => setZoom(false)}>
       {() => <img className="preview-menu-image" src={imageUrl} alt="Thực đơn tuần" />}
     </ModalDialog>}

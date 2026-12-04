@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../../hooks/useToast';
 import { createDepartment, createEmployee, getDepartments, getEmployee, getEmployees,
   setEmployeeActive, updateDepartment, updateEmployee } from '../../services/adminService';
@@ -17,6 +17,7 @@ export function useAdminPeople(section) {
   const [appliedEmployeeSearch, setAppliedEmployeeSearch] = useState('');
   const [employeeDepartmentFilter, setEmployeeDepartmentFilter] = useState('all');
   const [employeeStatusFilter, setEmployeeStatusFilter] = useState('all');
+  const loadVersion = useRef(0);
 
   const activeDepartments = useMemo(() => departments.filter((item) => item.active), [departments]);
   const filteredEmployees = useMemo(() => {
@@ -29,6 +30,7 @@ export function useAdminPeople(section) {
   }, [employees, appliedEmployeeSearch, employeeDepartmentFilter, employeeStatusFilter]);
 
   const loadPeople = useCallback(async () => {
+    const version = ++loadVersion.current;
     setLoading(true);
     setLoadError('');
     try {
@@ -36,12 +38,13 @@ export function useAdminPeople(section) {
         getDepartments(),
         section === 'employees' ? getEmployees() : null,
       ]);
+      if (version !== loadVersion.current) return;
       setDepartments(departmentRows);
       if (employeeRows) setEmployees(employeeRows);
     } catch (error) {
-      setLoadError(error.message || 'Không tải được danh sách nhân viên và phòng ban.');
+      if (version === loadVersion.current) setLoadError(error.message || 'Không tải được danh sách nhân viên và phòng ban.');
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   }, [section]);
 
@@ -134,10 +137,6 @@ export function useAdminPeople(section) {
   async function changeEmployeeActive() {
     if (!selectedEmployee?.id || saving) return;
     const nextActive = !selectedEmployee.active;
-    const message = nextActive
-      ? `Kích hoạt lại tài khoản ${selectedEmployee.name}?`
-      : `Ngừng hoạt động tài khoản ${selectedEmployee.name}? Lịch sử đăng ký và vé ăn vẫn được giữ.`;
-    if (!window.confirm(message)) return;
     setSaving(true);
     try {
       const updated = await setEmployeeActive(selectedEmployee.id, nextActive);

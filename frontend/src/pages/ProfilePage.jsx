@@ -50,8 +50,7 @@ export default function ProfilePage() {
 
   return (
     <div className="profile-page">
-      <Paper component="section" elevation={0} className="profile-panel" id="profile-information" aria-labelledby="profile-title">
-        <h1 id="profile-title" className="panel-heading">Thông tin cá nhân</h1>
+      <Paper elevation={0} className="profile-panel" id="profile-information">
         <form className="profile-form" onSubmit={handleSubmit}>
           <div className="profile-form__field">
             <label htmlFor="username">Tên đăng nhập</label>

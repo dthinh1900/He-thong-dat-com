@@ -66,7 +66,6 @@ export default function RegistrationPage() {
   return <div className="registration-page registration-page--workspace">
     <div className="registration-workspace">
       <div className="registration-main-area is-visible">
-        <div className="registration-page__heading"><h1 className="registration-page__title">Đăng ký cơm</h1></div>
         <Paper component="section" elevation={0} className="registration-panel" aria-labelledby="registration-date">
           <div className="registration-panel__intro">
             <div className="registration-panel__date-row">

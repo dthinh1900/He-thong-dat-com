@@ -70,6 +70,25 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | UI-27 | Thu hẹp vùng nội dung → Tổng kết tháng xuống trước và phủ cả hai cột. Hẹp hơn → lịch, Suất thứ Sáu, Tổng kết tháng xếp dọc và bằng kích thước. | VERIFIED local |
 | UI-28 | Dùng ảnh nền riêng cho khu vực nhân viên. Kiểm tra các màn, ảnh dự phòng và phân biệt với ảnh đăng nhập. | VERIFIED local |
 | UI-29 | Giảm lớp phủ ngoài khung, làm nền khung trắng bán trong suốt và làm mờ ảnh phía sau. Kiểm tra lịch và biểu mẫu trên máy tính và điện thoại. | VERIFIED local |
+| USER-UI-01 | Đồng bộ thanh bên, tiêu đề và thẻ của bốn màn nhân viên với Quản trị. Giữ ảnh nền món ăn và đối chiếu bố cục lịch trên desktop và điện thoại. | VERIFIED local |
+| WARM-UI-01 | Kiểm tra nền kem và bề mặt trắng ở chín màn Quản trị. Đối chiếu thanh đầu trang, thanh bên, tìm kiếm và bộ lọc với bản trước khi sửa. | VERIFIED local |
+| WARM-UI-02 | Kiểm tra ảnh nền, độ đặc của thẻ và lịch ở bốn màn nhân viên. Đối chiếu bố cục Đăng nhập ở desktop và điện thoại. | VERIFIED local |
+| ADMIN-BG-01 | Kiểm tra nền xanh lam của Quản trị trên máy tính và điện thoại, độ rõ của bảng và bộ lọc, và phạm vi áp dụng theo khu vực. | VERIFIED local |
+| ADMIN-OVERVIEW-TITLE-01 | Kiểm tra điểm nhấn tiêu đề Tổng quan đặt cơm, độ thẳng hàng với bộ lọc và phạm vi áp dụng. | VERIFIED local |
+| ADMIN-TITLE-02 | Kiểm tra dải nền xanh navy phủ hết tiêu đề, chữ trắng và độ thẳng hàng ở chín mục Quản trị. | VERIFIED local |
+| ADMIN-NAV-02 | Kiểm tra thanh cuộn ẩn trong menu Quản trị, thao tác cuộn và điều hướng bằng bàn phím. | VERIFIED local |
+| ADMIN-NAV-03 | Kiểm tra nút tròn thu gọn Sidebar, hai hướng chevron, tooltip, bàn phím và bố cục đối chiếu. | VERIFIED local |
+| ADMIN-NAV-04 | Đo nút vắt mép Sidebar, thử bấm phần nhô ra và đối chiếu bố cục khi thu gọn, mở rộng và cuộn. | VERIFIED local |
+| ADMIN-HEADER-01 | Kiểm tra Page Header dùng chung, họa tiết SVG và biểu tượng riêng của chín mục Quản trị trên máy tính và điện thoại. | VERIFIED local |
+| ADMIN-OVERVIEW-MODE-01 | Kiểm tra viền cụm lọc, màu nền vàng cam của nút đang chọn và chuyển đổi Theo ngày, Theo tháng giữ đúng dữ liệu. | VERIFIED local |
+| ADMIN-COLOR-01 | Kiểm tra màu vàng cam, chữ navy và mục đang mở ở thanh menu và tiêu đề của chín mục Quản trị. | VERIFIED local |
+| ADMIN-SPA-01 | Kiểm tra layout dùng chung, URL trực tiếp, Back/Forward, menu thu gọn, giữ bộ lọc và bản nháp, cùng quyền ADMIN. | VERIFIED local |
+| ADMIN-SPA-02 | Kiểm tra thiết kế cam vàng, bố cục chín màn, phân trang, xác nhận thao tác, Excel và các luồng ghi trên bản sao PostgreSQL. | VERIFIED local |
+| ADMIN-TOOLBAR-01 | Kiểm tra vị trí Xuất Excel, Import và Thêm nhân viên trong hai thanh lọc ở nhiều độ rộng. | VERIFIED local |
+| ADMIN-EMPLOYEE-FILTER-01 | Đo cách co giãn của thanh lọc Nhân viên, kiểm tra hàng thao tác riêng, màu nút Tìm kiếm và bộ lọc kết hợp. | VERIFIED local |
+| ADMIN-EMPLOYEE-FILTER-02 | Đo khoảng cách hai bên và kiểm tra bốn góc bo của nút Tìm kiếm. | VERIFIED local |
+| ADMIN-MUI-01 | Kiểm tra các thành phần MUI dùng chung trên chín trang, menu tài khoản, sidebar, Excel và các thao tác ghi. | VERIFIED local |
+| ADMIN-MUI-02 | So sánh mã JSX, số đo Edge và ảnh chụp các thanh lọc trước và sau chuyển sang MUI. | VERIFIED local |
 | ADMIN-UI-01–04 | Kiểm tra chín mục Quản trị trên desktop và điện thoại, các thao tác chính, bảng đối soát, thanh tìm nhân viên và hộp thoại Import Excel. | VERIFIED local |
 | PURCHASE-EXP-01–02 | Tự từ chối yêu cầu còn chờ từ đầu ngày ăn, chặn gửi/duyệt trong ngày và đối chiếu trạng thái, nhật ký, số vé. | VERIFIED local |
 | ADMIN-UI-05 | Đồng bộ hai nút tại Thực đơn và căn hai đầu thanh đầu trang Quản trị. | VERIFIED local |

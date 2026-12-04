@@ -1,5 +1,106 @@
 # Bằng chứng kiểm thử sprint
 
+## 04/12/2026 — Nền kem và bề mặt nội dung
+
+- **WARM-UI-01**. Given tài khoản quản trị đăng nhập qua JWT → When mở chín mục trên Edge ở 320, 375, 760, 895, 1.440 và 1.920 px → Then cả 54 lượt có đúng tiêu đề, họa tiết bát cơm, nền nội dung `#FFF8EB` và thẻ trắng với viền `#EEE5D5`, bo 12 px. Nền phủ tới cuối khung nhìn trên điện thoại, bảng rộng cuộn trong khung. Đã mở hộp thoại thêm nhân viên và kiểm tra nền trắng.
+- 456 phép đo bộ lọc, tìm kiếm và các điều khiển liên quan khớp bản dựng trước khi sửa, gồm vị trí, kích thước, khoảng cách, viền, màu, kiểu chữ và bóng. Thanh đầu trang và thanh bên khớp khi đối chiếu trước và sau. Tìm kiếm nhân viên hiển thị kết quả rỗng với từ khóa thử và trả lại danh sách khi xóa từ khóa.
+- **WARM-UI-02**. Given mở bốn màn nhân viên và trang Đăng nhập → When đối chiếu trên Edge ở cùng sáu độ rộng → Then 24 lượt màn nhân viên và 6 lượt trang Đăng nhập đạt. Ảnh nền nhân viên và ảnh món ăn ở Đăng nhập dùng cùng tệp như bản trước. Ba bảng Đăng ký cơm có cùng tọa độ, kích thước và màu từng trạng thái ngày. Khung Đăng nhập giữ vị trí và kích thước. Tài khoản nhân viên nhận 403 khi gọi API Quản trị.
+- Smoke dùng PostgreSQL 18.6 kiểm thử tại `127.0.0.1:55487/meal_user_admin_style`, đã kiểm tra catalog bản sao lưu `before-warm-ui.dump`. SQL khớp Tổng quan ngày 04/12 với 2 suất và 50.000đ, và báo giá suất thường ngày 07/12 là 25.000đ. Số dòng và mã băm của 11 bảng nghiệp vụ khớp trước và sau. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk, và diff được kiểm tra theo bản chụp nguồn.
+
+## 04/12/2026 — Menu, tiêu đề và thẻ khu vực nhân viên
+
+- **USER-UI-01**. Given tài khoản nhân viên đăng nhập qua JWT → When mở Đăng ký cơm, Mua thêm vé, Chợ vé và Thông tin cá nhân trên Edge ở 320, 375, 760, 820, 1.440 và 1.920 px → Then cả 24 lượt có đúng tiêu đề, thẻ thẳng hàng và trang không tràn ngang. Thanh bên dùng cùng màu Quản trị, đánh dấu đúng mục, thu gọn còn 72 px và cho chuyển mục qua biểu tượng. Menu điện thoại tự đóng khi chọn mục. Back về đúng màn. Ảnh tải trên trình duyệt khớp SHA-256 với tệp nền hiện có.
+- Edge mở được thực đơn, tra cứu phòng, báo giá, lịch sử mua thêm và Chợ vé. Khi mô phỏng lỗi mạng Chợ vé, thông báo hiện trong thẻ và nút Thử lại tải được dữ liệu sau khi kết nối khôi phục. Tài khoản nhân viên nhận 403 từ API Quản trị. Tài khoản quản trị vẫn mở được Tổng quan và Nhân viên.
+- So sánh bản trước và sau ở 13 độ rộng cho kết quả giống nhau về kích thước và vị trí tương đối của ba bảng Đăng ký cơm. Smoke lịch gốc kỳ vọng xếp dọc ở 760 px, trong khi cả hai bản dùng hai cột tại đó. Bản sao bài thử điều chỉnh riêng kỳ vọng 760 px đạt toàn bộ kiểm tra lịch.
+- PostgreSQL 18.6 chạy riêng tại `127.0.0.1:55487/meal_user_admin_style`. Catalog của `before-user-admin-style.dump` đã được kiểm tra trước khi chạy trình duyệt. SQL khớp báo giá 25.000đ ngày 07/12 và tổng lịch ba vé, 75.000đ, gồm hai vé ngày 04/12 và một vé ngày 07/12. Số dòng và mã băm nội dung của 11 bảng nghiệp vụ khớp trước và sau. Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk, và diff được rà theo bản chụp nguồn.
+
+## 03/12/2026 — Màu trạng thái lọc ngày và tháng
+
+- **ADMIN-OVERVIEW-MODE-01**. Given quản trị viên mở Tổng quan → When chuyển giữa Theo ngày và Theo tháng trên Edge ở 375 và 1.440 px → Then nút đang chọn dùng nền `#FFB81C`, nút còn lại hiện trên nền trung tính, trường ngày hoặc tháng thay đổi tương ứng. Đã đối chiếu API với SQL trên PostgreSQL kiểm thử đã sao lưu và xác nhận ba tài khoản khớp trước và sau. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk.
+
+## 03/12/2026 — Page Header Quản trị và viền lọc Tổng quan
+
+- **ADMIN-HEADER-01**. Given quản trị viên đang đăng nhập → When mở chín mục trên Edge ở bảy độ rộng từ 320 đến 1.920 px → Then 63 lượt hiển thị đúng tiêu đề và biểu tượng, có nền chuyển vàng kem và SVG ở mép phải. Header trên cùng, Sidebar và Page Header giữ cùng phần tử khi đổi mục. Họa tiết không nhận thao tác chuột. Không có tràn ngang toàn trang.
+- **ADMIN-OVERVIEW-MODE-01**. Viền vàng nhạt làm nổi cụm Theo ngày và Theo tháng. Đã chuyển hai chế độ và xác nhận trường ngày/tháng cùng báo cáo tương ứng. Kết quả 36 phép đo các trường lọc trên Edge khớp bản đối chiếu MUI gần nhất, gồm vị trí, kích thước và kiểu hiển thị của từng điều khiển.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. API và SQL khớp hai suất, 50.000đ ngày 04/12/2026 và ba suất, 75.000đ tháng 12/2026. Dữ liệu nhân viên khớp trước và sau trên PostgreSQL kiểm thử đã sao lưu bằng `before-admin-page-header.dump`.
+
+## 03/12/2026 — Nút điều khiển vắt mép Sidebar Quản trị
+
+- **ADMIN-NAV-04**. Given Sidebar ở độ rộng 895 hoặc 1.366 px → When mở rộng hoặc thu gọn trên Edge → Then nút 36 × 36 px chia đều 18 px ở hai bên mép phải. Cả hai nửa nhận con trỏ và có thể bấm phần nhô ra. Tooltip, chevron, hover, chuyển màu và phím Enter đều đạt. Nút giữ vị trí khi cuộn thanh bên ở 895 × 420 px. Số đo Header, khối nhận diện, mục menu đầu và bộ lọc khớp bản trước ở mỗi trạng thái. Menu thu gọn trên điện thoại vẫn mở được.
+- Maven đạt 34/34 và Vite build thành công với cảnh báo kích thước chunk. API và SQL khớp hai suất, 50.000đ ở ngày thử 04/12/2026. Ba tài khoản khớp bản chụp trước smoke trên PostgreSQL thử nghiệm đã sao lưu bằng `before-admin-sidebar-edge.dump`.
+
+## 03/12/2026 — Nút thu gọn Sidebar Quản trị
+
+- **ADMIN-NAV-03**. Given quản trị viên ở Tổng quan → When thu gọn bằng chuột và mở rộng bằng Enter trên Edge ở 895 và 1.366 px → Then nút luôn hiện ở hai trạng thái, có kích thước 36 × 36 px, đúng hướng chevron và tooltip, viền `#E8EAF0`, nền trắng và hover `#FFF3CD` với chuyển màu 200 ms. Số đo Header, khu nhận diện, biểu trưng, mục menu đầu và thanh lọc của từng trạng thái khớp trước và sau. Đã mở Nhân viên từ Sidebar thu gọn và kiểm tra menu điện thoại ở 375 px.
+- Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Tổng quan ngày 04/12/2026 trả hai suất, 50.000đ, khớp SQL. Ba tài khoản khớp trước và sau trên PostgreSQL kiểm thử đã sao lưu bằng `before-admin-sidebar-toggle.dump`.
+
+## 03/12/2026 — Chuẩn hóa Admin SPA bằng Material UI
+
+- **ADMIN-MUI-02**. Chụp và ghi số đo trước khi sửa nguồn. Đối chiếu trên Edge ở 375, 768, 895, 1.280, 1.440 và 1.920 px cho sáu khu vực lọc trong Tổng quan, Nhân viên, Thực đơn, Duyệt mua thêm, Lịch sử trao đổi và Đối soát. Cả 36 lượt và 318 phần tử có kết quả giống nhau về vị trí, kích thước, khoảng cách, font, màu, viền và bán kính bo. Vùng thanh lọc Nhân viên trong ảnh chụp ở 375 và 1.440 px giống nhau từng pixel. Các đoạn JSX của toolbar, bộ lọc tháng lịch ăn và ô Chỉ người đã đặt khớp nguồn trước sửa.
+- **ADMIN-MUI-01**. Bản Vite build đạt 45 lượt kiểm tra trên chín mục ở 375, 768, 1.280, 1.366 và 1.920 px. Đã kiểm tra giữ layout khi điều hướng, Back/Forward, URL tháng trực tiếp, menu tài khoản mở và đóng bằng Escape, đóng chi tiết vé, phân quyền và tải ba tệp Excel. Trên bản sao PostgreSQL dùng một lần đã thử tạo phòng ban, phân trang 15 + 1, ngừng và kích hoạt tài khoản, nhập XLSX, tải thực đơn, lưu giá, lưu giờ chốt, duyệt và từ chối mua thêm, hai màn lịch sử và đọc tệp Excel chi tiết đã xuất.
+- SQL xác nhận yêu cầu duyệt phát hành một vé, yêu cầu từ chối không phát hành vé, tài khoản đã nhập hoạt động, giá và giờ chốt khớp API. Ba tài khoản trên cơ sở dữ liệu thử gốc khớp trước và sau. Tổng quan 04/12/2026 khớp API và SQL với hai suất, tổng 50.000đ. Đã kiểm tra catalog `before-admin-mui.dump` và dọn bản sao dùng một lần.
+- Maven đạt 34/34. Vite build thành công. CSS xuất bản giảm từ 129.781 xuống 127.334 byte. Chunk JavaScript chính tăng từ khoảng 587 lên 729 kB và Vite vẫn cảnh báo kích thước chunk. Dùng `@mui/material` 9.6.0, `@emotion/react` và `@emotion/styled` hiện có. Các icon dùng `SvgIcon` của MUI.
+
+### Tệp cập nhật
+
+- Theme và layout dùng `frontend/src/theme.js` và `frontend/src/pages/AdminLayout.jsx`. Các thành phần dùng chung nằm trong `frontend/src/components` gồm `AdminUi.jsx`, `AppHeader.jsx`, `WorkspaceLayout.jsx`, `RequestFeedback.jsx` và `ToastViewport.jsx`.
+- Các màn cập nhật gồm `AdminRegistrationsSection.jsx`, `AdminPeopleSection.jsx`, `AdminMenuSection.jsx`, `AdminMealPrices.jsx`, `AdminEmployeeDialog.jsx`, `AdminDepartmentDialog.jsx`, `AdminBulkImport.jsx` và `AdminCancellationDialog.jsx` trong `features/admin`; `AdminTicketTransactions.jsx` và `TicketDisplay.jsx` trong `features/tickets`; `ReportDashboard.jsx` và `ReportEmployeeDrawer.jsx` trong `features/reports`.
+- CSS tinh gọn trong `admin-system.css`, `admin.css`, `meal-overview.css`, `ui-system.css` và `features/reports/report.css`. Các thay đổi sử dụng những tệp hiện có. Yêu cầu và kết quả được cập nhật trong `spec.md`, `tasks.md` và biên bản này.
+
+## 03/12/2026 — Khoảng cách nút Tìm kiếm nhân viên
+
+- **ADMIN-EMPLOYEE-FILTER-02**. Given quản trị viên mở Nhân viên → When đo trên Edge ở bảy độ rộng từ 320 đến 1.920 px → Then bốn góc nút Tìm kiếm đều có bán kính 9 px và cách ô nhập 10 px. Khi cùng hàng, nút cũng cách ô Phòng ban 10 px. Tìm kiếm, bộ lọc kết hợp và Xóa lọc đều đạt.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Kết quả lọc khớp API và SQL. Ba tài khoản khớp trước và sau trên PostgreSQL kiểm thử đã sao lưu bằng `before-employee-search-spacing.dump`.
+
+## 03/12/2026 — Co giãn thanh lọc Nhân viên
+
+- **ADMIN-EMPLOYEE-FILTER-01**. Given quản trị viên mở Nhân viên → When đo trên Edge ở 320, 375, 768, 895, 1.024, 1.440 và 1.920 px → Then thanh lọc không tràn ngang. Từ 1.024 xuống 895 px, ô tên hoặc tài khoản co từ 254 xuống 167 px, còn hai ô chọn giữ 160 và 148 px. Ở 1.440 px, Phòng ban rộng 241 px và Trạng thái rộng 173 px. Import và Thêm nhân viên ở hàng riêng, nút Tìm kiếm có nền vàng nhạt.
+- Tìm theo tài khoản kết hợp Phòng ban và Trạng thái trả đúng nhân viên, Xóa lọc đặt lại cả ba trường. Kết quả Edge khớp API và SQL. Ba tài khoản khớp trước và sau trên PostgreSQL kiểm thử đã sao lưu bằng `before-employee-filter.dump`. Maven đạt 34/34 và Vite build thành công với cảnh báo kích thước chunk.
+
+## 03/12/2026 — Nút thao tác trên thanh lọc Quản trị
+
+- **ADMIN-TOOLBAR-01**. Given quản trị viên mở Tổng quan hoặc Nhân viên → When xem bản Vite build ở 375, 768, 1.280, 1.366 và 1.920 px → Then Xuất Excel nằm trong thanh lọc Tổng quan, Import và Thêm nhân viên nằm trong thanh lọc Nhân viên. Các nút nằm gọn trong khung. Đã thử xuất Excel, tải mẫu nhập, mở và đóng hộp thoại Thêm nhân viên trên Edge.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Smoke SPA đạt 45 lượt. Ngày 04/12/2026 có hai suất và 50.000đ trên UI, API và SQL. Tổng theo ngày khớp trước và sau trên PostgreSQL kiểm thử đã sao lưu bằng `before-admin-toolbar.dump`.
+
+## 03/12/2026 — Redesign SPA Quản trị
+
+- **ADMIN-SPA-01**. Given quản trị viên đăng nhập qua bản Vite build → When mở chín mục ở 375, 768, 1.280, 1.366 và 1.920 px → Then 45 lượt giữ nguyên phần tử Header, Sidebar và khung nội dung, chọn đúng mục theo URL và không tràn ngang toàn trang. Back/Forward khôi phục bộ lọc Nhân viên và chuyển qua lại vẫn giữ bản nháp Quy định. Menu thu gọn giữ các nút điều hướng và tooltip. Mở trực tiếp `/admin?section=reports&month=2026-12` hiển thị tháng 12. Tài khoản USER quay lại Đăng ký cơm và API nhân viên trả 403.
+- **ADMIN-SPA-02**. Given dữ liệu có sẵn trên PostgreSQL kiểm thử → When lọc và xuất báo cáo → Then đã tải Excel danh sách đặt cơm, mẫu nhập, báo cáo tổng hợp và báo cáo chi tiết. ExcelJS mở được báo cáo chi tiết và đọc được các dòng dữ liệu. Đã mở và đóng chi tiết vé, mở hộp thoại Nhân viên, hủy xác nhận, tìm kiếm và kiểm tra hai mục lịch sử trao đổi.
+- Trên bản sao `mui_admin_spa_write_smoke`, đã thử tạo phòng ban, phân trang Nhân viên thành 15 + 1 dòng, ngừng và kích hoạt lại tài khoản, nhập XLSX qua giao diện, tải ảnh thực đơn, lưu giá theo ngày, lưu giờ chốt, duyệt và từ chối hai yêu cầu mua thêm. SQL trong bản sao xác nhận yêu cầu được duyệt phát hành một vé, yêu cầu bị từ chối không phát hành vé, hai tài khoản thử hoạt động, giá và giờ chốt khớp kết quả đọc lại. Bản sao dùng một lần được xóa sau khi đối soát. Cơ sở dữ liệu mẫu ban đầu khớp tổng trước và sau, gồm hai suất và 50.000đ ngày 04/12/2026. Đã kiểm tra catalog bản sao lưu `before-admin-spa.dump`.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Kiểm tra khoảng trắng trên các tệp nguồn và phần tài liệu vừa cập nhật.
+
+### Tệp triển khai
+
+- Tạo `frontend/src/routes/adminSections.jsx`, `frontend/src/components/AdminUi.jsx` và `frontend/src/styles/admin-system.css`. Đổi `frontend/src/pages/AdminPage.jsx` thành `frontend/src/pages/AdminLayout.jsx` để quản lý tiêu đề, thao tác chính và `Outlet` của React Router.
+- Cập nhật `frontend/src/routes/AppRoutes.jsx`, `frontend/src/main.jsx`, `frontend/src/theme.js` và các thành phần `AppHeader`, `WorkspaceLayout`, `ModalDialog`, `ToastViewport` trong `frontend/src/components`.
+- Cập nhật `AdminRegistrationsSection`, `AdminPeopleSection`, `AdminMenuSection`, `AdminDepartmentDialog`, `AdminEmployeeDialog`, `AdminBulkImport` và `useAdminPeople` trong `frontend/src/features/admin`, `AdminTicketTransactions` trong `frontend/src/features/tickets`, cùng `ReportDashboard`, `ReportEmployeeDrawer` và `report.css` trong `frontend/src/features/reports`.
+- Cập nhật các stylesheet `admin.css`, `meal-overview.css`, `redesign.css`, `ui-system.css`, `user-workspace.css`, cùng `spec.md`, `plan.md`, `tasks.md` và biên bản này. Năm thành phần dùng chung trong `AdminUi.jsx` phụ trách vị trí nút thao tác, toolbar, số liệu, phân trang và xác nhận.
+
+## 03/12/2026 — Tông vàng cam của Quản trị
+
+- **ADMIN-COLOR-01**. Given quản trị viên đăng nhập trên Edge → When mở chín mục Quản trị ở 375, 895 và 1.440 px → Then thanh menu và dải tiêu đề dùng tông vàng cam với chữ xanh navy. Cả 27 lượt giữ thẳng hàng với khung nội dung. Menu điện thoại, thanh thu gọn và mục đang mở dùng cùng bảng màu. Thanh cuộn menu vẫn ẩn. Thanh menu nhân viên vẫn xanh navy.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. UI, API và SQL cùng có hai suất, tổng 50.000đ ngày 04/12/2026. Tổng theo ngày khớp trước và sau kiểm thử trên PostgreSQL riêng đã sao lưu bằng `before-admin-colors.dump`.
+
+## 03/12/2026 — Thanh cuộn menu Quản trị
+
+- **ADMIN-NAV-02**. Given danh sách menu dài hơn khung hiển thị → When mở thanh bên ở 895 × 520 px và menu thu gọn ở 375 × 590 px trên Edge → Then thanh cuộn ẩn, con lăn vẫn cuộn danh sách và phím Enter vẫn mở mục Đối soát chi tiết sau khi lấy tiêu điểm. Vùng nội dung Quản trị và menu nhân viên dùng kiểu thanh cuộn hiện có.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. UI, API và SQL cùng có hai suất, tổng 50.000đ ngày 04/12/2026. Tổng theo ngày khớp trước và sau khi kiểm thử trên PostgreSQL riêng đã sao lưu bằng `before-admin-nav.dump`.
+
+## 03/12/2026 — Dải tiêu đề chung của Quản trị
+
+- **ADMIN-TITLE-02**. Given quản trị viên đăng nhập trên Edge → When đi qua chín mục từ menu trên bản Vite build ở 375, 895 và 1.440 px → Then cả 27 lượt có chữ trắng trên dải nền xanh navy phủ hết chiều ngang. Mép chữ lệch dưới 1 px so với khung nội dung và trang không tràn ngang. Đã xem ảnh Tổng quan đặt cơm ở 895 px và Quy định ở 375 px.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Ngày 04/12/2026 có hai suất, tổng 50.000đ trên UI, API và SQL. Tổng theo ngày giữ nguyên trước và sau smoke trên PostgreSQL kiểm thử. Đã kiểm tra catalog bản sao lưu `before-admin-title.dump`.
+
+## 03/12/2026 — Tiêu đề Tổng quan đặt cơm
+
+- **ADMIN-OVERVIEW-TITLE-01**. Given quản trị viên mở Tổng quan đặt cơm trên Edge → When xem bản Vite build ở 320, 375, 768, 895, 1.205 và 1.440 px → Then tiêu đề có nền chuyển xanh nhạt, chữ xanh đậm và nét vàng cao 3 px. Mép chữ lệch dưới 1 px so với bộ lọc ở cả sáu độ rộng. Màn Nhân viên dùng kiểu tiêu đề chung. Đã xem ảnh chụp ở 895 px.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. UI, API và PostgreSQL kiểm thử cùng cho kết quả hai suất, tổng 50.000đ ngày 04/12/2026. Tổng theo ngày khớp trước và sau smoke. Đã kiểm tra catalog bản sao lưu `before-admin-overview-title.dump`.
+
+## 03/12/2026 — Nền khu vực Quản trị
+
+- **ADMIN-BG-01**. Given quản trị viên đăng nhập trên Edge qua bản Vite build → When mở Tổng quan đặt cơm ở 320, 375, 768, 1.205 và 1.440 px → Then vùng nội dung hiển thị nền xanh lam nhạt, không tràn ngang và các ô thống kê, khung bảng, ô chọn phòng ban có nền trắng. Đã xem ảnh chụp ở 375 và 1.205 px. Chuyển sang Nhân viên và Quy định giữ cùng nền. Đăng nhập và Đăng ký cơm tiếp tục tải JPEG riêng của từng khu vực.
+- Maven đạt 34/34, Vite build thành công với cảnh báo kích thước chunk. Ngày 04/12/2026 có hai suất, tổng 50.000đ trên trình duyệt, API và SQL. Số suất và tổng tiền theo ngày khớp trước và sau smoke trên PostgreSQL riêng `127.0.0.1:55481/mui_ui_smoke`. Đã kiểm tra catalog của bản sao lưu `before-admin-background.dump`.
+
 ## 03/12/2026 — Độ rõ và độ trong của nền khu vực nhân viên
 
 - **UI-28**. Given ứng dụng chạy trên Vite dev → When mở `/dang-ky` từ trình duyệt tích hợp của VS Code → Then ảnh bàn ăn hiển thị sau khi Vite phân giải đường dẫn qua import. Edge xác nhận URL của ảnh trả HTTP 200 và JPEG giải mã được ở độ rộng 1.672 px. Vite build xuất ảnh với tên có hash.

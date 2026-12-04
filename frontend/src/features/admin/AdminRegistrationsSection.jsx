@@ -1,7 +1,8 @@
 import ButtonBase from '@mui/material/ButtonBase';
-import Table from '@mui/material/Table';
+import Button from '@mui/material/Button';
 import { useCallback, useMemo, useState } from 'react';
 import RequestFeedback from '../../components/RequestFeedback';
+import { AdminCard, AdminConfirmation, AdminStat, AdminStatus, AdminToolbar, AdminTable, TableHead, TableBody, TableRow, TableCell } from '../../components/AdminUi';
 import AdminCancellationDialog from './AdminCancellationDialog';
 import { useRequestData } from '../../hooks/useRequestData';
 import { useToast } from '../../hooks/useToast';
@@ -20,6 +21,7 @@ export default function AdminRegistrationsSection({ onOpenReport }) {
   const [department, setDepartment] = useState('');
   const [onlyRegistered, setOnlyRegistered] = useState(false);
   const [cancellation, setCancellation] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
   const [busy, setBusy] = useState(false);
   const byDay = mode === 'day';
   const from = byDay ? date : month && month + '-01';
@@ -54,10 +56,7 @@ export default function AdminRegistrationsSection({ onOpenReport }) {
       setCancellation({ row, date });
       return;
     }
-    const action = row.registered ? 'Bỏ chọn' : 'Đăng ký';
-    if (window.confirm(action + ' suất ngày ' + dateLabel(date) + ' cho ' + row.name + '?')) {
-      updateRegistration(row, date, !row.registered, null, row.withdrawable);
-    }
+    setConfirmation({ row, date, action: row.registered ? 'Bỏ chọn' : 'Đăng ký' });
   }
 
   async function exportRoster() {
@@ -73,7 +72,7 @@ export default function AdminRegistrationsSection({ onOpenReport }) {
   }
 
   return <section className="meal-overview">
-    <div className="meal-overview__toolbar">
+    <AdminToolbar className="meal-overview__toolbar admin-toolbar--panel" aria-label="Bộ lọc tổng quan">
       <div className="meal-overview__modes" aria-label="Kỳ thống kê">
         <button type="button" disabled={busy} aria-pressed={byDay} onClick={() => setMode('day')}>Theo ngày</button>
         <button type="button" disabled={busy} aria-pressed={!byDay} onClick={() => setMode('month')}>Theo tháng</button>
@@ -88,52 +87,57 @@ export default function AdminRegistrationsSection({ onOpenReport }) {
           {departments.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </label>
-      <ButtonBase type="button" className="admin-button admin-button--excel" disabled={busy || !roster.data?.registeredEmployees}
-        onClick={exportRoster}>Xuất Excel</ButtonBase>
-    </div>
+      <div className="admin-toolbar__actions">
+        <ButtonBase type="button" className="admin-button admin-button--primary" disabled={busy || !roster.data?.registeredEmployees}
+          onClick={exportRoster}>Xuất Excel</ButtonBase>
+      </div>
+    </AdminToolbar>
     {departments.error && <RequestFeedback request={departments} />}
     <RequestFeedback request={roster} loadingText="Đang tải danh sách đặt cơm..." />
     {byDay && actions.error && <RequestFeedback request={actions} />}
     {roster.data && <>
-      <dl className="meal-overview__totals">
-        <div><dt>{byDay ? 'Đã đặt cơm' : 'Có vé trong tháng'}</dt><dd>{roster.data.registeredEmployees}/{roster.data.rows.length}</dd></div>
-        <div><dt>Tổng số suất</dt><dd>{roster.data.totalTickets}</dd></div>
-        <div><dt>Tổng tiền</dt><dd>{displayMoney(roster.data.totalAmount)}</dd></div>
-      </dl>
+      <div className="meal-overview__totals">
+        <AdminStat label={byDay ? 'Đã đặt cơm' : 'Có vé trong tháng'} value={`${roster.data.registeredEmployees}/${roster.data.rows.length}`} />
+        <AdminStat label="Tổng số suất" value={roster.data.totalTickets} />
+        <AdminStat label="Tổng tiền" value={displayMoney(roster.data.totalAmount)} accent />
+      </div>
       <div className="meal-overview__table-heading">
         <h2>{byDay ? 'Danh sách ngày ' + displayDate(date) : 'Danh sách tháng ' + month.slice(5) + '/' + month.slice(0, 4)}</h2>
         <label className="preview-check"><input type="checkbox" checked={onlyRegistered}
           onChange={event => setOnlyRegistered(event.target.checked)} /> Chỉ người đã đặt</label>
       </div>
       {visibleRows.length > 0 && <p className="meal-overview__scroll-hint">Vuốt ngang bảng để xem thêm cột.</p>}
-      {visibleRows.length ? <div className="admin-table-card">
-        <div className="admin-table-wrap" role="region" aria-label="Danh sách nhân viên đặt cơm" tabIndex={0}>
-          <Table className="admin-table meal-overview__table">
-            <thead><tr><th>Nhân viên</th><th>Phòng ban</th><th>Trạng thái</th><th>Số suất</th>
-              {showTypes && <th>Loại suất</th>}<th>Tiền ăn</th>{byDay && <th>Vé tháng</th>}</tr></thead>
-            <tbody>{visibleRows.map(row => {
+      {visibleRows.length ? <AdminCard className="admin-table-card">
+        <AdminTable className="admin-table-wrap" tableClassName="admin-table meal-overview__table" role="region" aria-label="Danh sách nhân viên đặt cơm" tabIndex={0}>
+            <TableHead><TableRow><TableCell>Nhân viên</TableCell><TableCell>Phòng ban</TableCell><TableCell>Trạng thái</TableCell><TableCell>Số suất</TableCell>
+              {showTypes && <TableCell>Loại suất</TableCell>}<TableCell>Tiền ăn</TableCell>{byDay && <TableCell>Vé tháng</TableCell>}</TableRow></TableHead>
+            <TableBody>{visibleRows.map(row => {
               const entry = actionsById.get(row.userId);
               const booked = row.quantity > 0;
-              return <tr key={row.userId}>
-                <td><b>{row.name}</b></td><td>{row.departmentName}</td>
-                <td><span className={'admin-pill ' + (booked ? 'is-active' : 'is-locked')}>
-                  {booked ? 'Đã đặt' : 'Chưa đặt'}
-                </span></td>
-                <td>{row.quantity}</td>
-                {showTypes && <td>{booked ? [row.normalCount > 0 && row.normalCount + ' thường',
-                  row.specialCount > 0 && row.specialCount + ' đặc biệt'].filter(Boolean).join(' · ') : '—'}</td>}
-                <td>{displayMoney(row.totalAmount)}</td>
-                {byDay && <td>{entry?.editable ? <ButtonBase type="button" className="admin-text-button" disabled={busy}
-                  onClick={() => toggleRegistration(entry)}>{entry.registered ? (entry.withdrawable ? 'Bỏ chọn' : 'Hủy vé') : 'Đăng ký'}</ButtonBase>
-                  : <span title={entry?.lockReason || undefined}>—</span>}</td>}
-              </tr>;
-            })}</tbody>
-          </Table>
-        </div>
-      </div> : <p className="admin-empty">Không có nhân viên trong bộ lọc này.</p>}
+              return <TableRow key={row.userId}>
+                <TableCell><b>{row.name}</b></TableCell><TableCell>{row.departmentName}</TableCell>
+                <TableCell><AdminStatus label={booked ? 'Đã đặt' : 'Chưa đặt'} color={booked ? 'success' : 'default'} /></TableCell>
+                <TableCell>{row.quantity}</TableCell>
+                {showTypes && <TableCell>{booked ? [row.normalCount > 0 && row.normalCount + ' thường',
+                  row.specialCount > 0 && row.specialCount + ' đặc biệt'].filter(Boolean).join(' · ') : '—'}</TableCell>}
+                <TableCell>{displayMoney(row.totalAmount)}</TableCell>
+                {byDay && <TableCell>{entry?.editable ? <Button type="button" disabled={busy}
+                  onClick={() => toggleRegistration(entry)}>{entry.registered ? (entry.withdrawable ? 'Bỏ chọn' : 'Hủy vé') : 'Đăng ký'}</Button>
+                  : <span title={entry?.lockReason || undefined}>—</span>}</TableCell>}
+              </TableRow>;
+            })}</TableBody>
+          </AdminTable>
+      </AdminCard> : <p className="admin-empty">Không có nhân viên trong bộ lọc này.</p>}
       {!byDay && <ButtonBase type="button" className="admin-text-button meal-overview__report-link"
         onClick={() => onOpenReport(month)}>Đối soát chi tiết</ButtonBase>}
     </>}
+    {confirmation && <AdminConfirmation label={confirmation.action} danger={confirmation.row.registered}
+      message={`${confirmation.action} suất ngày ${dateLabel(confirmation.date)} cho ${confirmation.row.name}?`}
+      onClose={() => setConfirmation(null)} onConfirm={() => {
+        const { row, date: mealDate } = confirmation;
+        setConfirmation(null);
+        updateRegistration(row, mealDate, !row.registered, null, row.withdrawable);
+      }} />}
     {cancellation && <AdminCancellationDialog date={dateLabel(cancellation.date)} employeeName={cancellation.row.name}
       busy={busy} onClose={() => setCancellation(null)}
       onConfirm={reason => updateRegistration(cancellation.row, cancellation.date, false, reason, false)} />}
@@ -167,7 +171,7 @@ export function AdminRegistrationSettings() {
 
   return <>
     <RequestFeedback request={request} loadingText="Đang tải quy định..." />
-    {values && <form className="admin-settings-card" onSubmit={save}>
+    {values && <AdminCard component="form" className="admin-settings-card" onSubmit={save}>
       <h3>Thời hạn đăng ký và bỏ chọn</h3>
       <div className="admin-form-grid">
         <label>Thời điểm chốt đăng ký<input required type="time" value={values.cutoff}
@@ -176,9 +180,9 @@ export function AdminRegistrationSettings() {
           onChange={event => setDraft({ ...values, cancelDeadline: event.target.value })} /></label>
       </div>
       <p>Áp dụng theo giờ Việt Nam. Hạn bỏ chọn không vượt quá giờ chốt đăng ký.</p>
-      <ButtonBase type="submit" className="admin-button admin-button--primary" disabled={saving || !draft}>
+      <Button type="submit" variant="contained" sx={{ ml: 2 }} disabled={saving || !draft}>
         {saving ? 'Đang lưu...' : 'Lưu cấu hình'}
-      </ButtonBase>
-    </form>}
+      </Button>
+    </AdminCard>}
   </>;
 }

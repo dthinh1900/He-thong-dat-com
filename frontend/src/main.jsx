@@ -13,6 +13,7 @@ import './styles/navigation.css';
 import './styles/redesign.css';
 import './styles/user-workspace.css';
 import './styles/ui-system.css';
+import './styles/admin-system.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

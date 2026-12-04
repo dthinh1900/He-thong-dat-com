@@ -111,14 +111,12 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .admin-highlight--today { background: #e7f1fa; color: #123b60; border: 1px solid #d4e5f3; }
 .admin-highlight--tomorrow { background: #fff2ce; color: #754a00; border: 1px solid #f2dfac; }
 .admin-highlight strong { font-variant-numeric: tabular-nums; }
-.admin-stat-card,.admin-table-card,.admin-chart-card,.admin-menu-card,.admin-settings-card,.admin-price-card,.rv4-toolbar,.rv4-card,.rv4-kpi { border-radius: 15px; box-shadow: var(--shadow-panel); }
+.admin-stat-card,.admin-table-card,.admin-chart-card,.admin-menu-card,.admin-settings-card,.admin-price-card,.rv4-toolbar,.rv4-card { border-radius: 15px; box-shadow: var(--shadow-panel); }
 .admin-button { min-height: 38px; border-radius: 8px; }
 .admin-button--primary { background: #145e98; }
 .admin-table th,.rv4-table th { background: var(--table-heading); }
 .admin-modal,.admin-employee-modal,.preview-modal { border-radius: 15px; }
 .admin-main input:not([type=checkbox]):not([type=radio]),.admin-main select,.admin-main textarea { border-radius: 8px; }
-.rv4-kpi--blue { border-top-color: #145e98; }
-.rv4-kpi--gold { border-top-color: #ffb91f; }
 @media (max-width: 1020px) { .site-header__navigation { display: none; } }
 @media (max-width: 760px) {
   .registration-panel__body { grid-template-columns: 1fr; }

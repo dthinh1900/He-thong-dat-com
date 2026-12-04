@@ -1,7 +1,8 @@
-import ButtonBase from '@mui/material/ButtonBase';
+import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import IconButton from '@mui/material/IconButton';
 import { useId } from 'react';
+import { AdminStatus } from '../../components/AdminUi';
 import { AdminEmployeeHistory } from '../tickets/AdminTicketTransactions';
 import { employeeStatusLabel } from './adminFormatting';
 
@@ -12,7 +13,7 @@ export default function AdminEmployeeDialog({ employee, draft, setDraft, departm
 
   return (
     <Dialog open maxWidth={false} className="admin-employee-dialog" aria-labelledby={heading} onClose={onClose}
-      slotProps={{ paper: { className: 'admin-employee-modal' } }}>
+      slotProps={{ paper: { className: 'admin-employee-modal admin-dialog' } }}>
       <header className="admin-employee-modal__heading">
         <h2 id={heading}>{title}</h2>
         <IconButton aria-label="Đóng" onClick={onClose}>×</IconButton>
@@ -28,7 +29,7 @@ export default function AdminEmployeeDialog({ employee, draft, setDraft, departm
             <div><dt>Phòng ban</dt><dd>{departments.find((item) => item.id === employee.departmentId)?.name || '—'}</dd></div>
             <div><dt>Số điện thoại</dt><dd>{employee.phone || '—'}</dd></div>
             <div><dt>Vai trò</dt><dd>{employee.role || 'USER'}</dd></div>
-            <div><dt>Trạng thái</dt><dd><span className={`admin-pill ${employee.active ? 'is-active' : 'is-locked'}`}>{employeeStatusLabel(employee.active)}</span></dd></div>
+            <div><dt>Trạng thái</dt><dd><AdminStatus label={employeeStatusLabel(employee.active)} color={employee.active ? 'success' : 'default'} /></dd></div>
           </dl>
           <AdminEmployeeHistory employeeId={employee.id} />
         </> : (
@@ -57,12 +58,12 @@ export default function AdminEmployeeDialog({ employee, draft, setDraft, departm
       </div>
       <footer className="admin-employee-modal__actions">
         {draft ? <>
-          <ButtonBase type="button" className="admin-button admin-button--light" onClick={onCancelEdit} disabled={saving}>Hủy</ButtonBase>
-          <ButtonBase type="button" className="admin-button admin-button--primary" onClick={onSave} disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu thông tin'}</ButtonBase>
+          <Button type="button" variant="outlined" onClick={onCancelEdit} disabled={saving}>Hủy</Button>
+          <Button type="button" variant="contained" onClick={onSave} disabled={saving}>{saving ? 'Đang lưu...' : 'Lưu thông tin'}</Button>
         </> : <>
-          <ButtonBase type="button" className="admin-button admin-button--primary" disabled={saving} onClick={() => setDraft({ ...employee, password: '' })}>Sửa thông tin</ButtonBase>
-          <ButtonBase type="button" className={`admin-button ${employee.active ? 'admin-button--danger' : 'admin-button--light'}`}
-            disabled={saving} onClick={onChangeActive}>{employee.active ? 'Ngừng hoạt động' : 'Kích hoạt lại'}</ButtonBase>
+          <Button type="button" variant="contained" disabled={saving} onClick={() => setDraft({ ...employee, password: '' })}>Sửa thông tin</Button>
+          <Button type="button" variant="outlined" color={employee.active ? 'error' : 'primary'}
+            disabled={saving} onClick={onChangeActive}>{employee.active ? 'Ngừng hoạt động' : 'Kích hoạt lại'}</Button>
         </>}
       </footer>
     </Dialog>

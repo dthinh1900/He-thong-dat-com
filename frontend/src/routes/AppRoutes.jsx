@@ -5,7 +5,8 @@ import UserWorkspaceLayout from '../components/UserWorkspaceLayout';
 import LoginPage from '../pages/LoginPage';
 import RegistrationPage from '../pages/RegistrationPage';
 import ProfilePage from '../pages/ProfilePage';
-import AdminPage from '../pages/AdminPage';
+import AdminLayout from '../pages/AdminLayout';
+import AdminSections from './adminSections';
 import PurchasePage from '../features/tickets/PurchasePage';
 import ExchangePage from '../features/tickets/ExchangePage';
 
@@ -19,7 +20,7 @@ function AdminPageGuard() {
   const { user } = useAuth();
   if (!user) return <Navigate to={ROUTES.LOGIN} replace />;
   if (user.role !== 'ADMIN') return <Navigate to={ROUTES.REGISTRATION} replace />;
-  return <AdminPage />;
+  return <AdminLayout />;
 }
 
 export default function AppRoutes() {
@@ -38,7 +39,9 @@ export default function AppRoutes() {
         <Route path={ROUTES.MENU} element={<Navigate to={`${ROUTES.REGISTRATION}?menu=1`} replace />} />
         <Route path={ROUTES.DEPARTMENT} element={<Navigate to={`${ROUTES.REGISTRATION}?tab=department`} replace />} />
       </Route>
-      <Route path={ROUTES.ADMIN} element={<AdminPageGuard />} />
+      <Route path={ROUTES.ADMIN} element={<AdminPageGuard />}>
+        <Route index element={<AdminSections />} />
+      </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
