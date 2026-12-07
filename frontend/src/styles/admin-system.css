@@ -148,7 +148,7 @@
 }
 .user-main .profile-page { padding-bottom: 0; }
 .user-main .preview-page { display: grid; gap: var(--admin-gap); }
-.user-main :is(.registration-panel, .profile-panel, .preview-panel, .friday-special-panel, .registration-summary--bottom, .preview-market-card) {
+.user-main :is(.registration-panel, .profile-panel, .preview-panel, .registration-summary--bottom, .preview-market-card) {
   min-width: 0;
   border-color: var(--workspace-border);
   border-radius: var(--admin-radius);
@@ -157,10 +157,10 @@
 }
 .user-main .preview-market-sell.preview-panel { padding: 0; }
 .user-main .preview-form { margin-bottom: 0; }
-.user-main :is(.friday-special-panel, .registration-summary--bottom, .preview-table th) {
+.user-main :is(.registration-summary--bottom, .preview-table th) {
   background: var(--admin-warm);
 }
-.user-main :is(.registration-panel__date-row h2, .registration-summary__heading, .friday-special-panel__heading, .preview-table th) {
+.user-main :is(.registration-panel__date-row h2, .registration-summary__heading, .preview-table th) {
   color: var(--workspace-ink);
 }
 .user-main .preview-note:first-child { margin-top: 0; }

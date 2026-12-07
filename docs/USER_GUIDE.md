@@ -15,7 +15,7 @@
 
 Ngày chọn hoặc bỏ chọn là bản nháp cho tới khi bấm **Lưu đăng ký**. Trước hạn, bạn có thể bỏ chọn ngày đã lưu và lưu lại. Sau hạn, hãy liên hệ Admin để hủy vé. Ngày khóa có viền đứt nét và lý do hiển thị khi đưa chuột lên ô ngày.
 
-Ngày hiện tại, ngày đã qua và cuối tuần bị khóa. Trong ghi chú **Suất thứ Sáu** bên phải lịch trên màn hình rộng, chọn ngày ăn, chọn **Suất thường** hoặc **Suất đặc biệt**, rồi bấm **Lưu đăng ký**. Trên điện thoại, ghi chú nằm ngay trước nút lưu. Bạn có thể đổi suất trước 14:45 thứ Năm liền trước theo giờ Việt Nam nếu Admin giữ giờ chốt mặc định. Giá chuẩn là 25.000đ cho suất thường và 40.000đ cho suất đặc biệt. Tổng tiền gồm cả vé mua thêm và nhận chuyển nhượng mà bạn đang sở hữu. Các vé đó giữ số tiền đã chốt.
+Ngày hiện tại, ngày đã qua và cuối tuần bị khóa. Bấm ô thứ Sáu còn hạn trên lịch để xem giá và chọn **Suất thường**, **Suất đặc biệt** hoặc **Bỏ chọn ngày** nếu ngày đã được chọn và còn hạn bỏ chọn. Sau đó bấm **Lưu đăng ký**. Để xem ảnh thực đơn tuần, bấm **Xem thực đơn** trong bảng **Tổng kết tháng**. Tổng tiền gồm cả vé mua thêm và nhận chuyển nhượng mà bạn đang sở hữu. Các vé đó giữ số tiền đã chốt.
 
 ## Quản trị viên
 

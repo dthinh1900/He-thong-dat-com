@@ -70,6 +70,8 @@ Docker build, onboarding trên máy sạch và smoke trên hosting nằm ngoài 
 | UI-27 | Thu hẹp vùng nội dung → Tổng kết tháng xuống trước và phủ cả hai cột. Hẹp hơn → lịch, Suất thứ Sáu, Tổng kết tháng xếp dọc và bằng kích thước. | VERIFIED local |
 | UI-28 | Dùng ảnh nền riêng cho khu vực nhân viên. Kiểm tra các màn, ảnh dự phòng và phân biệt với ảnh đăng nhập. | VERIFIED local |
 | UI-29 | Giảm lớp phủ ngoài khung, làm nền khung trắng bán trong suốt và làm mờ ảnh phía sau. Kiểm tra lịch và biểu mẫu trên máy tính và điện thoại. | VERIFIED local |
+| UI-30 | Bấm ô thứ Sáu còn hạn → chọn, đổi hoặc bỏ chọn suất qua hộp thoại → cập nhật bản nháp và lưu qua API. Đóng hộp thoại giữ bản nháp; hai khung lịch và tổng kết giữ kích thước và căn giữa. | VERIFIED local |
+| UI-31 | Mở hộp thoại thứ Sáu → thấy thông tin và thao tác chọn suất. Câu nhắc xác nhận nằm dưới nút lưu, thực đơn mở từ Tổng kết tháng. | VERIFIED local |
 | USER-UI-01 | Đồng bộ thanh bên, tiêu đề và thẻ của bốn màn nhân viên với Quản trị. Giữ ảnh nền món ăn và đối chiếu bố cục lịch trên desktop và điện thoại. | VERIFIED local |
 | WARM-UI-01 | Kiểm tra nền kem và bề mặt trắng ở chín màn Quản trị. Đối chiếu thanh đầu trang, thanh bên, tìm kiếm và bộ lọc với bản trước khi sửa. | VERIFIED local |
 | WARM-UI-02 | Kiểm tra ảnh nền, độ đặc của thẻ và lịch ở bốn màn nhân viên. Đối chiếu bố cục Đăng nhập ở desktop và điện thoại. | VERIFIED local |

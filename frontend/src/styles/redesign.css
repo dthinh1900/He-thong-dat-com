@@ -75,7 +75,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .month-calendar__days button.month-calendar__date:not(:disabled):hover { box-shadow: 0 0 0 2px #176ca3; }
 .month-calendar__days button.month-calendar__date:focus-visible { outline: 2px solid #176ca3; outline-offset: 3px; }
 .month-calendar__ticket-count { right: -4px; bottom: -3px; border: 1px solid #b8c1ca; background: #fff; font-size: 8px; line-height: 10px; min-width: 14px; padding: 0 3px; }
-.registration-side-column .registration-summary { width: 100%; padding: 17px; background: #f7fafc; border: 1px solid #e1e9f0; border-radius: 13px; }
 .registration-summary__heading { color: var(--navy); font-size: 16px; margin: 0 0 3px; }
 .registration-summary__caption { color: var(--text-muted); font-size: 12px; margin: 0 0 17px; }
 .registration-summary__details { gap: 13px; }
@@ -88,7 +87,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .registration-summary__actions .button { white-space: normal; font-size: 13px; min-height: 38px; }
 .registration-panel__footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--table-border); margin-top: 24px; padding-top: 17px; }
 .registration-panel__unsaved { margin: 0 auto 0 0; }
-.registration-friday-note { width: 100%; }
 .registration-lookup-card { box-shadow: var(--shadow-panel); border-radius: 16px; padding: 24px; }
 /* Tickets, profile, and common forms */
 .preview-panel,.profile-panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-panel); }
@@ -120,8 +118,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 1020px) { .site-header__navigation { display: none; } }
 @media (max-width: 760px) {
   .registration-panel__body { grid-template-columns: 1fr; }
-  .registration-side-column { width: 100%; }
-  .registration-side-column .registration-summary { max-width: 540px; margin: 0 auto; }
   .month-calendar { max-width: 540px; margin-inline: auto; }
   .registration-summary__details { grid-template-columns: 1fr; }
   .registration-summary__actions { grid-template-columns: 1fr 1fr; }

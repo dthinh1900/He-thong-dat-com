@@ -17,6 +17,8 @@ const calendarRatio = process.argv.includes('--calendar-ratio');
 const desktopWidths = [1440, 1366, 1280];
 const mobileWidths = [320, 375, 430];
 const calendarWidths = [320, 390, 430, 650, 760, 900, 901, 1000, 1100, 1250, 1280, 1440, 1600];
+const fridayCell = '.month-calendar__date[aria-haspopup="dialog"]:enabled';
+const fridayOptions = '.friday-meal__options button';
 const employee = process.env.MEAL_SMOKE_EMPLOYEE;
 const admin = process.env.MEAL_SMOKE_ADMIN;
 const password = process.env.MEAL_SMOKE_PASSWORD;
@@ -124,6 +126,16 @@ async function capture(name) {
   await writeFile(path.join(output, `${mode}-${name}.png`), Buffer.from(data, 'base64'));
 }
 
+async function openFriday(selector = fridayCell) {
+  await until(`!!document.querySelector(${JSON.stringify(selector)})`, 'editable Friday is shown');
+  await evaluate(`(() => {
+    const day = document.querySelector(${JSON.stringify(selector)});
+    day.focus();
+    day.click();
+  })()`);
+  await until("!!document.querySelector('.friday-meal')", 'Friday meal dialog is open');
+}
+
 async function openCompactNavigation(selector) {
   await evaluate(`document.querySelector('${selector} .compact-navigation__trigger').click()`);
   assert.ok(await evaluate(`(() => {
@@ -148,10 +160,9 @@ async function verifyCalendarRatio() {
     const first = board.querySelector('.month-calendar__date');
     const circle = first.getBoundingClientRect();
     const legend = document.querySelector('.registration-legend__dot').getBoundingClientRect();
-    const fridayCard = document.querySelector('.friday-special-panel');
     const summaryCard = document.querySelector('.registration-summary--bottom');
-    const friday = fridayCard.getBoundingClientRect();
     const summary = summaryCard.getBoundingClientRect();
+    const layout = board.closest('.registration-panel__body').getBoundingClientRect();
     const total = summaryCard.querySelector('.registration-summary__total').getBoundingClientRect();
     const close = (a, b) => Math.abs(a - b) < 1;
     const sameSize = (a, b) => close(a.width, b.width) && close(a.height, b.height);
@@ -170,16 +181,12 @@ async function verifyCalendarRatio() {
     return {
       width: yellow.width, height: yellow.height, diameter: circle.width, cellHeight: circle.height, legend: legend.width,
       frameWidth: frame.width, heroHeight: hero.height,
-      fridayLeft: friday.right <= frame.left, summaryRight: summary.left >= frame.right,
-      cardsStacked: frame.bottom <= friday.top && friday.bottom <= summary.top
-        && close(frame.left, friday.left) && close(frame.left, summary.left),
-      pairMatches: sameSize(frame, friday),
-      allMatch: sameSize(frame, friday) && sameSize(frame, summary),
-      pairAligned: close(frame.top, friday.top), summaryAligned: close(frame.top, summary.top),
-      summarySpansPair: summary.top >= Math.max(frame.bottom, friday.bottom)
-        && close(summary.left, friday.left) && close(summary.right, frame.right),
-      panelsFit: [fridayCard, summaryCard].every(card => card.scrollWidth <= card.clientWidth + 1),
-      panelOverflow: [fridayCard, summaryCard].map(card => getComputedStyle(card).overflowY),
+      sideBySide: summary.left >= frame.right && close(frame.top, summary.top),
+      cardsStacked: frame.bottom <= summary.top && close(frame.left + frame.width / 2, summary.left + summary.width / 2),
+      sameSize: sameSize(frame, summary),
+      centered: close(Math.min(frame.left, summary.left) + Math.max(frame.right, summary.right), layout.left + layout.right),
+      panelsFit: summaryCard.scrollWidth <= summaryCard.clientWidth + 1,
+      panelOverflow: getComputedStyle(summaryCard).overflowY,
       totalVisible: total.top >= summary.top && total.bottom <= summary.bottom,
       top: weekdays.getBoundingClientRect().top - yellow.top, bottom: yellow.bottom - days.bottom,
       left: days.left - yellow.left, right: yellow.right - days.right,
@@ -210,16 +217,10 @@ async function verifyCalendarRatio() {
     assert.ok(size.dateFont >= 12 && size.dateFont <= 15, `readable date numbers at ${width}px`);
     assert.ok(size.weekdayFont >= 10 && size.weekdayFont <= 14, `readable weekdays at ${width}px`);
     if (size.badgeFont) assert.ok(size.badgeFont >= 10, `readable ticket count at ${width}px`);
-    if (width >= 1250) {
-      assert.ok(size.fridayLeft && size.summaryRight && size.allMatch && size.pairAligned && size.summaryAligned,
-        `three equal panels in order at ${width}px`);
-    } else if (width >= 900) {
-      assert.ok(size.fridayLeft && size.pairMatches && size.pairAligned && size.summarySpansPair,
-        `summary moves below and spans the two columns at ${width}px: ${JSON.stringify(size)}`);
-    } else {
-      assert.ok(size.cardsStacked && size.allMatch, `three equally sized panels stack at ${width}px`);
-    }
-    assert.ok(size.panelsFit && size.panelOverflow.every(value => value === 'auto'), `panel overflow is handled at ${width}px`);
+    assert.ok(size.centered, `calendar and summary are centered at ${width}px`);
+    if (width >= 1250) assert.ok(size.sideBySide && size.sameSize, `matching panels sit side by side at ${width}px`);
+    else assert.ok(size.cardsStacked, `panels stack at ${width}px`);
+    assert.ok(size.panelsFit && size.panelOverflow === 'auto', `panel overflow is handled at ${width}px`);
     assert.ok(size.totalVisible, `monthly total stays visible at ${width}px`);
     if ([390, 900, 1100, 1280, 1600].includes(width)) await capture(`calendar-ratio-${width}`);
   }
@@ -227,8 +228,8 @@ async function verifyCalendarRatio() {
   for (const width of [901, 900]) {
     await viewport(width, 800);
     const size = await measure();
-    assert.ok(size.fridayLeft && size.summarySpansPair,
-      `the two-column layout persists across the sidebar breakpoint with a scrollbar at ${width}px`);
+    assert.ok(size.cardsStacked && size.centered,
+      `the stacked layout stays centered across the sidebar breakpoint at ${width}px`);
   }
 
   await viewport(1280, 1100);
@@ -321,39 +322,90 @@ async function verifyMenuPopup() {
 }
 
 async function verifyCalendarRates() {
-  const total = '.registration-summary__details div:last-child dd';
+  const total = '.registration-summary__total dd';
+  const canSave = "document.querySelector('.registration-panel__footer button:enabled')";
   async function expectTotal(value) {
     await until(`document.querySelector('${total}')?.textContent === '${value} VNĐ'`, `calendar total is ${value} VND`);
   }
-  await expectTotal('25.000');
-  for (const width of desktopWidths) {
-    await viewport(width, 900);
+  async function expectSaveNote() {
     assert.ok(await evaluate(`(() => {
-      const panel = document.querySelector('.registration-panel').getBoundingClientRect();
-      const note = document.querySelector('.friday-special-panel');
-      const box = note.getBoundingClientRect();
-      return box.left > panel.right && box.right <= document.documentElement.clientWidth
-        && getComputedStyle(note).position === 'sticky';
-    })()`), `sticky note fits at ${width}px`);
+      const note = document.querySelector('.registration-panel__save-note');
+      const button = document.querySelector('.registration-panel__footer .button--save');
+      const text = 'Nhấn Lưu đăng ký để xác nhận.';
+      return note?.textContent === text && button?.nextElementSibling === note
+        && note.getBoundingClientRect().top >= button.getBoundingClientRect().bottom
+        && document.querySelector('.registration-panel').textContent.split(text).length === 2;
+    })()`), 'the confirmation note appears once below the save button');
   }
-  await clickText('.friday-special-panel__buttons button', 'Chọn suất thường');
-  await expectTotal('50.000');
-  await clickText('.friday-special-panel__buttons button', 'Chọn suất đặc biệt');
-  await expectTotal('65.000');
+  await until("!document.querySelector('.registration-panel__loading')", 'calendar loads');
+  await expectSaveNote();
+  const initialTotal = await evaluate(`document.querySelector('${total}').textContent`);
+  assert.match(initialTotal, /VNĐ$/);
+  const baseline = Number(initialTotal.replace(/\D/g, ''));
+  const freeFriday = `${fridayCell}[aria-pressed="false"]`;
+  assert.equal(await evaluate(`!!${canSave}`), false);
+  const lockedDay = '.month-calendar__date:disabled';
+  await evaluate(`document.querySelector('${lockedDay}').click()`);
+  assert.equal(await evaluate("!!document.querySelector('.friday-meal')"), false);
+  const weekday = '.month-calendar__date:enabled:not([aria-haspopup])[aria-pressed="false"]';
+  await evaluate(`document.querySelector('${weekday}').click()`);
+  assert.equal(await evaluate("!!document.querySelector('.friday-meal')"), false);
+  assert.equal(await evaluate(`!!${canSave}`), true);
+  await clickText('.registration-panel__unsaved button', 'Hoàn tác');
+
+  await openFriday(freeFriday);
+  assert.equal(await evaluate(`(() => {
+    const dialog = document.querySelector('.friday-meal');
+    return dialog.textContent.includes('Xem ảnh thực đơn tuần')
+      || dialog.textContent.includes('Nhấn Lưu đăng ký để xác nhận.');
+  })()`), false);
+  const dateParts = await evaluate("document.querySelector('.friday-meal').closest('[role=dialog]').querySelector('h2').textContent.split(' · ').at(-1)");
+  const [day, month, year] = dateParts.split('/');
+  const selectedFriday = `${fridayCell}[aria-label^="Ngày ${Number(day)}/${Number(month)}/${year}:"][aria-pressed="true"]`;
+  assert.equal(await evaluate("document.activeElement.closest('[role=dialog]') !== null"), true);
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await until("!document.querySelector('.friday-meal')", 'Escape closes Friday dialog');
+  await until(`document.activeElement.matches(${JSON.stringify(freeFriday)})`, 'focus returns to the Friday cell');
+  assert.equal(await evaluate(`document.querySelector('${total}').textContent`), initialTotal);
+  assert.equal(await evaluate(`!!${canSave}`), false);
+  await openFriday(freeFriday);
+  const amounts = await evaluate(`Array.from(document.querySelectorAll('${fridayOptions} strong'), price => Number(price.textContent.replace(/\\D/g, '')))`);
+  const [normal, special] = amounts;
+  assert.ok(normal > 0 && special > 0);
+  await clickText(fridayOptions, 'Suất thường');
+  await expectTotal((baseline + normal).toLocaleString('vi-VN'));
+  assert.equal(await evaluate("!!document.querySelector('.friday-meal')"), false);
+  await clickText('.registration-summary__actions button', 'Xem thực đơn');
+  await until("!!document.querySelector('.preview-modal img') || /Tuần này chưa có ảnh|Chưa có thực đơn tuần này/i.test(document.querySelector('.preview-modal')?.innerText)",
+    'the monthly summary still opens the weekly menu');
+  await clickText('.preview-modal footer button', 'Đóng');
+  await until("!document.querySelector('.preview-modal')", 'weekly menu closes');
+  await openFriday(selectedFriday);
   await viewport(1440, 900);
-  await capture('calendar-rate-note');
+  await capture('friday-meal-desktop');
   for (const width of mobileWidths) {
     await viewport(width, 844);
     assert.ok(await evaluate(`(() => {
-      const note = document.querySelector('.friday-special-panel').getBoundingClientRect();
-      const submit = document.querySelector('.registration-panel__footer button').getBoundingClientRect();
-      return note.left >= 0 && note.right <= innerWidth && note.bottom < submit.top;
-    })()`), `note fits above save at ${width}px`);
+      const dialog = document.querySelector('.friday-meal').closest('[role=dialog]').getBoundingClientRect();
+      return dialog.left >= 0 && dialog.right <= innerWidth && Math.abs(dialog.left + dialog.right - innerWidth) < 1;
+    })()`), `Friday dialog is centered at ${width}px`);
   }
+  await capture('friday-meal-mobile');
+  await clickText(fridayOptions, 'Suất đặc biệt');
+  await expectTotal((baseline + special).toLocaleString('vi-VN'));
+  await expectSaveNote();
+  assert.ok(!responses.some(r => r.pathname === '/api/meal-registrations' && r.method === 'POST'));
   await clickText('.registration-panel__footer button', 'Lưu đăng ký');
   await until("!document.querySelector('.registration-panel__unsaved')", 'calendar changes are saved');
-  await visit('/dang-ky', 'Hệ thống đăng ký cơm trưa');
-  await expectTotal('65.000');
+  await visit('/dang-ky', 'Tổng kết tháng');
+  await expectTotal((baseline + special).toLocaleString('vi-VN'));
+  const savedSpecial = `${selectedFriday}.month-calendar__date--special`;
+  await openFriday(savedSpecial);
+  assert.equal(await evaluate(`document.querySelector('${fridayOptions}[aria-pressed="true"]').textContent.includes('Suất đặc biệt')`), true);
+  await clickText('.friday-meal__actions button', 'Bỏ chọn ngày');
+  await expectTotal(baseline.toLocaleString('vi-VN'));
+  await clickText('.registration-panel__unsaved button', 'Hoàn tác');
+  await expectTotal((baseline + special).toLocaleString('vi-VN'));
   assert.ok(responses.some(r => r.pathname === '/api/meal-registrations' && r.method === 'POST' && r.status === 200));
 }
 
@@ -435,37 +487,33 @@ async function verifyPricesAndFriday() {
   }
   await signOut();
   await signIn(employee);
-  const panel = '.friday-special-panel';
   await until("!document.querySelector('.registration-panel__loading')", 'registration data loaded');
-  const canChoose = `!!document.querySelector('${panel} .friday-special-panel__buttons button:last-child:enabled')`;
-  const movedToNextMonth = !await evaluate(canChoose);
+  const movedToNextMonth = !await evaluate(`!!document.querySelector(${JSON.stringify(fridayCell)})`);
   if (movedToNextMonth) {
     await evaluate("document.querySelector('.month-calendar__navigation button:last-child').click()");
   }
-  await until(canChoose, 'Friday selector is visible and editable');
-  assert.match(await evaluate(`document.querySelector('${panel}').innerText`), /40\.000/);
+  await openFriday();
+  assert.match(await evaluate("document.querySelector('.friday-meal').innerText"), /40\.000/);
   async function saveSelection() {
     if (await evaluate("!!document.querySelector('.registration-panel__unsaved')")) {
       await clickText('.registration-panel__footer button', 'Lưu đăng ký');
-      await until("!document.querySelector('.registration-panel__unsaved') && !document.querySelector('.registration-panel__footer button').disabled", 'registration save completes');
+      await until("!document.querySelector('.registration-panel__unsaved')", 'registration save completes');
     }
   }
-  assert.ok(await evaluate(`(() => {
-    const normal = document.querySelector('${panel} .friday-special-panel__buttons button:first-child:enabled');
-    if (!normal) return false;
-    normal.click();
-    return true;
-  })()`), 'normal meal can be chosen');
+  await clickText(fridayOptions, 'Suất thường');
   await saveSelection();
-  await clickText(`${panel} button`, 'Chọn suất đặc biệt');
+  await openFriday();
+  await clickText(fridayOptions, 'Suất đặc biệt');
   await saveSelection();
   await visit('/dang-ky', 'Hệ thống đăng ký cơm trưa');
   await until("!document.querySelector('.registration-panel__loading')", 'saved calendar reloads');
   if (movedToNextMonth) {
     await evaluate("document.querySelector('.month-calendar__navigation button:last-child').click()");
   }
-  await until(`document.querySelector('${panel}')?.innerText.includes('Đã chọn đặc biệt')`, 'saved special meal loads again');
+  await openFriday();
+  assert.equal(await evaluate(`document.querySelector('${fridayOptions}[aria-pressed="true"]').textContent.includes('Suất đặc biệt')`), true);
   await capture('friday-special');
+  await evaluate("document.querySelector('.friday-meal').closest('[role=dialog]').querySelector('button[aria-label=Đóng]').click()");
   if (process.env.MEAL_SMOKE_MENU_FILE) {
     await clickText('.registration-summary__actions button', 'Xem thực đơn');
     await until("document.querySelector('.preview-modal img')?.naturalWidth === 1", 'employee loads uploaded PNG');
@@ -478,7 +526,7 @@ async function verifyPricesAndFriday() {
 
 async function verifyRegistrationWrite() {
   const findFree = `[...document.querySelectorAll('.month-calendar__date')].findIndex(
-    button => !button.disabled && button.getAttribute('aria-pressed') === 'false')`;
+    button => !button.disabled && !button.hasAttribute('aria-haspopup') && button.getAttribute('aria-pressed') === 'false')`;
   let index = await evaluate(findFree);
   if (index === -1) {
     await evaluate("document.querySelector('.month-calendar__navigation button:last-child').click()");
@@ -600,11 +648,12 @@ try {
   assert.equal(await evaluate('document.title'), 'Đặt cơm trưa');
   if (calendarRatio) {
     await verifyCalendarRatio();
+  } else if (calendarRates) {
+    await verifyCalendarRates();
   } else {
     await verifyRegistrationLayout();
     await verifyMenuPopup();
-    if (calendarRates) await verifyCalendarRates();
-    else if (pricesAndFriday) await verifyPricesAndFriday();
+    if (pricesAndFriday) await verifyPricesAndFriday();
     else if (layoutOnly) await verifyPeopleLayout();
   }
   const purchaseMarker = layoutOnly || pricesAndFriday || calendarRates || calendarRatio ? undefined : await verifyWorkflows();

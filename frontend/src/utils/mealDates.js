@@ -33,7 +33,4 @@ export function mealTimeLock(date, deadline, now, today = todayKey(now), tomorro
   return minuteVN(now) >= hour * 60 + minute ? 'Đã đến hạn ' + deadline.slice(0, 5) + ' ngày liền trước.' : '';
 }
 
-export function specialFridayWindow(key, settings, now = new Date()) {
-  return isFriday(key) && !mealTimeLock(key, settings.cutoff, now);
-}
 export function adminCancelable(key, now = new Date()) {return key>todayKey(now);}

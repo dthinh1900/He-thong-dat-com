@@ -58,9 +58,6 @@
   padding-inline: var(--user-content-padding);
 }
 .user-content { padding-block: 20px 40px; }
-.user-shell .registration-side-column { display: flex; min-height: 0; }
-.user-shell .registration-side-column > .friday-special-panel { display: flex; flex: 1; flex-direction: column; width: 100%; min-height: 100%; }
-.user-shell .registration-side-column .friday-special-panel__foot { margin-top: auto; }
 .user-shell .registration-panel__footer { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; }
 .user-shell .registration-panel__unsaved { justify-self: start; margin: 0; }
 .user-shell .registration-panel__footer .button--save { justify-self: center; width: min(240px, 100%); min-width: min(182px, 100%); }

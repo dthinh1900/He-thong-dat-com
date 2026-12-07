@@ -678,3 +678,16 @@ pm run build: PASS; cảnh báo chunk chính ~827 kB và ExcelJS ~940 kB. Browse
 ## 02/12/2026 — Căn hàng tiêu đề và biểu tượng đăng nhập
 
 - **LOGIN-UI-03**. Given mở trang Đăng nhập trên Edge → When đo chín độ rộng từ 320 đến 1920 px → Then tên hệ thống và biểu tượng cùng hàng, vừa khung. Khi hai khung đặt cạnh nhau, hàng đó ngang tâm tiêu đề Đăng nhập với độ lệch dưới 0,01 px. Đăng nhập nhân viên và quản trị qua JWT thành công. SQL trước/sau khớp trên PostgreSQL riêng có backup `before-login-row.dump`. Maven đạt 34/34, Vite build thành công và diff kiểm tra theo bản chụp trước sửa.
+
+## 07/12/2026 — Hộp thoại chọn suất thứ Sáu
+
+- **UI-30**. Given nhân viên đăng nhập và bấm ô thứ Sáu còn hạn → When mở hộp thoại trên Edge → Then tiêu đề hiển thị ngày đã bấm và mỗi nút hiển thị giá của loại suất tương ứng. Escape đóng hộp thoại và trả focus về ô thứ Sáu, tổng tiền giữ nguyên. Chọn thường, đổi sang đặc biệt, bỏ chọn và hoàn tác cập nhật bản nháp. Nút thực đơn chuyển đúng ngày sang hộp thoại ảnh tuần. Ô đã khóa giữ trạng thái khóa, ngày làm việc khác tiếp tục chọn trực tiếp.
+- `--calendar-ratio` đạt ở 13 độ rộng, kiểm tra cả tháng 5 và 6 hàng. Đo trước và sau ở 15 độ rộng từ 320 đến 1920 px, kích thước lịch và tổng kết chênh dưới 0,01 px. Hai khung căn giữa khi đặt cạnh nhau hoặc xếp dọc. `--calendar-rates` đạt khi lịch trống và khi có vé đã lưu. Hộp thoại căn giữa ở 320, 375 và 430 px.
+- PostgreSQL 18.6 riêng tại `127.0.0.1:55507/meal_friday_popup_smoke` có backup trước migration và backup `before-friday-workflow.dump` trước các thao tác thử, cả hai đã đọc được bằng `pg_restore --list`. API qua JWT và SQL khớp hai vé đặc biệt ngày 11 và 18/12, mỗi vé 40.000đ, tổng 80.000đ.
+- Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Rà diff với bản chụp trước sửa do workspace thiếu metadata Git.
+- Lần khởi động đầu dùng cấu hình local mặc định và đã dừng khi phát hiện. Flyway báo schema đã ở V14. Tác vụ nền có thể đã ghi nhật ký vận hành và báo ảnh hưởng 0 bản ghi nghiệp vụ. Các ca đăng nhập và lưu vé chạy trên PostgreSQL thử riêng đã xác minh.
+
+## 07/12/2026 — Chuyển câu nhắc xuống nút Lưu đăng ký
+
+- **UI-31**. Given nhân viên mở màn Đăng ký cơm → When bấm ô thứ Sáu còn hạn trên Edge → Then hộp thoại chỉ có thông tin và thao tác chọn suất. Kiểm tra DOM tại 1366 và 430 px xác nhận câu “Nhấn Lưu đăng ký để xác nhận.” xuất hiện một lần ngay dưới nút lưu. Bấm Xem thực đơn từ Tổng kết tháng mở hộp thoại và hiện thông báo chưa có thực đơn của tuần thử.
+- `--calendar-rates` và `--calendar-ratio` đạt trên bản build Vite. PostgreSQL riêng tại `127.0.0.1:55507/meal_friday_popup_smoke` có bản `before-friday-copy.dump` đã kiểm tra bằng `pg_restore --list`. Sau khi lưu thêm suất đặc biệt ngày 25/12, API và SQL cùng ghi nhận ba vé đặc biệt, tổng 120.000đ. Maven đạt 34/34. Vite build thành công với cảnh báo kích thước chunk. Rà diff theo bản chụp trước sửa.

@@ -78,6 +78,7 @@
 .registration-summary__actions { display: flex; gap: 11px; margin-top: 24px; }
 .registration-summary__actions .button { min-height: 35px; padding: 8px 10px; }
 .registration-panel__footer { text-align: center; margin-top: 30px; }
+.registration-panel__save-note { margin: 0; color: var(--text-muted); font-size: var(--text-caption); }
 .registration-panel__footer .form-message { width: fit-content; max-width: 100%; margin: -18px auto 7px; }
 .registration-panel__unsaved { color: #9a6616; margin: -18px 0 7px; font-size: 12px; }
 @media (max-width: 950px) {

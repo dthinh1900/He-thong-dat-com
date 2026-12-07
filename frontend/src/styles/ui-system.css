@@ -93,7 +93,6 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 .preview-form input:focus-visible, .preview-form select:focus-visible, .preview-form textarea:focus-visible,
 .preview-filters input:focus-visible, .preview-filters select:focus-visible { outline: 3px solid #b9def4; outline-offset: 1px; }
 .preview-market-sell { border-color: #e7dfc6; border-radius: 14px; background: #fffaf0; }
-.friday-special-panel { border-color: #f0dfb4; border-radius: 14px; background: #fffaf0; box-shadow: var(--shadow-panel); }
 .preview-market-card, .preview-department-detail, .preview-department-button { border-color: #dfe7ee; border-radius: 12px; }
 .preview-market-card { box-shadow: 0 3px 12px #173b5b08; }
 .preview-department-button:hover, .preview-department-button.is-active { border-color: #75a9cb; background: #f0f7fc; }
@@ -225,42 +224,26 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 }
 .user-shell .registration-panel__body {
   --calendar-frame-width: calc(7 * var(--registration-dot-size) + 6 * var(--calendar-gap) + 2 * var(--calendar-padding) + 2px);
+  --registration-panel-gap: 14px;
   grid-template-columns: minmax(0, var(--calendar-frame-width));
-  grid-template-rows: repeat(3, 1fr);
-  grid-template-areas: "calendar" "friday" "summary";
+  grid-template-rows: repeat(2, 1fr);
   align-items: stretch;
   justify-content: center;
-  gap: 14px;
+  gap: var(--registration-panel-gap);
 }
-.user-shell .registration-calendar-column { grid-area: calendar; min-width: 0; }
-.user-shell .registration-side-column { grid-area: friday; min-width: 0; }
-.user-shell .registration-panel__body > .registration-summary--bottom { grid-area: summary; max-width: none; margin-top: 0; }
+.user-shell .registration-calendar-column { min-width: 0; }
 
-/* The calendar supplies the row height. Long content in the other panels can scroll. */
-.user-shell .registration-side-column,
+/* The calendar supplies the row height. Long content in the summary can scroll. */
 .user-shell .registration-panel__body > .registration-summary--bottom {
   contain: size;
-  min-height: 0;
-}
-.user-shell .registration-side-column > .friday-special-panel,
-.user-shell .registration-panel__body > .registration-summary--bottom {
+  max-width: none;
+  margin-top: 0;
   min-height: 0;
   padding: 10px 12px;
   overflow: auto;
   scrollbar-width: thin;
 }
-.user-shell .friday-special-panel > *,
 .user-shell .registration-summary--bottom .registration-summary__top { flex-shrink: 0; }
-
-.user-shell .friday-special-panel__heading { margin-bottom: 6px; }
-.user-shell .friday-special-panel__dish select { min-height: 32px; }
-.user-shell .friday-special-panel__cost { gap: 4px; padding-block: 7px; margin-block: 6px; }
-.user-shell .friday-special-panel__buttons {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.user-shell .friday-special-panel__buttons button { min-height: 36px; }
-.user-shell .friday-special-panel__menu { padding-block: 6px 4px; }
 
 .user-shell .registration-panel__body > .registration-summary--bottom { gap: 6px; }
 .user-shell .registration-summary--bottom .registration-summary__top {
@@ -321,9 +304,12 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
       --calendar-gap: 6px;
     }
     .user-shell .registration-panel__body {
-      grid-template-columns: repeat(2, minmax(0, var(--calendar-frame-width)));
+      grid-template-columns: minmax(0, calc(2 * var(--calendar-frame-width) + var(--registration-panel-gap)));
       grid-template-rows: auto auto;
-      grid-template-areas: "friday calendar" "summary summary";
+    }
+    .user-shell .registration-calendar-column {
+      width: calc((100% - var(--registration-panel-gap)) / 2);
+      justify-self: center;
     }
     .user-shell .registration-panel__body > .registration-summary--bottom { contain: none; }
     .user-shell .registration-summary--bottom .registration-summary__top {
@@ -358,9 +344,9 @@ button, .button, .admin-button, .preview-outlined { transition: background-color
 
 @container registration-panel (min-width: 840px) {
   .user-shell .registration-panel__body {
-    grid-template-columns: repeat(3, minmax(0, var(--calendar-frame-width)));
+    /* Keep the widths from the previous three-column layout. */
+    grid-template-columns: repeat(2, minmax(0, min(var(--calendar-frame-width), calc((100% - 2 * var(--registration-panel-gap)) / 3))));
     grid-template-rows: auto;
-    grid-template-areas: "friday calendar summary";
   }
 }
 

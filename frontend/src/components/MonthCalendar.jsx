@@ -25,9 +25,9 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
   const hasOtherTickets = (focusedInfo?.ticketCount ?? 0) > (focusedInfo?.selected ? 1 : 0);
   const focusedIsSelected = selectedSet.has(displayedDate) || hasOtherTickets;
 
-  function handleDateClick(date) {
+  function handleDateClick(date, button) {
     setFocusedDate(date);
-    onToggleDate(date);
+    onToggleDate(date, button);
   }
 
   return (
@@ -81,7 +81,9 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
             const countLabel = friday && normalCount > 0 && specialCount > 0
               ? `${normalCount}-${specialCount}` : String(draftTicketCount);
             const changed = saved !== selected || (selected && selectedTypes[date] !== info?.ticketType);
-            const lockReason = info?.editable ? null : (info?.lockReason || 'Đang tải trạng thái ngày.');
+            const canOpenFridayDialog = friday && (info?.editable || info?.typeEditable);
+            const lockReason = info?.editable || canOpenFridayDialog
+              ? null : (info?.lockReason || 'Đang tải trạng thái ngày.');
             const locked = Boolean(lockReason);
             const status = selected ? (special ? 'đã chọn suất đặc biệt' : 'đã chọn')
               : saved ? (special ? 'đã đăng ký suất đặc biệt' : 'đã đăng ký')
@@ -94,12 +96,13 @@ export default function MonthCalendar({ monthKey, selectedSet, selectedTypes, da
 
             return <button type="button" key={date} className={classes}
               aria-current={date === today ? 'date' : undefined} aria-pressed={selected}
+              aria-haspopup={canOpenFridayDialog ? 'dialog' : undefined}
               disabled={saving || locked}
               aria-label={'Ngày ' + cell.day + '/' + (monthIndex + 1) + '/' + year + ': ' + status
                 + draft
                 + (lockReason ? '. ' + lockReason : '')}
-              title={lockReason || 'Chọn / bỏ chọn ngày ăn'}
-              onClick={() => handleDateClick(date)}>
+              title={lockReason || (friday ? 'Chọn suất thứ Sáu' : 'Chọn / bỏ chọn ngày ăn')}
+              onClick={event => handleDateClick(date, event.currentTarget)}>
               {cell.day}
               {hasDraftOwnedTickets && <span className="month-calendar__ticket-count" aria-hidden="true">{countLabel}</span>}
             </button>;
